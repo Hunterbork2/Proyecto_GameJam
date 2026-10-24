@@ -1,0 +1,232 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Events;
+
+/// <summary>
+/// BASE de todo lo que reacciona a la luz. Averigua si algún LightEmitter encendido (y del tipo
+/// correcto) lo está alcanzando, y expone ese estado con eventos. Las clases hijas deciden QUÉ
+/// pasa: LightActivatedObject (NPCs, animaciones, ambiente: funcionan solo mientras se iluminan) y
+/// LightRevealedObject (cosas que no existen hasta iluminarlas: pistas, puentes, tinta UV).
+/// Si quieres algo a medida, puedes usar esta clase sola y enganchar los UnityEvents desde el Inspector.
+///
+/// DOS ESTADOS (no confundir):
+///   IsLit       -> la luz lo está tocando AHORA (puede parpadear).
+///   IsActivated -> estuvo iluminado 'timeToActivate' segundos seguidos, y no pasó 'graceTime' sin luz.
+///                  Es el que dispara los eventos "serios" y el que usan las hijas.
+///
+/// IMPORTANTE: el GameObject que lleva este componente DEBE quedar siempre activo (si se
+/// desactivara, dejaría de comprobar la luz y nunca volvería a encenderse). Lo que se
+/// muestra/oculta/pausa son OTROS objetos, que se arrastran a las listas de las hijas.
+/// </summary>
+public class Illuminable : MonoBehaviour
+{
+    public static readonly List<Illuminable> All = new List<Illuminable>();
+
+    [Header("Qué luz lo afecta")]
+    [Tooltip("Tipos de luz que lo activan (ej: solo Ultravioleta). Vacío = cualquier luz lo activa.")]
+    [SerializeField] protected List<LightModeSO> acceptedModes = new List<LightModeSO>();
+    [Tooltip("Puntos que se comprueban contra el haz (ej: la cabeza y los pies de un NPC). Si cualquiera está iluminado, el objeto lo está. Vacío = el propio transform.")]
+    [SerializeField] protected Transform[] litPoints;
+
+    [Header("Tiempos")]
+    [Tooltip("Segundos de luz continua necesarios para activarse. 0 = instantáneo. Útil para 'mantén la linterna sobre la cerradura'.")]
+    [SerializeField] protected float timeToActivate = 0f;
+    [Tooltip("Segundos que sigue activado después de que la luz se va (evita parpadeos cuando el haz roza el borde).")]
+    [SerializeField] protected float graceTime = 0.25f;
+    [Tooltip("Cada cuántos segundos se recalcula la iluminación (más alto = más barato, menos preciso).")]
+    [SerializeField] private float checkInterval = 0.08f;
+    [Tooltip("Una vez activado, ya no se desactiva nunca (ej: una pista que, una vez descubierta, queda a la vista).")]
+    [SerializeField] protected bool stayActivatedForever = false;
+
+    [Header("Eventos (opcionales, para conectar desde el Inspector)")]
+    public UnityEvent onLit;          // la luz empezó a tocarlo
+    public UnityEvent onUnlit;        // la luz dejó de tocarlo
+    public UnityEvent onActivated;    // se completó la activación
+    public UnityEvent onDeactivated;  // se desactivó
+
+    [Header("Gizmos")]
+    [Tooltip("Radio de las esferas que marcan los puntos que se comprueban contra el haz.")]
+    [SerializeField, Min(0.01f)] private float litPointGizmoRadius = 0.15f;
+    [Tooltip("Dibuja siempre (no solo al seleccionar). Útil para ver de un vistazo qué revela cada cosa; apágalo si hay demasiados.")]
+    [SerializeField] private bool alwaysShowGizmos = false;
+
+    /// <summary>La luz lo está tocando ahora mismo.</summary>
+    public bool IsLit { get; private set; }
+    /// <summary>Activación completada (ver cabecera).</summary>
+    public bool IsActivated { get; private set; }
+    /// <summary>0..1 de cuánto falta para activarse — para barras de progreso o efectos.</summary>
+    public float Progress01 { get; private set; }
+    /// <summary>Tipo de luz que lo está iluminando (null si ninguna).</summary>
+    public LightModeSO CurrentMode { get; private set; }
+    /// <summary>True si ya se activó al menos una vez desde que empezó el nivel.</summary>
+    public bool HasEverActivated { get; private set; }
+
+    private float _litTimer;
+    private float _unlitTimer;
+    private float _nextCheck;
+    private LightEmitter _litBy;
+
+    protected virtual void Awake()
+    {
+        All.Add(this);
+        if (litPoints == null || litPoints.Length == 0) litPoints = new[] { transform };
+        _nextCheck = Random.value * checkInterval; // desfasa los objetos para no comprobarlos todos el mismo frame
+    }
+
+    protected virtual void OnDestroy()
+    {
+        All.Remove(this);
+    }
+
+    private void Update()
+    {
+        if (Time.time >= _nextCheck)
+        {
+            _nextCheck = Time.time + checkInterval;
+            Evaluate();
+        }
+
+        Tick(Time.deltaTime);
+    }
+
+    public bool Accepts(LightModeSO mode)
+    {
+        if (mode == null) return false;
+        return acceptedModes.Count == 0 || acceptedModes.Contains(mode);
+    }
+
+    private void Evaluate()
+    {
+        bool litNow = false;
+        LightModeSO modeNow = null;
+        LightEmitter litByNow = null;
+
+        var emitters = LightEmitter.Active;
+        for (int e = 0; e < emitters.Count && !litNow; e++)
+        {
+            LightEmitter emitter = emitters[e];
+            if (!Accepts(emitter.Mode)) continue;
+
+            for (int p = 0; p < litPoints.Length; p++)
+            {
+                if (litPoints[p] == null) continue;
+                if (emitter.Illuminates(litPoints[p].position, transform, out _))
+                {
+                    litNow = true;
+                    modeNow = emitter.Mode;
+                    litByNow = emitter;
+                    break;
+                }
+            }
+        }
+
+        CurrentMode = modeNow;
+        _litBy = litNow ? litByNow : null;
+
+        if (litNow == IsLit) return;
+        IsLit = litNow;
+
+        if (IsLit) { OnLitStarted(); onLit.Invoke(); }
+        else       { OnLitEnded();   onUnlit.Invoke(); }
+    }
+
+    private void Tick(float dt)
+    {
+        if (IsLit)
+        {
+            _unlitTimer = 0f;
+            _litTimer += dt;
+
+            if (!IsActivated && _litTimer >= timeToActivate) SetActivated(true);
+        }
+        else
+        {
+            _unlitTimer += dt;
+            _litTimer = Mathf.Max(0f, _litTimer - dt);
+
+            if (IsActivated && !stayActivatedForever && _unlitTimer >= graceTime)
+            {
+                _litTimer = 0f;
+                SetActivated(false);
+            }
+        }
+
+        Progress01 = IsActivated ? 1f : (timeToActivate <= 0f ? 0f : Mathf.Clamp01(_litTimer / timeToActivate));
+    }
+
+    private void SetActivated(bool value)
+    {
+        if (IsActivated == value) return;
+        IsActivated = value;
+
+        if (value)
+        {
+            bool first = !HasEverActivated;
+            HasEverActivated = true;
+            OnActivated(first);
+            onActivated.Invoke();
+            EventBus.RaiseIlluminated(this, CurrentMode);
+        }
+        else
+        {
+            OnDeactivated();
+            onDeactivated.Invoke();
+            EventBus.RaiseUnilluminated(this);
+        }
+    }
+
+    /// <summary>Fuerza la activación sin luz (ej: un puzzle resuelto que 'enciende' algo).</summary>
+    public void ForceActivate() => SetActivated(true);
+
+    // --- Ganchos para las clases hijas ---
+    protected virtual void OnLitStarted() { }
+    protected virtual void OnLitEnded() { }
+    /// <param name="firstTime">true la primera vez en todo el nivel que se activa.</param>
+    protected virtual void OnActivated(bool firstTime) { }
+    protected virtual void OnDeactivated() { }
+
+    private void OnDrawGizmos()
+    {
+        if (alwaysShowGizmos) DrawGizmoContent();
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        DrawGizmoContent();
+    }
+
+    /// <summary>Verde = activado, amarillo = iluminado pero aún cargando, gris = a oscuras. Las hijas añaden sus enlaces.</summary>
+    protected virtual void DrawGizmoContent()
+    {
+        Color c = IsActivated ? Color.green : (IsLit ? Color.yellow : Color.gray);
+        Gizmos.color = c;
+
+        if (litPoints == null || litPoints.Length == 0)
+        {
+            Gizmos.DrawWireSphere(transform.position, litPointGizmoRadius * 1.3f);
+        }
+        else
+        {
+            foreach (var p in litPoints)
+                if (p != null) Gizmos.DrawWireSphere(p.position, litPointGizmoRadius);
+        }
+
+        // En Play: línea hasta la linterna que lo está iluminando.
+        if (_litBy != null)
+        {
+            Gizmos.color = _litBy.Mode != null ? _litBy.Mode.color : Color.white;
+            Gizmos.DrawLine(transform.position, _litBy.Origin);
+        }
+
+        if (Application.isPlaying && timeToActivate > 0f && !IsActivated && Progress01 > 0f)
+            GizmoDraw.Label(transform.position + Vector3.up * 0.4f, $"{Progress01:P0}", c);
+    }
+
+    /// <summary>Línea + punto hasta algo que este objeto muestra, oculta o activa.</summary>
+    protected void DrawLink(Vector3 to, Color color)
+    {
+        Gizmos.color = color;
+        Gizmos.DrawLine(transform.position, to);
+        Gizmos.DrawWireSphere(to, 0.1f);
+    }
+}
