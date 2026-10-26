@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DialogueSequenceSO
   lines:
   - side: 0
-    speakerName: 
+    speakerName: MC
     portrait: {fileID: 0}
-    text: 
-    voiceBlip: {fileID: 0}
+    text: A sign?
+    voiceBlip: {fileID: 8300000, guid: 67ee70143a2b5c8469dec8049e161946, type: 3}
   pauseGameplay: 1
