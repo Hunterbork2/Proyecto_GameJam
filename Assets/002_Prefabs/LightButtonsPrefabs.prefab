@@ -29,7 +29,7 @@ RectTransform:
   m_GameObject: {fileID: 4387719872722690407}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.56351, y: 12.537257, z: 1}
+  m_LocalScale: {x: 0.6, y: 3.8, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7900224582113740906}
@@ -139,8 +139,12 @@ MonoBehaviour:
   background: {fileID: 0}
   icon: {fileID: 4018441000964449604}
   label: {fileID: 6353310494295203020}
-  currentScale: 1
+  scaleWhenCurrent: 0
+  currentScaleMultiplier: 1.15
+  tintBackground: 1
+  notCurrentBrightness: 0.55
   lockedColor: {r: 0.25, g: 0.25, b: 0.25, a: 0.8}
+  labelFormat: '{0}'
 --- !u!1 &4564441734295889548
 GameObject:
   m_ObjectHideFlags: 0
