@@ -30,6 +30,8 @@ public class PlayerLightController : MonoBehaviour
     [SerializeField] private LightEmitter emitter;
     [SerializeField] private Camera aimCamera;
     [SerializeField] private PlayerController playerController;
+    [Tooltip("La cámara de dos vistas. Si lo dejas vacío se busca en la Aim Camera. Sin ella la cabeza siempre apunta a la cruz del centro.")]
+    [SerializeField] private ShoulderCameraController cameraController;
 
     [Header("Tipos de luz")]
     [Tooltip("TODOS los tipos que existen en el juego, en el orden en que aparecen en la rueda.")]
@@ -40,12 +42,24 @@ public class PlayerLightController : MonoBehaviour
     [Header("Input")]
     [SerializeField] private KeyCode toggleLightKey = KeyCode.L;
     [SerializeField] private KeyCode dropOrPickUpHeadKey = KeyCode.G;
-    [Tooltip("Cambiar de luz con la rueda del mouse (rápido, sin abrir el menú).")]
+    [Tooltip("Cambiar de luz con la rueda del mouse (rápido, sin abrir el menú). En vista isométrica la rueda sube/baja la cámara, así que no cambia de luz.")]
     [SerializeField] private bool scrollToCycleModes = true;
+
+    [Header("Enfoque (concentrar el haz)")]
+    [Tooltip("Botón para concentrar la luz. Puede ser cualquier tecla o botón del mouse (Mouse0 = click izquierdo, Mouse1 = derecho...).")]
+    [SerializeField] private KeyCode focusKey = KeyCode.Mouse0;
+    [Tooltip("Tildado: un click enfoca y otro desenfoca. Destildado: enfoca solo mientras lo mantienes.")]
+    [SerializeField] private bool focusIsToggle = false;
+    [Tooltip("Solo se puede enfocar en la vista al hombro (en isométrica el click queda libre para otras cosas).")]
+    [SerializeField] private bool focusOnlyInShoulderView = true;
+    [Tooltip("Qué tan rápido se concentra / relaja el haz (más alto = más brusco). Los porcentajes de cambio se ajustan en cada LightModeSO.")]
+    [SerializeField, Min(0.1f)] private float focusSmoothing = 8f;
 
     [Header("Apuntado")]
     [Tooltip("Qué colliders cuentan para saber a qué punto 'apunta' la mira (para que la luz converja con la cruz). Excluye al Player.")]
     [SerializeField] private LayerMask aimMask = ~0;
+    [Tooltip("SOLO vista isométrica: a qué altura sobre los pies del jugador está el plano al que apunta el cursor. 1 = a la altura del torso (el haz queda casi horizontal).")]
+    [SerializeField] private float isoAimHeight = 1f;
     [SerializeField] private float aimSmoothing = 18f;
     [Tooltip("Límite de giro lateral de la cabeza respecto al cuerpo. SOLO se aplica si el cuerpo mira siempre a la cámara (BodyFacing.CameraDirection); " +
              "si el cuerpo gira hacia donde camina, la cabeza apunta libremente a la mira (180 = sin límite) para no pelearse con ese giro.")]
@@ -73,6 +87,8 @@ public class PlayerLightController : MonoBehaviour
     private readonly HashSet<LightModeSO> _unlocked = new HashSet<LightModeSO>();
     private Coroutine _flightRoutine;
     private bool _hintVisible;
+    private float _focus;
+    private bool _focusToggled;
 
     public bool IsHeadAttached { get; private set; } = true;
     public bool IsHeadInTransit { get; private set; }
@@ -91,6 +107,7 @@ public class PlayerLightController : MonoBehaviour
     private void Awake()
     {
         if (aimCamera == null) aimCamera = Camera.main;
+        if (cameraController == null && aimCamera != null) cameraController = aimCamera.GetComponent<ShoulderCameraController>();
         if (playerController == null) playerController = GetComponent<PlayerController>();
         if (emitter == null && headObject != null) emitter = headObject.GetComponentInChildren<LightEmitter>();
         if (emitter != null) emitter.SetExtraIgnoreRoot(transform); // el cuerpo no tapa la luz de la cabeza suelta
@@ -127,6 +144,7 @@ public class PlayerLightController : MonoBehaviour
     private void Update()
     {
         HandleInput();
+        UpdateFocus();
         UpdateHint();
     }
 
@@ -151,12 +169,44 @@ public class PlayerLightController : MonoBehaviour
 
         if (Input.GetKeyDown(toggleLightKey)) ToggleLight();
 
-        if (scrollToCycleModes)
+        bool cameraUsesScroll = cameraController != null && cameraController.UsesScrollWheel;
+        if (scrollToCycleModes && !cameraUsesScroll)
         {
             float scroll = Input.mouseScrollDelta.y;
             if (scroll > 0.1f) CycleMode(-1);
             else if (scroll < -0.1f) CycleMode(1);
         }
+    }
+
+    // ---------------------------------------------------------------- Enfoque
+
+    private bool FocusAllowed =>
+        IsHeadAttached && !IsHeadInTransit && IsLightOn && !GameplayInput.IsBlocked &&
+        (!focusOnlyInShoulderView || cameraController == null || cameraController.Mode == CameraViewMode.Shoulder);
+
+    private void UpdateFocus()
+    {
+        bool wants = false;
+
+        if (FocusAllowed)
+        {
+            if (focusIsToggle)
+            {
+                if (Input.GetKeyDown(focusKey)) _focusToggled = !_focusToggled;
+                wants = _focusToggled;
+            }
+            else
+            {
+                wants = Input.GetKey(focusKey);
+            }
+        }
+        else
+        {
+            _focusToggled = false; // al soltar la cabeza, cambiar de vista, abrir un menú... el toggle se resetea
+        }
+
+        _focus = Mathf.MoveTowards(_focus, wants ? 1f : 0f, focusSmoothing * Time.deltaTime);
+        if (emitter != null) emitter.SetFocus(_focus);
     }
 
     // ---------------------------------------------------------------- Luz
@@ -214,15 +264,31 @@ public class PlayerLightController : MonoBehaviour
     {
         if (headObject == null || aimCamera == null) return;
 
-        Ray ray = aimCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+        Vector3 aimPoint;
 
-        // El rayo empieza DELANTE del jugador (pasada su distancia a la cámara): si no, en cuanto la cámara
-        // queda cerca, el rayo choca con el collider del propio cuerpo y la cabeza se apuntaría a sí misma.
-        float skip = Vector3.Distance(aimCamera.transform.position, transform.position) + 0.5f;
-        Vector3 rayStart = ray.GetPoint(skip);
-        Vector3 aimPoint = Physics.Raycast(rayStart, ray.direction, out RaycastHit hit, 100f, aimMask, QueryTriggerInteraction.Ignore)
-            ? hit.point
-            : ray.GetPoint(60f);
+        if (cameraController != null && cameraController.IsAimingWithMouse)
+        {
+            // ISOMÉTRICO: apunta hacia el cursor. Se cruza el rayo del mouse con un plano horizontal a la altura del
+            // torso (no con el suelo), así el haz sale casi horizontal y alcanza paredes, NPCs y objetos, no solo el piso.
+            if (GameplayInput.IsBlocked) return; // con un menú abierto la cabeza no sigue al cursor
+            Ray mouseRay = aimCamera.ScreenPointToRay(Input.mousePosition);
+            var plane = new Plane(Vector3.up, new Vector3(0f, transform.position.y + isoAimHeight, 0f));
+            if (!plane.Raycast(mouseRay, out float enter)) return; // el cursor mira por encima del horizonte: se conserva la última dirección
+            aimPoint = mouseRay.GetPoint(enter);
+        }
+        else
+        {
+            // AL HOMBRO: apunta a la cruz del centro de la pantalla.
+            Ray ray = aimCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+
+            // El rayo empieza DELANTE del jugador (pasada su distancia a la cámara): si no, en cuanto la cámara
+            // queda cerca, el rayo choca con el collider del propio cuerpo y la cabeza se apuntaría a sí misma.
+            float skip = Vector3.Distance(aimCamera.transform.position, transform.position) + 0.5f;
+            Vector3 rayStart = ray.GetPoint(skip);
+            aimPoint = Physics.Raycast(rayStart, ray.direction, out RaycastHit hit, 100f, aimMask, QueryTriggerInteraction.Ignore)
+                ? hit.point
+                : ray.GetPoint(60f);
+        }
 
         Vector3 dir = aimPoint - headObject.position;
         if (dir.sqrMagnitude < 0.0001f) return;
@@ -400,6 +466,13 @@ public class PlayerLightController : MonoBehaviour
         Color pick = new Color(1f, 0.9f, 0.2f, alpha);
         GizmoDraw.RangeSphere(pickupCenter, headPickupRange, pick);
         GizmoDraw.Label(pickupCenter + Vector3.up * headPickupRange, $"Recoger cabeza: {headPickupRange:0.#} m", pick);
+
+        // Plano al que apunta el cursor en vista isométrica (a la altura del torso).
+        Color aimCol = new Color(0.6f, 1f, 0.6f, alpha * 0.8f);
+        Vector3 aimPlaneCenter = transform.position + Vector3.up * isoAimHeight;
+        Gizmos.color = aimCol;
+        GizmoDraw.Circle(aimPlaneCenter, Vector3.up, 1f);
+        GizmoDraw.Label(aimPlaneCenter, $"Plano de apuntado (isométrica): {isoAimHeight:0.#} m", aimCol);
 
         // Dónde caería la cabeza si la sueltas ahora (mismo cálculo que DropHead).
         Vector3 probeStart = transform.position + transform.forward * dropDistance + Vector3.up * 1.5f;

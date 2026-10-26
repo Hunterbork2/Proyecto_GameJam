@@ -1,15 +1,16 @@
 Shader "Investigator/LightRevealGround"
 {
-    // Evolución del antiguo "TowerDefense/StorybookGround".
-    //   Antes:  círculos de Naturaleza/Corrupción que se expandían desde torres y niveles.
-    //   Ahora:  el suelo está en blanco y negro OSCURO y recupera su color dentro del haz de cada
-    //           linterna (la cabeza del jugador y la que dejó en el suelo). Se conserva el ruido
-    //           para que el borde sea irregular y la banda de "fuego" (ahora, borde luminoso del
-    //           color de la luz). El antiguo mapa de huellas de enemigos pasa a ser TINTA OCULTA:
-    //           una textura que solo se ve cuando la ilumina el tipo de luz indicado (ej: huellas UV).
+    // Suelo que se revela con la luz.
+    //   El suelo está en blanco y negro OSCURO y recupera su color dentro del haz de cada linterna
+    //           (la cabeza del jugador y la que dejó en el suelo), de forma GRADUAL, y vuelve a oscurecerse
+    //           unos segundos después de que la luz se va. Se conserva el ruido (borde irregular) y la banda
+    //           luminosa del borde. La "tinta oculta" solo asoma bajo el tipo de luz indicado.
     //
-    // Los datos de las luces los empuja LightRevealDriver.cs como variables globales.
-    // Limitación: el shader NO sabe de paredes (solo mide cono + distancia). La oclusión real
+    // Cómo recuerda lo iluminado: LightRevealDriver mantiene un mapa visto desde arriba (_LRG_Map) donde cada
+    // zona sube mientras la toca el haz y baja sola después. Los tiempos y el tamaño del mapa se ajustan en el
+    // LightRevealDriver, no aquí. Sin driver (o con 'Use Ground Memory' apagado) cae a un modo directo, sin memoria.
+    //
+    // Limitación: el shader NO sabe de paredes (mide cono + distancia sobre un plano). La oclusión real
     // (¿hay una pared en medio?) la resuelve LightEmitter para la lógica de Illuminable.
 
     Properties
@@ -19,19 +20,21 @@ Shader "Investigator/LightRevealGround"
         _UnlitBrightness ("Brillo de las zonas sin luz", Range(0, 1)) = 0.2
         _LitTintStrength ("Cuánto tiñe el color de la luz", Range(0, 1)) = 0.5
 
-        _NoiseScale ("Escala del ruido (irregularidad del borde)", Float) = 3.0
-        _NoiseStrength ("Fuerza del ruido (0 = borde limpio)", Range(0, 1)) = 0.35
-        _EdgeFeather ("Suavizado del borde del haz", Range(0.01, 1)) = 0.35
-
+        [Header(Borde luminoso)]
         _RimWidth ("Ancho del borde luminoso", Range(0, 1)) = 0.25
         _RimIntensity ("Intensidad del borde luminoso", Range(0, 3)) = 0.8
-        _NearGlowRadius ("Halo alrededor de la fuente (metros)", Float) = 1.5
 
         [Header(Tinta oculta)]
         _HiddenMap ("Mapa de tinta oculta (canal R = mascara)", 2D) = "black" {}
         _HiddenMapModeId ("ID del tipo de luz que la revela (LightModeSO.shaderId)", Float) = 1
         _HiddenColor ("Color de la tinta oculta", Color) = (0.65, 0.3, 1, 1)
         _HiddenIntensity ("Intensidad de la tinta oculta", Range(0, 4)) = 2
+
+        [Header(Solo modo directo sin memoria)]
+        _DirectEdgeFeather ("Suavizado del borde del haz", Range(0.01, 1)) = 0.35
+        _DirectNoiseScale ("Escala del ruido", Float) = 3.0
+        _DirectNoiseStrength ("Fuerza del ruido", Range(0, 1)) = 0.35
+        _DirectNearGlowRadius ("Halo alrededor de la fuente (m)", Float) = 1.5
 
         [Header(Transparencia)]
         _Alpha ("Opacidad global", Range(0, 1)) = 1.0
@@ -62,9 +65,7 @@ Shader "Investigator/LightRevealGround"
             #pragma fragment frag
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-
-            // Debe coincidir con MaxLights en LightRevealDriver.cs
-            #define MAX_LIGHTS 16
+            #include "LightRevealCommon.hlsl"
 
             struct Attributes
             {
@@ -85,70 +86,29 @@ Shader "Investigator/LightRevealGround"
             TEXTURE2D(_HiddenMap);
             SAMPLER(sampler_HiddenMap);
 
+            // Mapa de memoria (global, lo asigna LightRevealDriver)
+            TEXTURE2D(_LRG_Map);
+            SAMPLER(sampler_LRG_Map);
+            float4 _LRG_MapRect;
+            float _LRG_MapEnabled;
+
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseMap_ST;
                 float4 _HiddenMap_ST;
                 float4 _UnlitColor;
                 float _UnlitBrightness;
                 float _LitTintStrength;
-                float _NoiseScale;
-                float _NoiseStrength;
-                float _EdgeFeather;
                 float _RimWidth;
                 float _RimIntensity;
-                float _NearGlowRadius;
                 float _HiddenMapModeId;
                 float4 _HiddenColor;
                 float _HiddenIntensity;
+                float _DirectEdgeFeather;
+                float _DirectNoiseScale;
+                float _DirectNoiseStrength;
+                float _DirectNearGlowRadius;
                 float _Alpha;
             CBUFFER_END
-
-            // --- Valores GLOBALES (los setea LightRevealDriver.cs desde C#) ---
-            float4 _LRG_Pos[MAX_LIGHTS];    // xyz = posición de la fuente,  w = rango
-            float4 _LRG_Dir[MAX_LIGHTS];    // xyz = hacia dónde apunta,     w = cos(medio ángulo del cono)
-            float4 _LRG_Color[MAX_LIGHTS];  // rgb = color de la luz,        a = id del tipo de luz
-            float _LRG_Count;
-
-            float hash21(float2 p)
-            {
-                p = frac(p * float2(123.34, 456.21));
-                p += dot(p, p + 45.32);
-                return frac(p.x * p.y);
-            }
-
-            float valueNoise(float2 p)
-            {
-                float2 i = floor(p);
-                float2 f = frac(p);
-                float a = hash21(i);
-                float b = hash21(i + float2(1, 0));
-                float c = hash21(i + float2(0, 1));
-                float d = hash21(i + float2(1, 1));
-                float2 u = f * f * (3.0 - 2.0 * f);
-                return lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
-            }
-
-            // 0 = fuera del haz, 1 = en pleno centro. 'noise' va de -0.5 a 0.5 (ya escalado).
-            float beamMask(float3 worldPos, float4 lightPos, float4 lightDir, float noise)
-            {
-                float3 toP = worldPos - lightPos.xyz;
-                float dist = length(toP);
-                float range = max(lightPos.w, 0.001);
-
-                // Halo pequeño y siempre encendido alrededor de la fuente (se ve la cabeza dejada en el suelo).
-                float near = 1.0 - smoothstep(_NearGlowRadius * 0.5, _NearGlowRadius, dist);
-
-                // Cono: coseno del ángulo entre el eje del haz y el punto.
-                float cosA = dot(toP / max(dist, 0.0001), lightDir.xyz);
-                float cosEdge = lightDir.w;
-                float cone = smoothstep(cosEdge, lerp(cosEdge, 1.0, _EdgeFeather), cosA + noise * 0.15);
-
-                // Distancia: se desvanece hacia el borde del rango, con el borde irregular por el ruido.
-                float d = dist / range + noise * 0.5;
-                float radial = 1.0 - smoothstep(1.0 - _EdgeFeather, 1.0, d);
-
-                return saturate(max(cone * radial, near));
-            }
 
             Varyings vert(Attributes IN)
             {
@@ -169,36 +129,53 @@ Shader "Investigator/LightRevealGround"
                 float luminance = dot(baseTex.rgb, float3(0.299, 0.587, 0.114));
                 half3 unlit = luminance * _UnlitColor.rgb * _UnlitBrightness;
 
-                float noise = (valueNoise(IN.worldPos.xz * _NoiseScale) - 0.5) * _NoiseStrength;
+                float reveal = 0.0;
+                float hiddenReveal = 0.0;
+                half3 tint = half3(1, 1, 1);
 
-                float reveal = 0.0;       // unión de todos los haces
-                float hiddenReveal = 0.0; // solo los haces del tipo que revela la tinta oculta
-                half3 tintSum = half3(0, 0, 0);
-                float weightSum = 0.0;
-
-                int count = (int)_LRG_Count;
-                for (int i = 0; i < MAX_LIGHTS; i++)
+                if (_LRG_MapEnabled > 0.5)
                 {
-                    if (i >= count) break;
+                    // --- Con memoria: se lee el mapa visto desde arriba ---
+                    float2 mapUV = (IN.worldPos.xz - _LRG_MapRect.xy) / max(_LRG_MapRect.zw, 0.0001);
+                    float inside = step(0.0, mapUV.x) * step(mapUV.x, 1.0) * step(0.0, mapUV.y) * step(mapUV.y, 1.0);
+                    float4 state = SAMPLE_TEXTURE2D_LOD(_LRG_Map, sampler_LRG_Map, saturate(mapUV), 0) * inside;
 
-                    float m = beamMask(IN.worldPos, _LRG_Pos[i], _LRG_Dir[i], noise);
-                    reveal = max(reveal, m);
-                    tintSum += _LRG_Color[i].rgb * m;
-                    weightSum += m;
-
-                    if (abs(_LRG_Color[i].a - _HiddenMapModeId) < 0.5)
-                        hiddenReveal = max(hiddenReveal, m);
+                    reveal = saturate(state.r);
+                    int modeIndex = (int)clamp(round(state.b), 0.0, (float)(MAX_LIGHTS - 1));
+                    tint = _LRG_ModeColors[modeIndex].rgb;
+                    hiddenReveal = reveal * (abs(state.b - _HiddenMapModeId) < 0.5 ? 1.0 : 0.0);
                 }
+                else
+                {
+                    // --- Sin memoria: se evalúan los haces directamente (reacción instantánea) ---
+                    float noise = (LRG_ValueNoise(IN.worldPos.xz * _DirectNoiseScale) - 0.5) * _DirectNoiseStrength;
+                    half3 tintSum = half3(0, 0, 0);
+                    float weightSum = 0.0;
 
-                half3 tint = weightSum > 0.0001 ? tintSum / weightSum : half3(1, 1, 1);
+                    int count = (int)_LRG_Count;
+                    for (int i = 0; i < MAX_LIGHTS; i++)
+                    {
+                        if (i >= count) break;
+
+                        float m = LRG_BeamMask(IN.worldPos, i, _DirectEdgeFeather, _DirectNearGlowRadius, noise);
+                        reveal = max(reveal, m);
+                        tintSum += _LRG_Color[i].rgb * m;
+                        weightSum += m;
+
+                        if (abs(_LRG_Color[i].a - _HiddenMapModeId) < 0.5)
+                            hiddenReveal = max(hiddenReveal, m);
+                    }
+                    if (weightSum > 0.0001) tint = tintSum / weightSum;
+                    reveal = saturate(reveal);
+                }
 
                 // Zonas con luz: el color real del suelo, ligeramente teñido por el color de la luz.
                 half3 lit = baseTex.rgb * lerp(half3(1, 1, 1), tint, _LitTintStrength);
                 half3 finalColor = lerp(unlit, lit, reveal);
 
-                // Borde luminoso en el límite del haz (antes: la banda de fuego de la corrupción).
+                // Borde luminoso en el límite del haz (se ve mientras la zona sube o baja).
                 float rim = smoothstep(0.0, _RimWidth, reveal) * (1.0 - smoothstep(_RimWidth, _RimWidth * 2.0, reveal));
-                finalColor += tint * rim * _RimIntensity * step(0.0001, weightSum);
+                finalColor += tint * rim * _RimIntensity * step(0.0001, reveal);
 
                 // Tinta oculta: solo asoma bajo el tipo de luz correcto.
                 float ink = SAMPLE_TEXTURE2D(_HiddenMap, sampler_HiddenMap, IN.uvHidden).r * hiddenReveal;

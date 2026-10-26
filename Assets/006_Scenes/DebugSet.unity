@@ -308,7 +308,9 @@ MonoBehaviour:
   timeToActivate: 2
   graceTime: 0.61
   checkInterval: 0.08
-  stayActivatedForever: 1
+  stayActivatedForever: 0
+  fadeInSeconds: 1.5
+  fadeOutSeconds: 1.5
   onLit:
     m_PersistentCalls:
       m_Calls: []
@@ -328,7 +330,11 @@ MonoBehaviour:
   - {fileID: 127515857}
   collidersToToggle:
   - {fileID: 127515856}
-  inverse: 1
+  inverse: 0
+  useDissolve: 1
+  revealProperty: _Reveal
+  scaleWithReveal: 0
+  colliderThreshold: 0.6
   clueId: 
   dialogueOnFirstReveal: {fileID: 0}
 --- !u!65 &127515856
@@ -473,7 +479,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 838dee21af0c951439b733a36553eed5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LightWheelUI
-  mainCamera: {fileID: 900693032}
+  mainCamera: {fileID: 0}
   playerLight: {fileID: 1998469473}
   panel: {fileID: 1894345646}
   slotsRoot: {fileID: 31006164}
@@ -489,6 +495,18 @@ MonoBehaviour:
   extraOffset: {x: 0, y: 0, z: 0}
   screenMargin: 60
   headActionColor: {r: 1, g: 0.75, b: 0.2, a: 1}
+  lockedSuffix: ' (bloqueada)'
+  lockedDescription: "A\xFAn no tienes este tipo de luz."
+  needHeadDescription: Necesitas la cabeza puesta para cambiar de luz.
+  dropHeadLabel: Soltar cabeza
+  dropHeadDescription: "Deja la cabeza aqu\xED: seguir\xE1 iluminando mientras exploras
+    sin ella."
+  pickUpHeadLabel: Recoger cabeza
+  pickUpHeadDescription: Vuelve a ponerte la cabeza.
+  headFarLabel: Cabeza lejos
+  headFarDescription: "Ac\xE9rcate a tu cabeza para recogerla."
+  defaultCenterTitle: Luces
+  defaultCenterDescription: 
   popInDuration: 0.45
   closeKey: 9
 --- !u!1 &223202218
@@ -750,6 +768,8 @@ MonoBehaviour:
   graceTime: 0.25
   checkInterval: 0.08
   stayActivatedForever: 0
+  fadeInSeconds: 0.5
+  fadeOutSeconds: 0.8
   onLit:
     m_PersistentCalls:
       m_Calls: []
@@ -1331,11 +1351,11 @@ Transform:
   m_GameObject: {fileID: 809951385}
   serializedVersion: 2
   m_LocalRotation: {x: 0.043819845, y: -0.000020267387, z: 0.00046207185, w: 0.99903935}
-  m_LocalPosition: {x: 0.735, y: 0.8699999, z: -1.576}
+  m_LocalPosition: {x: -12.905001, y: 5.856, z: -40.036}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1998469472}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 5.023, y: 0, z: 0.053}
 --- !u!114 &809951387
 MonoBehaviour:
@@ -1454,9 +1474,26 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShoulderCameraController
   target: {fileID: 1998469472}
   pivotOffset: {x: 0, y: 0.82, z: 0.01}
+  startMode: 0
+  toggleViewKey: 118
+  transitionDuration: 1.5
+  isoYaw: 0
+  isoPitch: 53.7
+  isoFov: 44.9
+  isoHeight: 2.89
+  isoMinHeight: 11.83
+  isoMaxHeight: 4.14
+  isoHeightStep: 1
+  isoScrollAdjustsHeight: 1
+  isoHeightSmoothing: 8
+  isoFollowSpeed: 8
+  isoUsesCollision: 0
+  isoCursorMode: 2
   shoulderOffset: 0.72
   distance: 1.63
-  swapShoulderKey: 113
+  shoulderFov: 60
+  shoulderStartPitch: 12
+  swapShoulderKey: 304
   shoulderSwapSpeed: 3
   sensitivityX: 3
   sensitivityY: 2
@@ -1507,143 +1544,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!1 &900693029
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 900693033}
-  - component: {fileID: 900693032}
-  - component: {fileID: 900693031}
-  - component: {fileID: 900693030}
-  m_Layer: 0
-  m_Name: Main Camera
-  m_TagString: MainCamera
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 0
---- !u!114 &900693030
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 900693029}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalCameraData
-  m_RenderShadows: 1
-  m_RequiresDepthTextureOption: 2
-  m_RequiresOpaqueTextureOption: 2
-  m_CameraType: 0
-  m_Cameras: []
-  m_RendererIndex: -1
-  m_VolumeLayerMask:
-    serializedVersion: 2
-    m_Bits: 1
-  m_VolumeTrigger: {fileID: 0}
-  m_VolumeFrameworkUpdateModeOption: 2
-  m_RenderPostProcessing: 0
-  m_Antialiasing: 0
-  m_AntialiasingQuality: 2
-  m_StopNaN: 0
-  m_Dithering: 0
-  m_ClearDepth: 1
-  m_AllowXRRendering: 1
-  m_AllowHDROutput: 1
-  m_UseScreenCoordOverride: 0
-  m_ScreenSizeOverride: {x: 0, y: 0, z: 0, w: 0}
-  m_ScreenCoordScaleBias: {x: 0, y: 0, z: 0, w: 0}
-  m_RequiresDepthTexture: 0
-  m_RequiresColorTexture: 0
-  m_TaaSettings:
-    m_Quality: 3
-    m_FrameInfluence: 0.1
-    m_JitterScale: 1
-    m_MipBias: 0
-    m_VarianceClampScale: 0.9
-    m_ContrastAdaptiveSharpening: 0
-  m_Version: 2
---- !u!81 &900693031
-AudioListener:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 900693029}
-  m_Enabled: 1
---- !u!20 &900693032
-Camera:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 900693029}
-  m_Enabled: 1
-  serializedVersion: 2
-  m_ClearFlags: 1
-  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
-  m_projectionMatrixMode: 1
-  m_GateFitMode: 2
-  m_FOVAxisMode: 0
-  m_Iso: 200
-  m_ShutterSpeed: 0.005
-  m_Aperture: 16
-  m_FocusDistance: 10
-  m_FocalLength: 50
-  m_BladeCount: 5
-  m_Curvature: {x: 2, y: 11}
-  m_BarrelClipping: 0.25
-  m_Anamorphism: 0
-  m_SensorSize: {x: 36, y: 24}
-  m_LensShift: {x: 0, y: 0}
-  m_NormalizedViewPortRect:
-    serializedVersion: 2
-    x: 0
-    y: 0
-    width: 1
-    height: 1
-  near clip plane: 0.3
-  far clip plane: 1000
-  field of view: 60
-  orthographic: 0
-  orthographic size: 5
-  m_Depth: 10
-  m_CullingMask:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_RenderingPath: -1
-  m_TargetTexture: {fileID: 0}
-  m_TargetDisplay: 0
-  m_TargetEye: 3
-  m_HDR: 1
-  m_AllowMSAA: 1
-  m_AllowDynamicResolution: 0
-  m_ForceIntoRT: 0
-  m_OcclusionCulling: 1
-  m_StereoConvergence: 10
-  m_StereoSeparation: 0.022
---- !u!4 &900693033
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 900693029}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0.3339714, y: -0, z: -0, w: -0.94258326}
-  m_LocalPosition: {x: 0.64400005, y: 1.8639998, z: -3.979}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1998469472}
-  m_LocalEulerAnglesHint: {x: 39.02, y: -360, z: 0}
 --- !u!1 &918742399
 GameObject:
   m_ObjectHideFlags: 0
@@ -1792,6 +1692,8 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 128
   occlusionSkin: 0.15
+  intensitySource: 0
+  customIntensity: 247.58
   overrideRange: 0
   rangeOverride: 26.7
   overrideSpotAngle: 0
@@ -2200,6 +2102,8 @@ MonoBehaviour:
   graceTime: 0.25
   checkInterval: 0.08
   stayActivatedForever: 0
+  fadeInSeconds: 0.5
+  fadeOutSeconds: 0.8
   onLit:
     m_PersistentCalls:
       m_Calls: []
@@ -2242,6 +2146,7 @@ MonoBehaviour:
   animatorsToPause: []
   particlesToPause: []
   audioToPause: []
+  rampAnimatorsAndAudio: 1
   bodiesToFreeze: []
 --- !u!65 &1664849142
 BoxCollider:
@@ -2871,8 +2776,6 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 900693033}
-  - {fileID: 809951386}
   - {fileID: 1765876227}
   - {fileID: 120539205}
   m_Father: {fileID: 0}
@@ -2894,6 +2797,7 @@ MonoBehaviour:
   emitter: {fileID: 918742403}
   aimCamera: {fileID: 809951389}
   playerController: {fileID: 1998469475}
+  cameraController: {fileID: 0}
   allModes:
   - {fileID: 11400000, guid: eeed95bbd76756041afa989d989b2d8c, type: 2}
   - {fileID: 11400000, guid: 924ef20db24606f4db7c0287cac93ef4, type: 2}
@@ -2902,9 +2806,14 @@ MonoBehaviour:
   toggleLightKey: 102
   dropOrPickUpHeadKey: 114
   scrollToCycleModes: 1
+  focusKey: 323
+  focusIsToggle: 0
+  focusOnlyInShoulderView: 1
+  focusSmoothing: 8
   aimMask:
     serializedVersion: 2
     m_Bits: 4294967295
+  isoAimHeight: 1
   aimSmoothing: 18
   maxHeadYaw: 110
   maxHeadPitch: 70
@@ -2940,7 +2849,7 @@ MonoBehaviour:
   crouchKey: 306
   runKey: 304
   animator: {fileID: 0}
-  cameraTransform: {fileID: 900693033}
+  cameraTransform: {fileID: 0}
 --- !u!143 &1998469476
 CharacterController:
   m_ObjectHideFlags: 0
@@ -3005,6 +2914,8 @@ MonoBehaviour:
   graceTime: 0.25
   checkInterval: 0.08
   stayActivatedForever: 1
+  fadeInSeconds: 0.5
+  fadeOutSeconds: 0.8
   onLit:
     m_PersistentCalls:
       m_Calls: []
@@ -3025,6 +2936,10 @@ MonoBehaviour:
   - {fileID: 2005001585}
   collidersToToggle: []
   inverse: 0
+  useDissolve: 1
+  revealProperty: _Reveal
+  scaleWithReveal: 0
+  colliderThreshold: 0.6
   clueId: 
   dialogueOnFirstReveal: {fileID: 0}
 --- !u!65 &2005001584
@@ -3126,6 +3041,7 @@ SceneRoots:
   m_Roots:
   - {fileID: 223202221}
   - {fileID: 1265850044}
+  - {fileID: 809951386}
   - {fileID: 1998469472}
   - {fileID: 420521782}
   - {fileID: 1268943708}

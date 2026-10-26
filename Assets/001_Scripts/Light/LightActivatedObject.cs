@@ -21,9 +21,12 @@ public class LightActivatedObject : Illuminable
     [SerializeField] private List<Animator> animatorsToPause = new List<Animator>();
     [SerializeField] private List<ParticleSystem> particlesToPause = new List<ParticleSystem>();
     [SerializeField] private List<AudioSource> audioToPause = new List<AudioSource>();
+    [Tooltip("Si está tildado, los Animators aceleran de 0 a su velocidad y el audio sube de 0 a su volumen en lugar de arrancar de golpe (usa el Fade In / Fade Out de arriba y se ve como el % de los Gizmos).")]
+    [SerializeField] private bool rampAnimatorsAndAudio = true;
     [Tooltip("Rigidbodies que se congelan (isKinematic) mientras no hay luz. Los que ya eran kinematic de por sí se respetan.")]
     [SerializeField] private List<Rigidbody> bodiesToFreeze = new List<Rigidbody>();
 
+    private float[] _audioOriginalVolumes;
     private float[] _animatorOriginalSpeeds;
     private bool[] _bodyOriginalKinematic;
 
@@ -35,6 +38,10 @@ public class LightActivatedObject : Illuminable
         for (int i = 0; i < animatorsToPause.Count; i++)
             _animatorOriginalSpeeds[i] = animatorsToPause[i] != null ? animatorsToPause[i].speed : 1f;
 
+        _audioOriginalVolumes = new float[audioToPause.Count];
+        for (int i = 0; i < audioToPause.Count; i++)
+            _audioOriginalVolumes[i] = audioToPause[i] != null ? audioToPause[i].volume : 1f;
+
         _bodyOriginalKinematic = new bool[bodiesToFreeze.Count];
         for (int i = 0; i < bodiesToFreeze.Count; i++)
             _bodyOriginalKinematic[i] = bodiesToFreeze[i] != null && bodiesToFreeze[i].isKinematic;
@@ -44,6 +51,39 @@ public class LightActivatedObject : Illuminable
     {
         // En Start (no en Awake) para que los demás componentes ya hayan terminado de inicializarse.
         Apply(false);
+        if (rampAnimatorsAndAudio) OnVisualChanged(0f);
+    }
+
+    // Transición gradual: velocidad de animación y volumen siguen al % de iluminación.
+    protected override void OnVisualChanged(float visual01)
+    {
+        if (!rampAnimatorsAndAudio) return;
+
+        for (int i = 0; i < animatorsToPause.Count; i++)
+        {
+            if (animatorsToPause[i] == null) continue;
+            animatorsToPause[i].speed = _animatorOriginalSpeeds[i] * visual01;
+        }
+
+        for (int i = 0; i < audioToPause.Count; i++)
+        {
+            var a = audioToPause[i];
+            if (a == null) continue;
+
+            if (visual01 > 0.001f)
+            {
+                if (!a.isPlaying)
+                {
+                    a.UnPause();
+                    if (!a.isPlaying) a.Play();
+                }
+                a.volume = _audioOriginalVolumes[i] * visual01;
+            }
+            else
+            {
+                a.Pause();
+            }
+        }
     }
 
     protected override void OnActivated(bool firstTime) => Apply(true);
@@ -57,10 +97,13 @@ public class LightActivatedObject : Illuminable
             b.enabled = active;
         }
 
-        for (int i = 0; i < animatorsToPause.Count; i++)
+        if (!rampAnimatorsAndAudio)
         {
-            if (animatorsToPause[i] == null) continue;
-            animatorsToPause[i].speed = active ? _animatorOriginalSpeeds[i] : 0f;
+            for (int i = 0; i < animatorsToPause.Count; i++)
+            {
+                if (animatorsToPause[i] == null) continue;
+                animatorsToPause[i].speed = active ? _animatorOriginalSpeeds[i] : 0f;
+            }
         }
 
         foreach (var ps in particlesToPause)
@@ -72,7 +115,7 @@ public class LightActivatedObject : Illuminable
 
         foreach (var a in audioToPause)
         {
-            if (a == null) continue;
+            if (a == null || rampAnimatorsAndAudio) continue; // con 'ramp' el audio lo maneja OnVisualChanged
             if (active)
             {
                 a.UnPause();

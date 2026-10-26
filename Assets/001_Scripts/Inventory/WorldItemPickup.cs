@@ -45,13 +45,24 @@ public class WorldItemPickup : MonoBehaviour
     [Tooltip("Tecla alternativa al botón, utilizable mientras el prompt está visible.")]
     [SerializeField] private KeyCode interactKey = KeyCode.F;
 
-    [Header("Resalte visual (opcional)")]
-    [Tooltip("Camino MÁS SIMPLE: arrastrá el mismo Renderer que ya dibuja el objeto (el que tiene el Mesh Filter + Mesh Renderer actuales, sin duplicar nada). Mientras el jugador esté en rango, este script le sube el color de emisión — no hace falta ningún GameObject ni shader nuevo. REQUISITO: el material de ese objeto necesita tener 'Emission' tildado en su Inspector (Standard/Lit lo traen; si el checkbox está apagado, tildalo una vez ahí — después el color en sí lo maneja este script en runtime).")]
+    [Header("Resalte de proximidad (opcional)")]
+    [Tooltip("El Renderer del propio objeto. Su color de EMISIÓN sube gradualmente al acercarte: empieza a brillar a 'Highlight Range' y llega al máximo dentro de 'Interaction Range'. REQUISITO: el material necesita 'Emission' tildado una vez en su Inspector; el color lo maneja este script.")]
     [SerializeField] private Renderer highlightRenderer;
-    [SerializeField] private Color highlightEmissionColor = Color.yellow;
+    [SerializeField, ColorUsage(false, true)] private Color highlightEmissionColor = Color.yellow;
+    [Tooltip("A qué distancia (metros) EMPIEZA a notarse el brillo. Debe ser mayor que Interaction Range; se ve como una esfera magenta en la vista de Escena.")]
+    [SerializeField, Min(0.1f)] private float highlightRange = 6f;
+    [Tooltip("Multiplicador de la emisión al máximo.")]
+    [SerializeField, Min(0f)] private float highlightMaxIntensity = 1.5f;
+    [Tooltip("Qué tan rápido sube/baja el brillo al acercarte o alejarte.")]
+    [SerializeField, Min(0.1f)] private float highlightSmoothing = 6f;
+    [Tooltip("Pulso del brillo cuando ya puedes recogerlo (0 = sin pulso).")]
+    [SerializeField, Range(0f, 1f)] private float pulseAmount = 0.25f;
+    [SerializeField, Min(0.1f)] private float pulseSpeed = 3f;
 
-    [Tooltip("Alternativa opcional, más vistosa (una silueta/contorno real en vez de que el objeto brille): un GameObject aparte ya armado con Shaders/Outline.shader, que se activa/desactiva. Necesita duplicar el mesh — no hace falta usar esto si con la emisión de arriba te alcanza.")]
+    [Tooltip("Alternativa más vistosa (una silueta/contorno real): un GameObject aparte ya armado con Shaders/Outline_URP.shader, que se activa al estar en rango de interacción. Necesita duplicar el mesh; no hace falta si te alcanza con la emisión de arriba.")]
     [SerializeField] private GameObject highlightRoot;
+
+    private float _glow; // 0..1 suavizado
 
     private MaterialPropertyBlock _highlightMpb;
 
@@ -84,9 +95,12 @@ public class WorldItemPickup : MonoBehaviour
     {
         if (_playerRef == null) return;
 
-        bool inRange = Vector3.Distance(transform.position, _playerRef.position) <= interactionRange
-                       && (requiredIllumination == null || requiredIllumination.IsActivated)
-                       && !GameplayInput.IsBlocked;
+        float dist = Vector3.Distance(transform.position, _playerRef.position);
+        bool available = requiredIllumination == null || requiredIllumination.IsActivated;
+
+        UpdateGlow(dist, available);
+
+        bool inRange = dist <= interactionRange && available && !GameplayInput.IsBlocked;
         if (inRange != _isPromptVisible)
         {
             _isPromptVisible = inRange;
@@ -102,17 +116,43 @@ public class WorldItemPickup : MonoBehaviour
         }
     }
 
+    /// <summary>Contorno opcional (highlightRoot). El brillo de emisión lo maneja UpdateGlow, de forma gradual.</summary>
     private void SetHighlightActive(bool active)
     {
         if (highlightRoot != null) highlightRoot.SetActive(active);
+        if (!active && highlightRoot == null && _glow <= 0f) ApplyGlow(0f);
+    }
 
-        if (highlightRenderer != null)
+    // Brillo gradual: 0 más allá de highlightRange, 1 dentro de interactionRange, suave entre los dos.
+    private void UpdateGlow(float dist, bool available)
+    {
+        if (highlightRenderer == null) return;
+
+        float goal = 0f;
+        if (available)
         {
-            if (_highlightMpb == null) _highlightMpb = new MaterialPropertyBlock();
-            highlightRenderer.GetPropertyBlock(_highlightMpb);
-            _highlightMpb.SetColor("_EmissionColor", active ? highlightEmissionColor : Color.black);
-            highlightRenderer.SetPropertyBlock(_highlightMpb);
+            float t = 1f - Mathf.InverseLerp(interactionRange, Mathf.Max(highlightRange, interactionRange + 0.01f), dist);
+            goal = Mathf.SmoothStep(0f, 1f, t);
         }
+
+        _glow = Mathf.Lerp(_glow, goal, 1f - Mathf.Exp(-highlightSmoothing * Time.unscaledDeltaTime));
+        if (_glow < 0.002f && goal == 0f) _glow = 0f;
+
+        float pulse = 1f;
+        if (pulseAmount > 0f && dist <= interactionRange)
+            pulse = 1f - pulseAmount + pulseAmount * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * pulseSpeed));
+
+        ApplyGlow(_glow * pulse);
+    }
+
+    private void ApplyGlow(float amount)
+    {
+        if (highlightRenderer == null) return;
+        if (_highlightMpb == null) _highlightMpb = new MaterialPropertyBlock();
+
+        highlightRenderer.GetPropertyBlock(_highlightMpb);
+        _highlightMpb.SetColor("_EmissionColor", highlightEmissionColor * (highlightMaxIntensity * amount));
+        highlightRenderer.SetPropertyBlock(_highlightMpb);
     }
 
     private void Collect()
@@ -172,6 +212,15 @@ public class WorldItemPickup : MonoBehaviour
 
     private void DrawRange(float alpha)
     {
+        if (highlightRenderer != null || highlightRoot != null)
+        {
+            Color glowCol = new Color(1f, 0.3f, 0.9f, alpha * 0.8f);
+            Gizmos.color = glowCol;
+            Gizmos.DrawWireSphere(transform.position, Mathf.Max(highlightRange, interactionRange));
+            GizmoDraw.Label(transform.position + Vector3.up * (Mathf.Max(highlightRange, interactionRange) + 0.2f),
+                $"Empieza a brillar: {highlightRange:0.#} m", glowCol);
+        }
+
         // Gris si exige estar iluminado y aún no lo está (en Play); cian en cualquier otro caso.
         bool waitingForLight = Application.isPlaying && requiredIllumination != null && !requiredIllumination.IsActivated;
         Color c = waitingForLight ? new Color(0.6f, 0.6f, 0.6f, alpha) : new Color(0.3f, 0.8f, 1f, alpha);

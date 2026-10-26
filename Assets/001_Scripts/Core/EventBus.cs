@@ -14,6 +14,7 @@ public static class EventBus
     public static event Action<bool> OnLightWheelToggled;            // true = rueda abierta (tiempo detenido)
     public static event Action<Illuminable, LightModeSO> OnIlluminated;   // un objeto/NPC pasó a estar ACTIVADO por la luz
     public static event Action<Illuminable> OnUnilluminated;              // dejó de estarlo
+    public static event Action<CameraViewMode> OnCameraModeChanged;       // isométrica <-> al hombro
 
     public static void RaiseLightModeChanged(LightModeSO mode) => OnLightModeChanged?.Invoke(mode);
     public static void RaiseLightToggled(bool on) => OnLightToggled?.Invoke(on);
@@ -21,6 +22,7 @@ public static class EventBus
     public static void RaiseLightWheelToggled(bool open) => OnLightWheelToggled?.Invoke(open);
     public static void RaiseIlluminated(Illuminable obj, LightModeSO mode) => OnIlluminated?.Invoke(obj, mode);
     public static void RaiseUnilluminated(Illuminable obj) => OnUnilluminated?.Invoke(obj);
+    public static void RaiseCameraModeChanged(CameraViewMode mode) => OnCameraModeChanged?.Invoke(mode);
 
     // --- Pistas y puzzles ---
     public static event Action<string> OnClueRevealed;               // id de la pista
@@ -63,6 +65,7 @@ public static class EventBus
         OnLightWheelToggled = null;
         OnIlluminated = null;
         OnUnilluminated = null;
+        OnCameraModeChanged = null;
         OnClueRevealed = null;
         OnPuzzleSolved = null;
         OnLevelCompleted = null;

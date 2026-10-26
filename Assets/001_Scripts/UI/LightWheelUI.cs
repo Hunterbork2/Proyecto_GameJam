@@ -59,6 +59,21 @@ public class LightWheelUI : MonoBehaviour
     [Header("Acción de cabeza")]
     [SerializeField] private Color headActionColor = new Color(1f, 0.75f, 0.2f, 1f);
 
+    [Header("Textos (editables)")]
+    [Tooltip("Se añade al nombre de una luz que aún no has desbloqueado.")]
+    [SerializeField] private string lockedSuffix = " (bloqueada)";
+    [SerializeField] private string lockedDescription = "Aún no tienes este tipo de luz.";
+    [SerializeField] private string needHeadDescription = "Necesitas la cabeza puesta para cambiar de luz.";
+    [SerializeField] private string dropHeadLabel = "Soltar cabeza";
+    [SerializeField, TextArea] private string dropHeadDescription = "Deja la cabeza aquí: seguirá iluminando mientras exploras sin ella.";
+    [SerializeField] private string pickUpHeadLabel = "Recoger cabeza";
+    [SerializeField, TextArea] private string pickUpHeadDescription = "Vuelve a ponerte la cabeza.";
+    [SerializeField] private string headFarLabel = "Cabeza lejos";
+    [SerializeField, TextArea] private string headFarDescription = "Acércate a tu cabeza para recogerla.";
+    [Tooltip("Título del centro cuando no hay ninguna luz activa.")]
+    [SerializeField] private string defaultCenterTitle = "Luces";
+    [SerializeField] private string defaultCenterDescription = "Elige un tipo de luz";
+
     [Header("Animación y entrada")]
     [SerializeField] private float popInDuration = 0.15f;
     [SerializeField] private KeyCode closeKey = KeyCode.Escape;
@@ -160,9 +175,9 @@ public class LightWheelUI : MonoBehaviour
             bool unlocked = playerLight.IsUnlocked(mode);
             bool usable = unlocked && playerLight.CanChangeMode;
 
-            string title = unlocked ? mode.displayName : mode.displayName + " (bloqueada)";
-            string description = !unlocked ? "Aún no tienes este tipo de luz."
-                               : !playerLight.CanChangeMode ? "Necesitas la cabeza puesta para cambiar de luz."
+            string title = unlocked ? mode.displayName : mode.displayName + lockedSuffix;
+            string description = !unlocked ? lockedDescription
+                               : !playerLight.CanChangeMode ? needHeadDescription
                                : mode.description;
 
             LightWheelSlot slot = CreateSlot(i, total);
@@ -178,16 +193,16 @@ public class LightWheelUI : MonoBehaviour
             LightWheelSlot slot = CreateSlot(modes.Count, total);
             if (playerLight.IsHeadAttached)
             {
-                slot.Setup("Soltar cabeza",
-                           "Deja la cabeza aquí: seguirá iluminando mientras exploras sin ella.",
+                slot.Setup(dropHeadLabel,
+                           dropHeadDescription,
                            null, headActionColor, !playerLight.IsHeadInTransit, false,
                            OnHeadActionChosen, OnSlotHover, OnSlotHoverEnd);
             }
             else
             {
                 bool canPick = playerLight.CanPickUpHead;
-                slot.Setup(canPick ? "Recoger cabeza" : "Cabeza lejos",
-                           canPick ? "Vuelve a ponerte la cabeza." : "Acércate a tu cabeza para recogerla.",
+                slot.Setup(canPick ? pickUpHeadLabel : headFarLabel,
+                           canPick ? pickUpHeadDescription : headFarDescription,
                            null, headActionColor, canPick, false,
                            OnHeadActionChosen, OnSlotHover, OnSlotHoverEnd);
             }
@@ -257,8 +272,8 @@ public class LightWheelUI : MonoBehaviour
     private void ShowDefaultCenterText()
     {
         LightModeSO current = playerLight != null ? playerLight.CurrentMode : null;
-        if (centerTitle != null) centerTitle.text = current != null ? current.displayName : "Luces";
-        if (centerDescription != null) centerDescription.text = "Elige un tipo de luz";
+        if (centerTitle != null) centerTitle.text = current != null ? current.displayName : defaultCenterTitle;
+        if (centerDescription != null) centerDescription.text = defaultCenterDescription;
     }
 
     // ------------------------------------------------------------------ Animación (tiempo real)

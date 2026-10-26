@@ -38,6 +38,12 @@ public class Illuminable : MonoBehaviour
     [Tooltip("Una vez activado, ya no se desactiva nunca (ej: una pista que, una vez descubierta, queda a la vista).")]
     [SerializeField] protected bool stayActivatedForever = false;
 
+    [Header("Transición visual")]
+    [Tooltip("Segundos que tarda en llegar a 'del todo activo' (Visual01 sube de 0 a 1). Lo usan las hijas para disolver, acelerar animaciones, subir el volumen...")]
+    [SerializeField, Min(0.01f)] protected float fadeInSeconds = 0.5f;
+    [Tooltip("Segundos que tarda en apagarse del todo cuando la luz se va (después del Grace Time).")]
+    [SerializeField, Min(0.01f)] protected float fadeOutSeconds = 0.8f;
+
     [Header("Eventos (opcionales, para conectar desde el Inspector)")]
     public UnityEvent onLit;          // la luz empezó a tocarlo
     public UnityEvent onUnlit;        // la luz dejó de tocarlo
@@ -56,6 +62,11 @@ public class Illuminable : MonoBehaviour
     public bool IsActivated { get; private set; }
     /// <summary>0..1 de cuánto falta para activarse — para barras de progreso o efectos.</summary>
     public float Progress01 { get; private set; }
+    /// <summary>
+    /// 0..1 SUAVIZADO: sube mientras se carga/ilumina y baja al irse la luz, a la velocidad de Fade In / Fade Out.
+    /// Es el porcentaje que se ve en los Gizmos y el que usan las hijas para la transición gradual.
+    /// </summary>
+    public float Visual01 { get; private set; }
     /// <summary>Tipo de luz que lo está iluminando (null si ninguna).</summary>
     public LightModeSO CurrentMode { get; private set; }
     /// <summary>True si ya se activó al menos una vez desde que empezó el nivel.</summary>
@@ -152,6 +163,15 @@ public class Illuminable : MonoBehaviour
         }
 
         Progress01 = IsActivated ? 1f : (timeToActivate <= 0f ? 0f : Mathf.Clamp01(_litTimer / timeToActivate));
+
+        float goal = Progress01;
+        float duration = goal > Visual01 ? fadeInSeconds : fadeOutSeconds;
+        float newVisual = Mathf.MoveTowards(Visual01, goal, dt / Mathf.Max(0.01f, duration));
+        if (!Mathf.Approximately(newVisual, Visual01))
+        {
+            Visual01 = newVisual;
+            OnVisualChanged(Visual01);
+        }
     }
 
     private void SetActivated(bool value)
@@ -179,6 +199,8 @@ public class Illuminable : MonoBehaviour
     public void ForceActivate() => SetActivated(true);
 
     // --- Ganchos para las clases hijas ---
+    /// <summary>Se llama cada vez que cambia Visual01 (solo mientras está en transición).</summary>
+    protected virtual void OnVisualChanged(float visual01) { }
     protected virtual void OnLitStarted() { }
     protected virtual void OnLitEnded() { }
     /// <param name="firstTime">true la primera vez en todo el nivel que se activa.</param>
@@ -218,8 +240,9 @@ public class Illuminable : MonoBehaviour
             Gizmos.DrawLine(transform.position, _litBy.Origin);
         }
 
-        if (Application.isPlaying && timeToActivate > 0f && !IsActivated && Progress01 > 0f)
-            GizmoDraw.Label(transform.position + Vector3.up * 0.4f, $"{Progress01:P0}", c);
+        // Porcentaje de la transición (carga y desvanecimiento).
+        if (Application.isPlaying && Visual01 > 0f && Visual01 < 1f)
+            GizmoDraw.Label(transform.position + Vector3.up * 0.4f, $"{Visual01:P0}", c);
     }
 
     /// <summary>Línea + punto hasta algo que este objeto muestra, oculta o activa.</summary>

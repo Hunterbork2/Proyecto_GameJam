@@ -10,6 +10,17 @@ using UnityEngine;
 /// que se vea, y LightRevealDriver empuja sus datos al shader del suelo. Lo que sí hace
 /// es responder a la pregunta que les importa a los Illuminable: "¿me estás iluminando?".
 /// </summary>
+/// <summary>De dónde sale la intensidad del Light de Unity del emisor.</summary>
+public enum LightIntensitySource
+{
+    /// <summary>La del LightModeSO activo (cada tipo de luz con su intensidad).</summary>
+    FromLightMode,
+    /// <summary>La que escribas en 'Custom Intensity' (la misma para todos los tipos de luz).</summary>
+    Custom,
+    /// <summary>NO se sobrescribe: se respeta la intensidad que ya tenga el Light en tu escena. (El enfoque sí la multiplica.)</summary>
+    DontTouch,
+}
+
 public class LightEmitter : MonoBehaviour
 {
     /// <summary>Emisores encendidos ahora mismo. Illuminable y LightRevealDriver los recorren.</summary>
@@ -31,6 +42,11 @@ public class LightEmitter : MonoBehaviour
     [Tooltip("Margen (en metros) que se resta al final del rayo para no 'chocar' con la pared en la que está pegado el objeto (ej: un grafiti en un muro).")]
     [SerializeField] private float occlusionSkin = 0.15f;
 
+    [Header("Intensidad del Light de Unity")]
+    [Tooltip("De dónde sale la intensidad: del tipo de luz, una propia, o no tocarla (la que ya tenga el Light).")]
+    [SerializeField] private LightIntensitySource intensitySource = LightIntensitySource.FromLightMode;
+    [SerializeField, Min(0f)] private float customIntensity = 3f;
+
     [Header("Ajustes de ESTA lámpara (opcional)")]
     [Tooltip("Ignora el rango del LightModeSO y usa 'Range Override' (para una lámpara concreta más corta o más larga que las demás del mismo tipo).")]
     [SerializeField] private bool overrideRange = false;
@@ -48,10 +64,31 @@ public class LightEmitter : MonoBehaviour
     public LightModeSO Mode { get; private set; }
     public bool IsOn { get; private set; }
 
-    /// <summary>Rango efectivo en metros (el del modo, o el de esta lámpara si lo sobrescribiste).</summary>
-    public float Range => RangeOf(Mode);
-    /// <summary>Ángulo efectivo del cono en grados.</summary>
-    public float SpotAngle => AngleOf(Mode);
+    /// <summary>0 = haz normal, 1 = enfoque máximo. Lo mueve PlayerLightController con suavizado.</summary>
+    public float Focus { get; private set; }
+
+    /// <summary>Rango efectivo en metros (con el enfoque aplicado).</summary>
+    public float Range => RangeOf(Mode) * (1f + FocusRangeBonus(Mode) * Focus);
+    /// <summary>Ángulo exterior efectivo del cono en grados (con el enfoque aplicado).</summary>
+    public float SpotAngle => Mathf.Max(5f, AngleOf(Mode) * (1f - FocusAngleReduction(Mode) * Focus));
+    /// <summary>Ángulo interior efectivo (% del exterior que define el modo).</summary>
+    public float InnerSpotAngle => Mode != null ? SpotAngle * Mode.innerSpotAnglePercent * 0.01f : 0f;
+    /// <summary>Intensidad que se está aplicando al Light de Unity.</summary>
+    public float CurrentIntensity => BaseIntensity(Mode) * (1f + FocusIntensityBonus(Mode) * Focus);
+
+    private float FocusRangeBonus(LightModeSO m) => m != null ? m.focusRangeBonusPercent * 0.01f : 0f;
+    private float FocusAngleReduction(LightModeSO m) => m != null ? m.focusAngleReductionPercent * 0.01f : 0f;
+    private float FocusIntensityBonus(LightModeSO m) => m != null ? m.focusIntensityBonusPercent * 0.01f : 0f;
+
+    private float BaseIntensity(LightModeSO m)
+    {
+        switch (intensitySource)
+        {
+            case LightIntensitySource.Custom: return customIntensity;
+            case LightIntensitySource.DontTouch: return _capturedIntensity;
+            default: return m != null ? m.intensity : 0f;
+        }
+    }
 
     private float RangeOf(LightModeSO m) => overrideRange ? rangeOverride : (m != null ? m.range : 0f);
     private float AngleOf(LightModeSO m) => overrideSpotAngle ? spotAngleOverride : (m != null ? m.spotAngle : 0f);
@@ -61,6 +98,7 @@ public class LightEmitter : MonoBehaviour
 
     private static readonly RaycastHit[] _hitBuffer = new RaycastHit[16];
     private Transform _extraIgnoreRoot;
+    private float _capturedIntensity = 1f;
 
     /// <summary>
     /// Un segundo objeto cuyos colliders nunca bloquean este haz. PlayerLightController lo usa para que,
@@ -71,6 +109,7 @@ public class LightEmitter : MonoBehaviour
     private void Awake()
     {
         if (origin == null) origin = transform;
+        if (unityLight != null) _capturedIntensity = unityLight.intensity; // para 'Dont Touch'
         Mode = initialMode;
         IsOn = startOn;
         ApplyToUnityLight();
@@ -112,7 +151,17 @@ public class LightEmitter : MonoBehaviour
         unityLight.color = Mode.color;
         unityLight.range = Range;
         unityLight.spotAngle = SpotAngle;
-        unityLight.intensity = Mode.intensity;
+        unityLight.innerSpotAngle = InnerSpotAngle;
+        unityLight.intensity = CurrentIntensity;
+    }
+
+    /// <summary>Concentra (1) o relaja (0) el haz. Cambia rango, ángulo e intensidad según los % del LightModeSO.</summary>
+    public void SetFocus(float focus01)
+    {
+        float f = Mathf.Clamp01(focus01);
+        if (Mathf.Approximately(f, Focus)) return;
+        Focus = f;
+        ApplyToUnityLight();
     }
 
     /// <summary>
@@ -192,11 +241,22 @@ public class LightEmitter : MonoBehaviour
         c.a = alpha;
 
         Transform t = origin != null ? origin : transform;
-        float r = RangeOf(m);
-        float a = AngleOf(m);
 
+        // Cono actual (en Play incluye el enfoque que se esté aplicando).
+        float r = Application.isPlaying ? Range : RangeOf(m);
+        float a = Application.isPlaying ? SpotAngle : AngleOf(m);
         GizmoDraw.Cone(t.position, t.rotation, r, a, c);
+
+        // Cono con el enfoque al máximo, tenue, para ver cuánto se concentra el haz al ajustar los porcentajes.
+        float fr = RangeOf(m) * (1f + FocusRangeBonus(m));
+        float fa = Mathf.Max(5f, AngleOf(m) * (1f - FocusAngleReduction(m)));
+        Color fc = new Color(c.r, c.g, c.b, alpha * 0.35f);
+        GizmoDraw.Cone(t.position, t.rotation, fr, fa, fc);
+
         if (showGizmoLabel)
-            GizmoDraw.Label(t.position + t.forward * r, $"{m.displayName}  {r:0.#} m · {a:0}°", c);
+        {
+            GizmoDraw.Label(t.position + t.forward * r,
+                $"{m.displayName}  {r:0.#} m · {a:0}°  (enfocado: {fr:0.#} m · {fa:0}°)", c);
+        }
     }
 }

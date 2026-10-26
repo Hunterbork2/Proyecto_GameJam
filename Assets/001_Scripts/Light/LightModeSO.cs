@@ -22,8 +22,18 @@ public class LightModeSO : ScriptableObject
     public Color color = Color.white;
     [Min(0.1f)] public float range = 12f;
     [Range(5f, 170f)] public float spotAngle = 45f;
-    [Tooltip("Intensidad del Light de Unity que acompaña al haz (si el LightEmitter tiene uno asignado).")]
+    [Tooltip("Cuánto mide el ángulo INTERIOR (zona de máxima intensidad) como % del ángulo exterior. Solo afecta al Light de Unity del emisor.")]
+    [Range(0f, 100f)] public float innerSpotAnglePercent = 70f;
+    [Tooltip("Intensidad base del Light de Unity que acompaña al haz. El LightEmitter puede usar esta, una propia, o no tocar la intensidad (ver Intensity Source).")]
     public float intensity = 3f;
+
+    [Header("Enfoque (mantener el botón de enfocar en vista al hombro)")]
+    [Tooltip("Cuánto SUBE la intensidad al enfocar al máximo (50 = +50 %).")]
+    [Min(0f)] public float focusIntensityBonusPercent = 60f;
+    [Tooltip("Cuánto se CIERRA el cono (ángulo exterior e interior) al enfocar al máximo (40 = el cono queda al 60 % de su ángulo). También estrecha la zona que realmente ilumina.")]
+    [Range(0f, 90f)] public float focusAngleReductionPercent = 40f;
+    [Tooltip("Cuánto AUMENTA el alcance al enfocar (0 = no cambia). Un haz concentrado suele llegar más lejos.")]
+    [Min(0f)] public float focusRangeBonusPercent = 0f;
 
     [Header("Comportamiento")]
     [Tooltip("Si está tildado, las paredes/colliders bloquean esta luz (no ilumina lo que está detrás). " +
