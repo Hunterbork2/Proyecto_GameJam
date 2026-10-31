@@ -12,13 +12,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a00e126d4ae2171489afe767fed10b45, type: 3}
   m_Name: InfraRedLight
   m_EditorClassIdentifier: Assembly-CSharp::LightModeSO
-  displayName: Infra-rojo normal
+  displayName: Infra-R
   icon: {fileID: 0}
   description: 
   shaderId: 0
   color: {r: 1, g: 0, b: 0, a: 0.8666667}
   range: 12
-  spotAngle: 45
+  spotAngle: 154.4
+  innerSpotAnglePercent: 94.3
   intensity: 3
+  focusIntensityBonusPercent: 75.4
+  focusAngleReductionPercent: 72.6
+  focusRangeBonusPercent: 0
   blockedByWalls: 1
   unlockedByDefault: 1

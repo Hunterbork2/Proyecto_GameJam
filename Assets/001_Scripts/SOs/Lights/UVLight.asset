@@ -12,13 +12,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a00e126d4ae2171489afe767fed10b45, type: 3}
   m_Name: UVLight
   m_EditorClassIdentifier: Assembly-CSharp::LightModeSO
-  displayName: Luz UV
+  displayName: UV
   icon: {fileID: 0}
   description: 
-  shaderId: 0
+  shaderId: 1
   color: {r: 0.5423042, g: 0.12130654, b: 0.8867924, a: 0.8509804}
   range: 12
   spotAngle: 45
-  intensity: 3
+  innerSpotAnglePercent: 80.2
+  intensity: 50
+  focusIntensityBonusPercent: 71.9
+  focusAngleReductionPercent: 52.6
+  focusRangeBonusPercent: 0
   blockedByWalls: 1
   unlockedByDefault: 1
