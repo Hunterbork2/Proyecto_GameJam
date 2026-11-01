@@ -1974,6 +1974,8 @@ MonoBehaviour:
   noiseStrength: 0.35
   knownModes:
   - {fileID: 11400000, guid: eeed95bbd76756041afa989d989b2d8c, type: 2}
+  - {fileID: 11400000, guid: 924ef20db24606f4db7c0287cac93ef4, type: 2}
+  - {fileID: 11400000, guid: 6c4e49c118d192840848ef8e0385fded, type: 2}
   accumulateShader: {fileID: 4800000, guid: 08ac16e817562524bbda1ff84ca0906d, type: 3}
   drawGizmos: 1
 --- !u!1 &675765728
