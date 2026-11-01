@@ -24,6 +24,9 @@ public class DialogueLine
     [TextArea(2, 5)]
     public string text;
 
-    [Tooltip("Opcional: un 'blip' de voz corto que se reproduce mientras se tipea el texto (no una voz completa grabada).")]
+    [Tooltip("Opcional: un 'blip' de voz CORTO (un archivo de audio de unas décimas de segundo, p. ej. un 'bip' o un 'mmm') " +
+             "que se repite cada pocos caracteres mientras se tipea el texto. No es una voz grabada completa. " +
+             "Si lo dejas vacío se usa el 'Default Voice Blip' del DialogueUIController (y si ese también está vacío, no suena nada). " +
+             "Se reproduce a través del AudioManager, así que respeta los volúmenes Master y SFX.")]
     public AudioClip voiceBlip;
 }

@@ -18,6 +18,8 @@ public class AudioManager : Singleton<AudioManager>
     [SerializeField] private AudioSource sfxSource;
     [Tooltip("Fuente DEDICADA para los 'stingers' de fin de nivel (Game Over / Nivel Completado), separada del sfxSource genérico. Ventaja para diagnosticar: podés seleccionar esta fuente en el Inspector durante Play y ver si 'Is Playing' se prende justo cuando debería — si no se prende nunca, el problema está en que no llega el evento o el clip no está asignado, no en el audio en sí.")]
     [SerializeField] private AudioSource stingerSource;
+    [Tooltip("Fuente para los 'blips' de voz del diálogo. Si la dejas vacía se crea sola. Es aparte del sfxSource porque cada blip varía de tono (pitch), y el pitch es de la fuente, no del clip: así no afecta a los demás efectos. Respeta los volúmenes Master y SFX.")]
+    [SerializeField] private AudioSource voiceSource;
 
     [Header("Clips SFX")]
     [SerializeField] private AudioClip lightModeChangedClip;
@@ -69,6 +71,12 @@ public class AudioManager : Singleton<AudioManager>
     protected override void Awake()
     {
         base.Awake();
+        if (voiceSource == null)
+        {
+            voiceSource = gameObject.AddComponent<AudioSource>();
+            voiceSource.playOnAwake = false;
+            voiceSource.spatialBlend = 0f; // 2D
+        }
         LoadVolumes();
         ApplyVolumes();
     }
@@ -94,6 +102,7 @@ public class AudioManager : Singleton<AudioManager>
         if (musicSourceTense != null) musicSourceTense.volume = _tenseIntensity * masterVolume * musicVolume * _musicDuckMultiplier;
         if (sfxSource != null) sfxSource.volume = masterVolume * sfxVolume;
         if (stingerSource != null) stingerSource.volume = masterVolume * sfxVolume; // el stinger cuenta como SFX a los fines del volumen
+        if (voiceSource != null) voiceSource.volume = masterVolume * sfxVolume;
     }
 
     /// <summary>
@@ -244,6 +253,14 @@ public class AudioManager : Singleton<AudioManager>
             ApplyVolumes();
             yield return null;
         }
+    }
+
+    /// <summary>Un blip de voz del diálogo. 'pitch' lo varía por carácter para que no suene robótico.</summary>
+    public void PlayVoiceBlip(AudioClip clip, float volumeScale = 1f, float pitch = 1f)
+    {
+        if (clip == null || voiceSource == null) return;
+        voiceSource.pitch = pitch;
+        voiceSource.PlayOneShot(clip, volumeScale);
     }
 
     public void PlaySfx(AudioClip clip)

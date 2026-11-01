@@ -59,9 +59,22 @@ public class DialogueUIController : SceneSingleton<DialogueUIController>
     [Tooltip("Caracteres por segundo al 'tipear' cada línea. Poné 0 para que el texto aparezca completo de una, sin animación.")]
     [SerializeField] private float charactersPerSecond = 40f;
 
+    [Header("Voz: blips al tipear")]
+    [Tooltip("Blip que suena si la línea no trae uno propio (DialogueLine.voiceBlip). Déjalo vacío para que solo suenen las líneas que tengan blip.")]
+    [SerializeField] private AudioClip defaultVoiceBlip;
+    [Tooltip("Suena un blip cada cuántos caracteres visibles (2-3 suele sonar natural).")]
+    [SerializeField, Min(1)] private int charactersPerBlip = 2;
+    [SerializeField, Range(0f, 1f)] private float blipVolume = 0.6f;
+    [Tooltip("Cada blip se reproduce con un tono al azar dentro de este rango (x = mínimo, y = máximo) para que no suene robótico. 1 = tono original.")]
+    [SerializeField] private Vector2 blipPitchRange = new Vector2(0.92f, 1.08f);
+    [Tooltip("No suena en espacios ni signos de puntuación (queda más natural).")]
+    [SerializeField] private bool skipSpacesAndPunctuation = true;
+
     private Coroutine _typeCoroutine;
     private string _fullLineText = "";
     private bool _isTyping;
+    private AudioClip _currentBlip;
+    private int _charsSinceBlip;
 
     protected override void Awake()
     {
@@ -117,12 +130,15 @@ public class DialogueUIController : SceneSingleton<DialogueUIController>
 
         if (_typeCoroutine != null) StopCoroutine(_typeCoroutine);
         _fullLineText = line.text ?? "";
+        _currentBlip = line.voiceBlip != null ? line.voiceBlip : defaultVoiceBlip;
+        _charsSinceBlip = charactersPerBlip; // el primer carácter visible suena enseguida
 
         if (charactersPerSecond <= 0f || !gameObject.activeInHierarchy)
         {
             if (dialogueText != null) dialogueText.text = _fullLineText;
             _isTyping = false;
             if (advanceIndicator != null) advanceIndicator.SetActive(true);
+            PlayBlip(); // texto instantáneo: un solo blip al aparecer la línea
         }
         else
         {
@@ -158,7 +174,15 @@ public class DialogueUIController : SceneSingleton<DialogueUIController>
 
         for (int i = 0; i < _fullLineText.Length; i++)
         {
-            if (dialogueText != null) dialogueText.text += _fullLineText[i];
+            char c = _fullLineText[i];
+            if (dialogueText != null) dialogueText.text += c;
+
+            bool audible = !skipSpacesAndPunctuation || char.IsLetterOrDigit(c);
+            if (audible && ++_charsSinceBlip >= charactersPerBlip)
+            {
+                _charsSinceBlip = 0;
+                PlayBlip();
+            }
             // WaitForSecondsRealtime porque el diálogo suele correr con
             // Time.timeScale = 0 (ver DialogueSequenceSO.pauseGameplay).
             yield return new WaitForSecondsRealtime(delay);
@@ -166,6 +190,13 @@ public class DialogueUIController : SceneSingleton<DialogueUIController>
 
         _isTyping = false;
         if (advanceIndicator != null) advanceIndicator.SetActive(true);
+    }
+
+    private void PlayBlip()
+    {
+        if (_currentBlip == null || AudioManager.Instance == null) return;
+        float pitch = Random.Range(Mathf.Min(blipPitchRange.x, blipPitchRange.y), Mathf.Max(blipPitchRange.x, blipPitchRange.y));
+        AudioManager.Instance.PlayVoiceBlip(_currentBlip, blipVolume, pitch);
     }
 
     private void SkipTypewriter()

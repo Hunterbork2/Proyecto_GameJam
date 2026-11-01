@@ -2,6 +2,17 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>Hacia dónde mira la cabeza cuando la sueltas en el suelo.</summary>
+public enum DropAimMode
+{
+    /// <summary>Mira al MISMO PUNTO DEL MUNDO al que apuntabas (aunque ahora esté más abajo, el haz sigue yendo a ese punto).</summary>
+    KeepAimPoint,
+    /// <summary>Mira al ÚLTIMO objeto que iluminó con la luz actual (el que "responde" a ella); si no hubo ninguno reciente, usa KeepAimPoint.</summary>
+    SnapToLastIlluminated,
+    /// <summary>Mira al objeto más CERCANO de los que responden a la luz actual (dentro del alcance); si no hay ninguno, usa KeepAimPoint.</summary>
+    SnapToNearestIlluminable,
+}
+
 /// <summary>
 /// El investigador con CABEZA LINTERNA. Va en el jugador (junto a PlayerController) y maneja:
 ///   - Apuntar la cabeza hacia donde mira la cámara (la mira del hombro).
@@ -66,6 +77,14 @@ public class PlayerLightController : MonoBehaviour
     [SerializeField] private float maxHeadYaw = 110f;
     [SerializeField] private float maxHeadPitch = 70f;
 
+    [Header("Dirección al soltar la cabeza")]
+    [Tooltip("KeepAimPoint: mira al mismo punto del mundo que apuntabas. SnapToLastIlluminated: al último objeto que iluminaste (recomendado). SnapToNearestIlluminable: al más cercano que responda a tu luz actual.")]
+    [SerializeField] private DropAimMode dropAimMode = DropAimMode.SnapToLastIlluminated;
+    [Tooltip("SnapToLastIlluminated: cuántos segundos atrás cuenta un objeto como 'el último iluminado'. Más tiempo = se acuerda de objetos que dejaste de iluminar hace rato.")]
+    [SerializeField, Min(0.5f)] private float snapMemorySeconds = 6f;
+    [Tooltip("Si estabas concentrando el haz al soltar la cabeza, se queda concentrada (para dejar un haz fijo sobre algo que exige luz concentrada). Si no, se relaja.")]
+    [SerializeField] private bool keepFocusWhenDropped = true;
+
     [Header("Soltar / recoger la cabeza")]
     [Tooltip("Qué layers cuentan como suelo para colocar la cabeza.")]
     [SerializeField] private LayerMask groundMask = ~0;
@@ -89,6 +108,8 @@ public class PlayerLightController : MonoBehaviour
     private bool _hintVisible;
     private float _focus;
     private bool _focusToggled;
+    private Vector3 _lastAimPoint;
+    private bool _hasAimPoint;
 
     public bool IsHeadAttached { get; private set; } = true;
     public bool IsHeadInTransit { get; private set; }
@@ -186,6 +207,13 @@ public class PlayerLightController : MonoBehaviour
 
     private void UpdateFocus()
     {
+        // Cabeza suelta: el enfoque que tenía al soltarla queda congelado (la cabeza no recibe órdenes a distancia).
+        if (!IsHeadAttached && keepFocusWhenDropped)
+        {
+            _focusToggled = false;
+            return;
+        }
+
         bool wants = false;
 
         if (FocusAllowed)
@@ -290,6 +318,9 @@ public class PlayerLightController : MonoBehaviour
                 : ray.GetPoint(60f);
         }
 
+        _lastAimPoint = aimPoint; // lo usa DropHead para que la cabeza siga mirando a este punto desde el suelo
+        _hasAimPoint = true;
+
         Vector3 dir = aimPoint - headObject.position;
         if (dir.sqrMagnitude < 0.0001f) return;
         dir.Normalize();
@@ -324,9 +355,27 @@ public class PlayerLightController : MonoBehaviour
             ? hit.point + hit.normal * headGroundOffset
             : transform.position + transform.forward * dropDistance;
 
-        // Se queda con la orientación actual (el jugador "apunta" y suelta) pero sin cabeceo exagerado.
-        Vector3 e = headObject.rotation.eulerAngles;
-        Quaternion targetRot = Quaternion.Euler(Mathf.Clamp(Mathf.DeltaAngle(0f, e.x), -35f, 35f), e.y, 0f);
+        // La cabeza NO conserva el ángulo (en el suelo, ese ángulo apuntaría más arriba de lo que miraba):
+        // conserva el PUNTO al que miraba — o salta al objeto iluminable, según 'Drop Aim Mode'.
+        ComputeDropAim(targetPos, out Vector3 lookPoint, out _);
+        Vector3 lookDir = lookPoint - targetPos;
+        Quaternion targetRot;
+        if (lookDir.sqrMagnitude > 0.0001f)
+        {
+            Quaternion look = Quaternion.LookRotation(lookDir.normalized);
+            Vector3 le = look.eulerAngles;
+            targetRot = Quaternion.Euler(Mathf.Clamp(Mathf.DeltaAngle(0f, le.x), -maxHeadPitch, maxHeadPitch), le.y, 0f);
+        }
+        else
+        {
+            targetRot = headObject.rotation;
+        }
+
+        if (keepFocusWhenDropped && emitter != null)
+        {
+            _focus = _focus >= 0.5f ? 1f : 0f; // a medias no tiene sentido dejarlo fijo: o concentrado o normal
+            emitter.SetFocus(_focus);
+        }
 
         headObject.SetParent(null, true);
         IsHeadAttached = false;
@@ -342,6 +391,47 @@ public class PlayerLightController : MonoBehaviour
         EventBus.RaiseHeadDetached(true);
 
         StartHeadFlight(targetPos, targetRot, attachAtEnd: false);
+    }
+
+    /// <summary>
+    /// A qué punto del mundo debe mirar la cabeza al quedar en 'headPos'. Devuelve también el Illuminable elegido (o null).
+    /// </summary>
+    private void ComputeDropAim(Vector3 headPos, out Vector3 point, out Illuminable target)
+    {
+        target = null;
+        point = _hasAimPoint ? _lastAimPoint : headPos + transform.forward * 5f;
+
+        if (dropAimMode == DropAimMode.KeepAimPoint || CurrentMode == null) return;
+
+        float maxDist = emitter != null ? emitter.Range : 20f;
+        Illuminable best = null;
+
+        if (dropAimMode == DropAimMode.SnapToLastIlluminated)
+        {
+            foreach (var ill in Illuminable.All)
+            {
+                if (ill == null || !ill.Accepts(CurrentMode) || ill.LastLitBy != emitter) continue;
+                if (Time.time - ill.LastLitTime > snapMemorySeconds) continue;
+                if (Vector3.Distance(ill.LitCenter, headPos) > maxDist) continue; // desde el suelo no lo alcanzaría
+                if (best == null || ill.LastLitTime > best.LastLitTime) best = ill;
+            }
+        }
+        else // SnapToNearestIlluminable
+        {
+            float bestDist = maxDist;
+            foreach (var ill in Illuminable.All)
+            {
+                if (ill == null || !ill.Accepts(CurrentMode)) continue;
+                float d = Vector3.Distance(ill.LitCenter, headPos);
+                if (d <= bestDist) { bestDist = d; best = ill; }
+            }
+        }
+
+        if (best != null)
+        {
+            target = best;
+            point = best.LitCenter;
+        }
     }
 
     /// <summary>Recoge la cabeza si está a menos de headPickupRange.</summary>
@@ -486,5 +576,17 @@ public class PlayerLightController : MonoBehaviour
         Gizmos.DrawLine(probeStart, dropPoint);
         Gizmos.DrawWireSphere(dropPoint, 0.12f);
         GizmoDraw.Label(dropPoint + Vector3.up * 0.25f, $"Soltar aquí ({dropDistance:0.#} m)", drop);
+
+        // En Play: hacia dónde miraría la cabeza si la sueltas ahora (cian). Con SnapTo... se ve a qué objeto se pegaría.
+        if (Application.isPlaying && IsHeadAttached)
+        {
+            ComputeDropAim(dropPoint, out Vector3 lookPoint, out Illuminable lookTarget);
+            Color look = new Color(0.3f, 1f, 1f, alpha);
+            Gizmos.color = look;
+            Gizmos.DrawLine(dropPoint, lookPoint);
+            Gizmos.DrawWireSphere(lookPoint, 0.18f);
+            GizmoDraw.Label(lookPoint + Vector3.up * 0.3f,
+                lookTarget != null ? $"Mirará a: {lookTarget.name}" : "Mirará a este punto", look);
+        }
     }
 }

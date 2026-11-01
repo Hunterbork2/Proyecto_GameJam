@@ -28,6 +28,12 @@ public class Illuminable : MonoBehaviour
     [Tooltip("Puntos que se comprueban contra el haz (ej: la cabeza y los pies de un NPC). Si cualquiera está iluminado, el objeto lo está. Vacío = el propio transform.")]
     [SerializeField] protected Transform[] litPoints;
 
+    [Header("Enfoque (haz concentrado)")]
+    [Tooltip("Si está tildado, SOLO reacciona cuando lo ilumina el haz CONCENTRADO (el jugador mantiene el botón de enfocar, ver PlayerLightController). Un haz normal, aunque lo toque, no lo activa. Vale para todo lo que hereda de Illuminable: LightActivatedObject, LightRevealedObject, el 'requiredIllumination' de los pickups, etc. Recuerda: al enfocar el cono se cierra, así que hay que apuntar bien.")]
+    [SerializeField] protected bool requiresFocusedBeam = false;
+    [Tooltip("Qué tan concentrado debe estar el haz (0..1) para contar. 1 = enfoque máximo; 0.9 deja un pequeño margen mientras se concentra.")]
+    [SerializeField, Range(0.05f, 1f)] protected float focusThreshold = 0.9f;
+
     [Header("Tiempos")]
     [Tooltip("Segundos de luz continua necesarios para activarse. 0 = instantáneo. Útil para 'mantén la linterna sobre la cerradura'.")]
     [SerializeField] protected float timeToActivate = 0f;
@@ -67,6 +73,23 @@ public class Illuminable : MonoBehaviour
     /// Es el porcentaje que se ve en los Gizmos y el que usan las hijas para la transición gradual.
     /// </summary>
     public float Visual01 { get; private set; }
+    /// <summary>true si lo toca un haz del tipo correcto pero NO está lo bastante concentrado (requiere enfoque). Útil para pistas de UI.</summary>
+    public bool NeedsFocus { get; private set; }
+    public bool RequiresFocusedBeam => requiresFocusedBeam;
+    /// <summary>Última linterna que lo iluminó (aunque ya no lo haga) y cuándo (Time.time). Lo usa la cabeza al soltarse para mirar al "último iluminado".</summary>
+    public LightEmitter LastLitBy { get; private set; }
+    public float LastLitTime { get; private set; } = float.NegativeInfinity;
+    /// <summary>Centro de sus puntos de iluminación (a dónde apunta la cabeza al auto-mirarlo).</summary>
+    public Vector3 LitCenter
+    {
+        get
+        {
+            if (litPoints == null || litPoints.Length == 0) return transform.position;
+            Vector3 sum = Vector3.zero; int n = 0;
+            foreach (var p in litPoints) { if (p == null) continue; sum += p.position; n++; }
+            return n > 0 ? sum / n : transform.position;
+        }
+    }
     /// <summary>Tipo de luz que lo está iluminando (null si ninguna).</summary>
     public LightModeSO CurrentMode { get; private set; }
     /// <summary>True si ya se activó al menos una vez desde que empezó el nivel.</summary>
@@ -111,6 +134,7 @@ public class Illuminable : MonoBehaviour
         bool litNow = false;
         LightModeSO modeNow = null;
         LightEmitter litByNow = null;
+        bool needsFocusNow = false;
 
         var emitters = LightEmitter.Active;
         for (int e = 0; e < emitters.Count && !litNow; e++)
@@ -123,6 +147,13 @@ public class Illuminable : MonoBehaviour
                 if (litPoints[p] == null) continue;
                 if (emitter.Illuminates(litPoints[p].position, transform, out _))
                 {
+                    // Lo alcanza el haz, pero este objeto exige que esté concentrado y todavía no lo está.
+                    if (requiresFocusedBeam && emitter.Focus < focusThreshold)
+                    {
+                        needsFocusNow = true;
+                        break;
+                    }
+
                     litNow = true;
                     modeNow = emitter.Mode;
                     litByNow = emitter;
@@ -133,6 +164,12 @@ public class Illuminable : MonoBehaviour
 
         CurrentMode = modeNow;
         _litBy = litNow ? litByNow : null;
+        NeedsFocus = !litNow && needsFocusNow;
+        if (litNow)
+        {
+            LastLitBy = litByNow;
+            LastLitTime = Time.time;
+        }
 
         if (litNow == IsLit) return;
         IsLit = litNow;
@@ -220,7 +257,8 @@ public class Illuminable : MonoBehaviour
     /// <summary>Verde = activado, amarillo = iluminado pero aún cargando, gris = a oscuras. Las hijas añaden sus enlaces.</summary>
     protected virtual void DrawGizmoContent()
     {
-        Color c = IsActivated ? Color.green : (IsLit ? Color.yellow : Color.gray);
+        // Naranja = lo toca un haz normal pero necesita el haz concentrado.
+        Color c = IsActivated ? Color.green : (IsLit ? Color.yellow : (NeedsFocus ? new Color(1f, 0.55f, 0.1f) : Color.gray));
         Gizmos.color = c;
 
         if (litPoints == null || litPoints.Length == 0)
@@ -239,6 +277,9 @@ public class Illuminable : MonoBehaviour
             Gizmos.color = _litBy.Mode != null ? _litBy.Mode.color : Color.white;
             Gizmos.DrawLine(transform.position, _litBy.Origin);
         }
+
+        if (requiresFocusedBeam)
+            GizmoDraw.Label(transform.position + Vector3.up * 0.7f, NeedsFocus ? "¡necesita haz concentrado!" : "requiere haz concentrado", c);
 
         // Porcentaje de la transición (carga y desvanecimiento).
         if (Application.isPlaying && Visual01 > 0f && Visual01 < 1f)

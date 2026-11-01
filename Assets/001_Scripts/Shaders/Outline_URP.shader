@@ -1,4 +1,4 @@
-Shader "StealthGame/URP/Outline"
+Shader "Investigator/Outline"
 {
     // Misma técnica que Shaders/Outline.shader (Built-in), escrita contra el
     // ShaderLibrary de URP. Usá este si tu proyecto tiene URP instalado y
