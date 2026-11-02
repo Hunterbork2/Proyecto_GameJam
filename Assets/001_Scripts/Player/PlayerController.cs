@@ -38,6 +38,21 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float crouchSpeed = 1.8f;
     [SerializeField] private float runSpeed = 6.5f;
 
+    [Header("Salto")]
+    [SerializeField] private bool canJump = true;
+    [SerializeField] private KeyCode jumpKey = KeyCode.Space;
+    [Tooltip("Altura máxima del salto en metros (se ve como una esfera en el Gizmo al seleccionar al jugador).")]
+    [SerializeField, Min(0.1f)] private float jumpHeight = 1.2f;
+    [Tooltip("Multiplica la gravedad (1 = la de Physics). Más alto = saltos más 'pesados' y rápidos.")]
+    [SerializeField, Min(0.1f)] private float gravityMultiplier = 1f;
+    [Tooltip("Segundos tras salir de un borde en los que todavía se puede saltar (evita 'no me dejó saltar' por un frame).")]
+    [SerializeField, Min(0f)] private float coyoteTime = 0.12f;
+    [Tooltip("Si pulsas saltar justo ANTES de aterrizar, el salto se guarda estos segundos y se hace al tocar el suelo.")]
+    [SerializeField, Min(0f)] private float jumpBufferTime = 0.12f;
+    [Tooltip("Velocidad horizontal en el aire respecto a la del suelo (1 = igual, 0.5 = la mitad).")]
+    [SerializeField, Range(0f, 1f)] private float airControl = 1f;
+    [SerializeField] private bool canJumpWhileCrouching = false;
+
     [Header("Animación")]
     [Tooltip("Cuánto más rápido se reproduce el clip de Walk mientras corre (ver 'MoveSpeedMultiplier' en el comentario de arriba). No tiene efecto si no conectaste ese parámetro al estado 'Walk' en el Animator.")]
     [SerializeField] private float runAnimSpeedMultiplier = 1.5f;
@@ -61,15 +76,21 @@ public class PlayerController : MonoBehaviour
     private Vector3 _velocity;
     private bool _isCrouching;
     private bool _isRunning;
+    private float _coyoteTimer;
+    private float _jumpBufferTimer;
     private HashSet<int> _animatorParamHashes;
 
     private static readonly int SpeedParam = Animator.StringToHash("Speed");
     private static readonly int IsMovingParam = Animator.StringToHash("IsMoving");
     private static readonly int IsCrouchingParam = Animator.StringToHash("IsCrouching");
     private static readonly int MoveSpeedMultiplierParam = Animator.StringToHash("MoveSpeedMultiplier");
+    private static readonly int IsGroundedParam = Animator.StringToHash("IsGrounded");
+    private static readonly int JumpTrigger = Animator.StringToHash("Jump");
     private static readonly int PickUpObjectTrigger = Animator.StringToHash("PickUpObject");
     private static readonly int DropHeadTrigger = Animator.StringToHash("DropHead");
     private static readonly int AttachHeadTrigger = Animator.StringToHash("AttachHead");
+
+    public bool IsGrounded => _controller != null && _controller.isGrounded;
 
     /// <summary>True si el cuerpo siempre mira hacia donde mira la cámara (ver BodyFacing).</summary>
     public bool FacesCamera => bodyFacing == BodyFacing.CameraDirection;
@@ -176,11 +197,28 @@ public class PlayerController : MonoBehaviour
             moveDirection = new Vector3(inputDir.x, 0f, inputDir.z); // sin cámara: ejes de mundo
         }
 
-        _controller.Move(moveDirection.normalized * currentSpeed * Time.deltaTime);
+        bool grounded = _controller.isGrounded;
+        float horizontalScale = grounded ? 1f : airControl;
+        _controller.Move(moveDirection.normalized * currentSpeed * horizontalScale * Time.deltaTime);
+
+        // --- Salto: con "coyote time" (margen tras salir de un borde) y "jump buffer" (pulsar justo antes de aterrizar) ---
+        _coyoteTimer = grounded ? coyoteTime : _coyoteTimer - Time.deltaTime;
+        if (!blocked && Input.GetKeyDown(jumpKey)) _jumpBufferTimer = jumpBufferTime;
+        else _jumpBufferTimer -= Time.deltaTime;
 
         // Gravedad simple para que el CharacterController se mantenga pegado al suelo
-        if (_controller.isGrounded && _velocity.y < 0f) _velocity.y = -2f;
-        _velocity.y += Physics.gravity.y * Time.deltaTime;
+        if (grounded && _velocity.y < 0f) _velocity.y = -2f;
+
+        float gravity = Physics.gravity.y * gravityMultiplier; // negativa
+        if (canJump && !blocked && _jumpBufferTimer > 0f && _coyoteTimer > 0f && (!_isCrouching || canJumpWhileCrouching))
+        {
+            _velocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity); // v = sqrt(2·g·h): llega justo a 'jumpHeight'
+            _jumpBufferTimer = 0f;
+            _coyoteTimer = 0f;
+            if (animator != null && HasParam(JumpTrigger)) animator.SetTrigger(JumpTrigger);
+        }
+
+        _velocity.y += gravity * Time.deltaTime;
         _controller.Move(_velocity * Time.deltaTime);
 
         // Orientación del cuerpo
@@ -229,6 +267,7 @@ public class PlayerController : MonoBehaviour
         if (HasParam(SpeedParam)) animator.SetFloat(SpeedParam, speedValue, 0.1f, Time.deltaTime); // damped para transición suave
         if (HasParam(IsMovingParam)) animator.SetBool(IsMovingParam, isMoving);
         if (HasParam(IsCrouchingParam)) animator.SetBool(IsCrouchingParam, _isCrouching);
+        if (HasParam(IsGroundedParam)) animator.SetBool(IsGroundedParam, _controller.isGrounded);
         if (HasParam(MoveSpeedMultiplierParam)) animator.SetFloat(MoveSpeedMultiplierParam, runMultiplier);
     }
 
@@ -250,5 +289,28 @@ public class PlayerController : MonoBehaviour
     public void PlayAttachHeadAnimation()
     {
         if (animator != null && HasParam(AttachHeadTrigger)) animator.SetTrigger(AttachHeadTrigger);
+    }
+
+    // Alcance del salto: altura máxima (esfera naranja) y distancia recorrida en el aire caminando / corriendo (círculos).
+    private void OnDrawGizmosSelected()
+    {
+        float g = Mathf.Abs(Physics.gravity.y * gravityMultiplier);
+        if (g < 0.01f) return;
+
+        Vector3 feet = transform.position;
+        var cc = GetComponent<CharacterController>();
+        if (cc != null) feet += Vector3.down * (cc.height * 0.5f - cc.center.y);
+
+        Color c = new Color(1f, 0.6f, 0.15f, 0.9f);
+        Vector3 apex = feet + Vector3.up * jumpHeight;
+        Gizmos.color = c;
+        Gizmos.DrawLine(feet, apex);
+        Gizmos.DrawWireSphere(apex, 0.15f);
+
+        float airTime = 2f * Mathf.Sqrt(2f * jumpHeight / g);
+        GizmoDraw.Circle(feet, Vector3.up, walkSpeed * airTime * airControl);
+        GizmoDraw.Circle(feet, Vector3.up, runSpeed * airTime * airControl);
+        GizmoDraw.Label(apex + Vector3.up * 0.2f,
+            $"Salto: {jumpHeight:0.#} m · camina {walkSpeed * airTime * airControl:0.#} m · corre {runSpeed * airTime * airControl:0.#} m", c);
     }
 }

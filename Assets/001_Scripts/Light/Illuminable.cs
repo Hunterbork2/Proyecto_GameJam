@@ -25,6 +25,8 @@ public class Illuminable : MonoBehaviour
     [Header("Qué luz lo afecta")]
     [Tooltip("Tipos de luz que lo activan (ej: solo Ultravioleta). Vacío = cualquier luz lo activa.")]
     [SerializeField] protected List<LightModeSO> acceptedModes = new List<LightModeSO>();
+    [Tooltip("Radio de cada punto de iluminación (metros). El objeto cuenta como iluminado si el haz toca esta ESFERA, no solo el punto exacto: da margen al apuntar. Es el radio que dibujan las esferas del Gizmo.")]
+    [SerializeField, Min(0f)] protected float litPointRadius = 0.3f;
     [Tooltip("Puntos que se comprueban contra el haz (ej: la cabeza y los pies de un NPC). Si cualquiera está iluminado, el objeto lo está. Vacío = el propio transform.")]
     [SerializeField] protected Transform[] litPoints;
 
@@ -57,8 +59,6 @@ public class Illuminable : MonoBehaviour
     public UnityEvent onDeactivated;  // se desactivó
 
     [Header("Gizmos")]
-    [Tooltip("Radio de las esferas que marcan los puntos que se comprueban contra el haz.")]
-    [SerializeField, Min(0.01f)] private float litPointGizmoRadius = 0.15f;
     [Tooltip("Dibuja siempre (no solo al seleccionar). Útil para ver de un vistazo qué revela cada cosa; apágalo si hay demasiados.")]
     [SerializeField] private bool alwaysShowGizmos = false;
 
@@ -145,7 +145,7 @@ public class Illuminable : MonoBehaviour
             for (int p = 0; p < litPoints.Length; p++)
             {
                 if (litPoints[p] == null) continue;
-                if (emitter.Illuminates(litPoints[p].position, transform, out _))
+                if (emitter.Illuminates(litPoints[p].position, transform, out _, litPointRadius))
                 {
                     // Lo alcanza el haz, pero este objeto exige que esté concentrado y todavía no lo está.
                     if (requiresFocusedBeam && emitter.Focus < focusThreshold)
@@ -190,7 +190,10 @@ public class Illuminable : MonoBehaviour
         else
         {
             _unlitTimer += dt;
-            _litTimer = Mathf.Max(0f, _litTimer - dt);
+
+            // Durante el 'Grace Time' el progreso se CONGELA (no baja): un temblor del pulso o rozar el borde del haz
+            // un instante ya no te obliga a empezar de cero.
+            if (_unlitTimer > graceTime) _litTimer = Mathf.Max(0f, _litTimer - dt);
 
             if (IsActivated && !stayActivatedForever && _unlitTimer >= graceTime)
             {
@@ -263,12 +266,12 @@ public class Illuminable : MonoBehaviour
 
         if (litPoints == null || litPoints.Length == 0)
         {
-            Gizmos.DrawWireSphere(transform.position, litPointGizmoRadius * 1.3f);
+            Gizmos.DrawWireSphere(transform.position, Mathf.Max(0.05f, litPointRadius));
         }
         else
         {
             foreach (var p in litPoints)
-                if (p != null) Gizmos.DrawWireSphere(p.position, litPointGizmoRadius);
+                if (p != null) Gizmos.DrawWireSphere(p.position, Mathf.Max(0.05f, litPointRadius));
         }
 
         // En Play: línea hasta la linterna que lo está iluminando.

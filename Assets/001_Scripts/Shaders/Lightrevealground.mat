@@ -124,6 +124,8 @@ Material:
     - _GlossyReflections: 0
     - _HiddenIntensity: 2
     - _HiddenMapModeId: 1
+    - _LitAlpha: 0
+    - _LitTintMode: 0
     - _LitTintStrength: 0.893
     - _Metallic: 0
     - _OcclusionStrength: 1
@@ -147,6 +149,7 @@ Material:
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _HiddenColor: {r: 0.5027933, g: 0, b: 1, a: 1}
+    - _LitCustomColor: {r: 1, g: 1, b: 1, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
     - _UnlitColor: {r: 0.7650339, g: 0.9150943, b: 0.34100214, a: 1}
   m_BuildTextureStacks: []

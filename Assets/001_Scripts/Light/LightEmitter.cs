@@ -71,6 +71,18 @@ public class LightEmitter : MonoBehaviour
     public float Range => RangeOf(Mode) * (1f + FocusRangeBonus(Mode) * Focus);
     /// <summary>Ángulo exterior efectivo del cono en grados (con el enfoque aplicado).</summary>
     public float SpotAngle => Mathf.Max(5f, AngleOf(Mode) * (1f - FocusAngleReduction(Mode) * Focus));
+    /// <summary>
+    /// Ángulo con el que se DETECTAN los objetos (lógica de Illuminable). Igual al normal salvo que el modo tenga
+    /// 'Focus Narrows Detection': así concentrar la luz no hace que pierdas un objeto que ya estabas iluminando.
+    /// </summary>
+    public float DetectionAngle
+    {
+        get
+        {
+            if (Mode == null || !Mode.focusNarrowsDetection) return Mathf.Max(5f, AngleOf(Mode));
+            return SpotAngle;
+        }
+    }
     /// <summary>Ángulo interior efectivo (% del exterior que define el modo).</summary>
     public float InnerSpotAngle => Mode != null ? SpotAngle * Mode.innerSpotAnglePercent * 0.01f : 0f;
     /// <summary>Intensidad que se está aplicando al Light de Unity.</summary>
@@ -169,7 +181,7 @@ public class LightEmitter : MonoBehaviour
     /// 'targetRoot' es el objeto que se está comprobando: sus propios colliders no cuentan como oclusión.
     /// 'strength' devuelve 0..1 (más cerca del centro del haz y de la fuente = más fuerte).
     /// </summary>
-    public bool Illuminates(Vector3 point, Transform targetRoot, out float strength)
+    public bool Illuminates(Vector3 point, Transform targetRoot, out float strength, float pointRadius = 0f)
     {
         strength = 0f;
         if (!IsOn || Mode == null) return false;
@@ -177,7 +189,7 @@ public class LightEmitter : MonoBehaviour
         Vector3 to = point - Origin;
         float dist = to.magnitude;
         float range = Range;
-        if (dist > range) return false;
+        if (dist - pointRadius > range) return false;
 
         if (dist < 0.001f)
         {
@@ -185,14 +197,17 @@ public class LightEmitter : MonoBehaviour
             return true;
         }
 
-        float halfAngle = SpotAngle * 0.5f;
+        float halfAngle = DetectionAngle * 0.5f;
         float angle = Vector3.Angle(Forward, to);
-        if (angle > halfAngle) return false;
+
+        // El punto cuenta como una ESFERA de radio 'pointRadius': el haz basta que la roce.
+        float tolerance = pointRadius > 0f ? Mathf.Atan2(pointRadius, dist) * Mathf.Rad2Deg : 0f;
+        if (angle > halfAngle + tolerance) return false;
 
         if (Mode.blockedByWalls && IsOccluded(to / dist, dist, targetRoot)) return false;
 
         float distFactor = 1f - dist / range;
-        float angleFactor = 1f - angle / halfAngle;
+        float angleFactor = 1f - Mathf.Clamp01(angle / halfAngle);
         strength = Mathf.Clamp01(0.5f * distFactor + 0.5f * angleFactor);
         return true;
     }

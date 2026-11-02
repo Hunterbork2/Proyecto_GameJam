@@ -34,6 +34,8 @@ Material:
     m_Ints: []
     m_Floats:
     - _Alpha: 1
+    - _LitAlpha: 1
+    - _LitTintMode: 0
     - _DirectEdgeFeather: 0.35
     - _DirectNearGlowRadius: 1.5
     - _DirectNoiseScale: 3
@@ -46,6 +48,7 @@ Material:
     - _UnlitBrightness: 0.2
     m_Colors:
     - _HiddenColor: {r: 0.65, g: 0.3, b: 1, a: 1}
+    - _LitCustomColor: {r: 1, g: 1, b: 1, a: 1}
     - _UnlitColor: {r: 0.55, g: 0.6, b: 0.7, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

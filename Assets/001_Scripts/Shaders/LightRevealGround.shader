@@ -18,7 +18,12 @@ Shader "Investigator/LightRevealGround"
         _BaseMap ("Textura base", 2D) = "white" {}
         _UnlitColor ("Tinte de las zonas sin luz", Color) = (0.55, 0.6, 0.7, 1)
         _UnlitBrightness ("Brillo de las zonas sin luz", Range(0, 1)) = 0.2
-        _LitTintStrength ("Cuánto tiñe el color de la luz", Range(0, 1)) = 0.5
+
+        [Header(Zona con luz)]
+        [Enum(Color de la luz,0,Color libre,1,Luz por color libre,2)] _LitTintMode ("Origen del tinte de la zona con luz", Float) = 0
+        _LitCustomColor ("Color libre (modos 1 y 2)", Color) = (1, 1, 1, 1)
+        _LitTintStrength ("Intensidad del tinte (0 = color natural del suelo)", Range(0, 1)) = 0.5
+        _LitAlpha ("Opacidad de la zona con luz", Range(0, 1)) = 1
 
         [Header(Borde luminoso)]
         _RimWidth ("Ancho del borde luminoso", Range(0, 1)) = 0.25
@@ -98,6 +103,9 @@ Shader "Investigator/LightRevealGround"
                 float4 _UnlitColor;
                 float _UnlitBrightness;
                 float _LitTintStrength;
+                float _LitTintMode;
+                float4 _LitCustomColor;
+                float _LitAlpha;
                 float _RimWidth;
                 float _RimIntensity;
                 float _HiddenMapModeId;
@@ -169,19 +177,26 @@ Shader "Investigator/LightRevealGround"
                     reveal = saturate(reveal);
                 }
 
-                // Zonas con luz: el color real del suelo, ligeramente teñido por el color de la luz.
-                half3 lit = baseTex.rgb * lerp(half3(1, 1, 1), tint, _LitTintStrength);
+                // Tinte de la zona con luz: A) el color de la luz, B) un color libre, o C) los dos multiplicados.
+                half3 litTint = tint;
+                if (_LitTintMode > 1.5) litTint = tint * _LitCustomColor.rgb;
+                else if (_LitTintMode > 0.5) litTint = _LitCustomColor.rgb;
+
+                // Zonas con luz: el color real del suelo teñido por 'litTint' (0 de intensidad = sin teñir).
+                half3 lit = baseTex.rgb * lerp(half3(1, 1, 1), litTint, _LitTintStrength);
                 half3 finalColor = lerp(unlit, lit, reveal);
 
                 // Borde luminoso en el límite del haz (se ve mientras la zona sube o baja).
                 float rim = smoothstep(0.0, _RimWidth, reveal) * (1.0 - smoothstep(_RimWidth, _RimWidth * 2.0, reveal));
-                finalColor += tint * rim * _RimIntensity * step(0.0001, reveal);
+                finalColor += litTint * rim * _RimIntensity * step(0.0001, reveal);
 
                 // Tinta oculta: solo asoma bajo el tipo de luz correcto.
                 float ink = SAMPLE_TEXTURE2D(_HiddenMap, sampler_HiddenMap, IN.uvHidden).r * hiddenReveal;
                 finalColor += _HiddenColor.rgb * _HiddenIntensity * saturate(ink);
 
-                return half4(finalColor, _Alpha * baseTex.a * _UnlitColor.a);
+                // Opacidad: la de la zona sin luz se mezcla con la de la zona con luz según cuánto esté revelada.
+                float alpha = _Alpha * baseTex.a * lerp(_UnlitColor.a, _LitAlpha, reveal);
+                return half4(finalColor, alpha);
             }
             ENDHLSL
         }

@@ -2,6 +2,17 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>Qué enfoque tiene el haz de la cabeza mientras está suelta (para los objetos que exigen haz concentrado).</summary>
+public enum DroppedHeadFocus
+{
+    /// <summary>Conserva lo que tenía al soltarla: concentrado si lo estabas concentrando (ojo: soltar desde la rueda NO cuenta, porque ya no mantienes el botón).</summary>
+    KeepAtDrop,
+    /// <summary>La cabeza suelta SIEMPRE tiene el haz concentrado: cumple 'Requires Focused Beam'. (Por defecto.)</summary>
+    AlwaysFocused,
+    /// <summary>La cabeza suelta SIEMPRE tiene el haz normal: nunca cumple 'Requires Focused Beam'.</summary>
+    NeverFocused,
+}
+
 /// <summary>Hacia dónde mira la cabeza cuando la sueltas en el suelo.</summary>
 public enum DropAimMode
 {
@@ -82,8 +93,28 @@ public class PlayerLightController : MonoBehaviour
     [SerializeField] private DropAimMode dropAimMode = DropAimMode.SnapToLastIlluminated;
     [Tooltip("SnapToLastIlluminated: cuántos segundos atrás cuenta un objeto como 'el último iluminado'. Más tiempo = se acuerda de objetos que dejaste de iluminar hace rato.")]
     [SerializeField, Min(0.5f)] private float snapMemorySeconds = 6f;
-    [Tooltip("Si estabas concentrando el haz al soltar la cabeza, se queda concentrada (para dejar un haz fijo sobre algo que exige luz concentrada). Si no, se relaja.")]
-    [SerializeField] private bool keepFocusWhenDropped = true;
+    [Tooltip("Enfoque del haz mientras la cabeza está suelta. AlwaysFocused hace que la cabeza dejada en el suelo cumpla 'Requires Focused Beam' sin que tengas que estar concentrando al soltarla.")]
+    [SerializeField] private DroppedHeadFocus droppedHeadFocus = DroppedHeadFocus.AlwaysFocused;
+
+    [Header("Seguro de la cabeza")]
+    [Tooltip("Solo se puede soltar la cabeza si hay suelo (o una superficie) donde apoyarla. Si no, no se suelta y sale un aviso. Evita dejarla flotando sobre un vacío.")]
+    [SerializeField] private bool requireGroundToDrop = true;
+    [Tooltip("Hasta dónde (metros) busca el suelo hacia abajo desde el punto de suelta.")]
+    [SerializeField, Min(1f)] private float dropProbeDistance = 5f;
+    [Tooltip("Inclinación máxima de la superficie donde se puede apoyar (grados). 0 = solo suelo plano.")]
+    [SerializeField, Range(0f, 89f)] private float maxDropSlope = 50f;
+    [Tooltip("Si la cabeza suelta se pierde (cae al vacío, se queda sin suelo, o se aleja demasiado), VUELVE sola al cuello.")]
+    [SerializeField] private bool autoRecallLostHead = true;
+    [Tooltip("Distancia máxima (metros) a la que puede estar la cabeza suelta del jugador. Se ve como un círculo rojo en el Gizmo.")]
+    [SerializeField, Min(5f)] private float maxHeadDistance = 60f;
+    [Tooltip("Si la cabeza queda por debajo de los pies del jugador más de estos metros, vuelve (cayó al vacío).")]
+    [SerializeField, Min(1f)] private float voidDepth = 8f;
+    [Tooltip("Cuánto debajo de la cabeza se busca suelo para saber que sigue apoyada (si el suelo desaparece, ej: una plataforma que se mueve).")]
+    [SerializeField, Min(0.2f)] private float headGroundCheckDistance = 1.5f;
+    [Tooltip("Segundos sin suelo bajo la cabeza antes de que vuelva sola.")]
+    [SerializeField, Min(0.1f)] private float lostGroundSeconds = 1.5f;
+    [SerializeField] private string noGroundMessage = "No hay dónde apoyar la cabeza aquí";
+    [SerializeField] private string recalledMessage = "La cabeza volvió a ti";
 
     [Header("Soltar / recoger la cabeza")]
     [Tooltip("Qué layers cuentan como suelo para colocar la cabeza.")]
@@ -110,6 +141,9 @@ public class PlayerLightController : MonoBehaviour
     private bool _focusToggled;
     private Vector3 _lastAimPoint;
     private bool _hasAimPoint;
+    private bool _returning;
+    private float _lostGroundTimer;
+    private float _safetyTimer;
 
     public bool IsHeadAttached { get; private set; } = true;
     public bool IsHeadInTransit { get; private set; }
@@ -166,6 +200,7 @@ public class PlayerLightController : MonoBehaviour
     {
         HandleInput();
         UpdateFocus();
+        UpdateHeadSafety();
         UpdateHint();
     }
 
@@ -208,7 +243,7 @@ public class PlayerLightController : MonoBehaviour
     private void UpdateFocus()
     {
         // Cabeza suelta: el enfoque que tenía al soltarla queda congelado (la cabeza no recibe órdenes a distancia).
-        if (!IsHeadAttached && keepFocusWhenDropped)
+        if (!IsHeadAttached)
         {
             _focusToggled = false;
             return;
@@ -351,7 +386,16 @@ public class PlayerLightController : MonoBehaviour
         if (!IsHeadAttached || IsHeadInTransit || headObject == null) return;
 
         Vector3 probeStart = transform.position + transform.forward * dropDistance + Vector3.up * 1.5f;
-        Vector3 targetPos = Physics.Raycast(probeStart, Vector3.down, out RaycastHit hit, 5f, groundMask, QueryTriggerInteraction.Ignore)
+        bool foundGround = Physics.Raycast(probeStart, Vector3.down, out RaycastHit hit, dropProbeDistance, groundMask, QueryTriggerInteraction.Ignore);
+
+        // SEGURO: sin suelo (o en una superficie demasiado inclinada) la cabeza NO se suelta.
+        if (requireGroundToDrop && (!foundGround || Vector3.Angle(hit.normal, Vector3.up) > maxDropSlope))
+        {
+            if (UIManager.Instance != null) UIManager.Instance.ShowMessage(noGroundMessage);
+            return;
+        }
+
+        Vector3 targetPos = foundGround
             ? hit.point + hit.normal * headGroundOffset
             : transform.position + transform.forward * dropDistance;
 
@@ -371,11 +415,17 @@ public class PlayerLightController : MonoBehaviour
             targetRot = headObject.rotation;
         }
 
-        if (keepFocusWhenDropped && emitter != null)
+        if (emitter != null)
         {
-            _focus = _focus >= 0.5f ? 1f : 0f; // a medias no tiene sentido dejarlo fijo: o concentrado o normal
+            switch (droppedHeadFocus)
+            {
+                case DroppedHeadFocus.AlwaysFocused: _focus = 1f; break;
+                case DroppedHeadFocus.NeverFocused: _focus = 0f; break;
+                default: _focus = _focus >= 0.5f ? 1f : 0f; break; // KeepAtDrop: a medias no tiene sentido dejarlo fijo
+            }
             emitter.SetFocus(_focus);
         }
+        _lostGroundTimer = 0f;
 
         headObject.SetParent(null, true);
         IsHeadAttached = false;
@@ -434,6 +484,50 @@ public class PlayerLightController : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Hace volver la cabeza al cuello SIN importar la distancia (el seguro). También sirve para llamarla desde otros scripts
+    /// (un botón de "recuperar cabeza", una trampa, un reinicio...).
+    /// </summary>
+    public void RecallHead(bool showMessage = true)
+    {
+        if (IsHeadAttached || _returning || headObject == null || headSocket == null) return;
+
+        if (showMessage && UIManager.Instance != null) UIManager.Instance.ShowMessage(recalledMessage);
+        if (playerController != null) playerController.PlayAttachHeadAnimation();
+        StartHeadFlight(headSocket.position, headSocket.rotation, attachAtEnd: true);
+    }
+
+    // Vigila a la cabeza suelta: si cae al vacío, se queda sin suelo o se aleja demasiado, vuelve sola.
+    private void UpdateHeadSafety()
+    {
+        if (!autoRecallLostHead || IsHeadAttached || IsHeadInTransit || headObject == null) return;
+
+        Vector3 hp = headObject.position;
+
+        if (Vector3.Distance(hp, transform.position) > maxHeadDistance ||
+            hp.y < transform.position.y - voidDepth)
+        {
+            RecallHead();
+            return;
+        }
+
+        // Comprobación de suelo bajo la cabeza, no cada frame (barato).
+        _safetyTimer += Time.deltaTime;
+        if (_safetyTimer < 0.25f) return;
+        float dt = _safetyTimer;
+        _safetyTimer = 0f;
+
+        bool supported = Physics.Raycast(hp + Vector3.up * 0.2f, Vector3.down,
+            headGroundCheckDistance + 0.2f + headGroundOffset, groundMask, QueryTriggerInteraction.Ignore);
+
+        _lostGroundTimer = supported ? 0f : _lostGroundTimer + dt;
+        if (_lostGroundTimer >= lostGroundSeconds)
+        {
+            _lostGroundTimer = 0f;
+            RecallHead();
+        }
+    }
+
     /// <summary>Recoge la cabeza si está a menos de headPickupRange.</summary>
     public void PickUpHead()
     {
@@ -446,6 +540,7 @@ public class PlayerLightController : MonoBehaviour
 
     private void StartHeadFlight(Vector3 toPos, Quaternion toRot, bool attachAtEnd)
     {
+        _returning = attachAtEnd;
         if (_flightRoutine != null) StopCoroutine(_flightRoutine);
         _flightRoutine = StartCoroutine(HeadFlightRoutine(toPos, toRot, attachAtEnd));
     }
@@ -489,6 +584,7 @@ public class PlayerLightController : MonoBehaviour
         }
 
         IsHeadInTransit = false;
+        _returning = false;
         _flightRoutine = null;
     }
 
@@ -498,6 +594,7 @@ public class PlayerLightController : MonoBehaviour
         if (_flightRoutine != null) StopCoroutine(_flightRoutine);
         _flightRoutine = null;
         IsHeadInTransit = false;
+        _returning = false;
 
         if (!IsHeadAttached && headObject != null && headSocket != null)
         {
@@ -566,16 +663,28 @@ public class PlayerLightController : MonoBehaviour
 
         // Dónde caería la cabeza si la sueltas ahora (mismo cálculo que DropHead).
         Vector3 probeStart = transform.position + transform.forward * dropDistance + Vector3.up * 1.5f;
-        Vector3 dropPoint = Physics.Raycast(probeStart, Vector3.down, out RaycastHit hit, 5f, groundMask, QueryTriggerInteraction.Ignore)
+        bool foundGround = Physics.Raycast(probeStart, Vector3.down, out RaycastHit hit, dropProbeDistance, groundMask, QueryTriggerInteraction.Ignore);
+        bool canDrop = !requireGroundToDrop || (foundGround && Vector3.Angle(hit.normal, Vector3.up) <= maxDropSlope);
+        Vector3 dropPoint = foundGround
             ? hit.point + hit.normal * headGroundOffset
-            : transform.position + transform.forward * dropDistance;
+            : probeStart + Vector3.down * dropProbeDistance;
 
-        Color drop = new Color(1f, 0.55f, 0.1f, alpha);
+        // Seguro: círculo rojo = hasta dónde puede alejarse la cabeza suelta antes de volver sola.
+        if (autoRecallLostHead)
+        {
+            Color safe = new Color(1f, 0.25f, 0.25f, alpha * 0.7f);
+            Gizmos.color = safe;
+            GizmoDraw.Circle(transform.position, Vector3.up, maxHeadDistance);
+            GizmoDraw.Label(transform.position + Vector3.right * maxHeadDistance, $"La cabeza vuelve sola a {maxHeadDistance:0.#} m", safe);
+        }
+
+        Color drop = canDrop ? new Color(1f, 0.55f, 0.1f, alpha) : new Color(1f, 0.15f, 0.15f, alpha);
         Gizmos.color = drop;
         Gizmos.DrawLine(transform.position + Vector3.up, probeStart);
         Gizmos.DrawLine(probeStart, dropPoint);
         Gizmos.DrawWireSphere(dropPoint, 0.12f);
-        GizmoDraw.Label(dropPoint + Vector3.up * 0.25f, $"Soltar aquí ({dropDistance:0.#} m)", drop);
+        GizmoDraw.Label(dropPoint + Vector3.up * 0.25f,
+            canDrop ? $"Soltar aquí ({dropDistance:0.#} m)" : "SIN SUELO: no se puede soltar aquí", drop);
 
         // En Play: hacia dónde miraría la cabeza si la sueltas ahora (cian). Con SnapTo... se ve a qué objeto se pegaría.
         if (Application.isPlaying && IsHeadAttached)

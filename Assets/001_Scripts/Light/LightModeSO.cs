@@ -32,6 +32,9 @@ public class LightModeSO : ScriptableObject
     [Min(0f)] public float focusIntensityBonusPercent = 60f;
     [Tooltip("Cuánto se CIERRA el cono (ángulo exterior e interior) al enfocar al máximo (40 = el cono queda al 60 % de su ángulo). También estrecha la zona que realmente ilumina.")]
     [Range(0f, 90f)] public float focusAngleReductionPercent = 40f;
+    [Tooltip("Si está tildado, al enfocar también se estrecha el cono con el que se DETECTAN los objetos (hay que apuntar con más precisión). " +
+             "Destildado (recomendado): el enfoque cierra solo el haz que SE VE y el del suelo; la detección usa el ángulo normal, así que un objeto que ya estabas iluminando no se 'pierde' mientras concentras.")]
+    public bool focusNarrowsDetection = false;
     [Tooltip("Cuánto AUMENTA el alcance al enfocar (0 = no cambia). Un haz concentrado suele llegar más lejos.")]
     [Min(0f)] public float focusRangeBonusPercent = 0f;
 
