@@ -26,6 +26,10 @@ public class UIManager : SceneSingleton<UIManager>
     [SerializeField] private string headAttachedLabel = "Cabeza: puesta";
     [SerializeField] private string headDetachedLabel = "Cabeza: suelta";
 
+    [Header("Haz concentrado (barras de carga)")]
+    [Tooltip("Las barritas de carga del enfoque (componente FocusChargeBarsUI). Se muestran solo si hay un FocusCharge en la escena.")]
+    [SerializeField] private FocusChargeBarsUI focusChargeBars;
+
     [Header("Avisos")]
     [Tooltip("Aviso persistente (ej: '[G] Recoger cabeza'). Se muestra/oculta con ShowHint/HideHint.")]
     [SerializeField] private TMP_Text hintText;
@@ -44,6 +48,7 @@ public class UIManager : SceneSingleton<UIManager>
     [Header("Paneles")]
     [SerializeField] private GameObject levelCompletePanel;
 
+    private bool _focusBarsShown;
     private float _indicatorBaseAlpha = 1f;
     private bool _lightOn = true;
     private Color _indicatorRgb = Color.white;
@@ -62,6 +67,8 @@ public class UIManager : SceneSingleton<UIManager>
         EventBus.OnLightToggled += HandleLightToggled;
         EventBus.OnHeadDetached += HandleHeadDetached;
         EventBus.OnLightWheelToggled += HandleWheelToggled;
+        EventBus.OnFocusChargeChanged += HandleFocusChargeChanged;
+        EventBus.OnFocusDenied += HandleFocusDenied;
         EventBus.OnClueRevealed += HandleClueRevealed;
         EventBus.OnPuzzleSolved += HandlePuzzleSolved;
         EventBus.OnLevelCompleted += ShowLevelCompletePanel;
@@ -73,6 +80,8 @@ public class UIManager : SceneSingleton<UIManager>
         EventBus.OnLightToggled -= HandleLightToggled;
         EventBus.OnHeadDetached -= HandleHeadDetached;
         EventBus.OnLightWheelToggled -= HandleWheelToggled;
+        EventBus.OnFocusChargeChanged -= HandleFocusChargeChanged;
+        EventBus.OnFocusDenied -= HandleFocusDenied;
         EventBus.OnClueRevealed -= HandleClueRevealed;
         EventBus.OnPuzzleSolved -= HandlePuzzleSolved;
         EventBus.OnLevelCompleted -= ShowLevelCompletePanel;
@@ -82,6 +91,8 @@ public class UIManager : SceneSingleton<UIManager>
     {
         if (levelCompletePanel != null) levelCompletePanel.SetActive(false);
         if (wheelOpenOverlay != null) wheelOpenOverlay.SetActive(false);
+        // Oculto hasta el primer aviso de FocusCharge (si ya llegó antes de este Start, se queda visible).
+        if (focusChargeBars != null && !_focusBarsShown) focusChargeBars.gameObject.SetActive(false);
         if (hintText != null) hintText.gameObject.SetActive(false);
         if (messageText != null) messageText.gameObject.SetActive(false);
         if (headStatusText != null) headStatusText.text = headAttachedLabel;
@@ -140,6 +151,19 @@ public class UIManager : SceneSingleton<UIManager>
     private void HandleWheelToggled(bool open)
     {
         if (wheelOpenOverlay != null) wheelOpenOverlay.SetActive(open);
+    }
+
+    private void HandleFocusChargeChanged(float current, float max)
+    {
+        if (focusChargeBars == null) return;
+        _focusBarsShown = true;
+        if (!focusChargeBars.gameObject.activeSelf) focusChargeBars.gameObject.SetActive(true);
+        focusChargeBars.SetCharge(current, max);
+    }
+
+    private void HandleFocusDenied()
+    {
+        if (focusChargeBars != null) focusChargeBars.FlashDenied();
     }
 
     // ---------------------------------------------------------------- Avisos

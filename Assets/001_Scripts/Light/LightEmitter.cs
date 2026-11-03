@@ -67,6 +67,9 @@ public class LightEmitter : MonoBehaviour
     /// <summary>0 = haz normal, 1 = enfoque máximo. Lo mueve PlayerLightController con suavizado.</summary>
     public float Focus { get; private set; }
 
+    /// <summary>true si el emisor tiene un Light de Unity asignado (sin él no hay componente Light que parpadear).</summary>
+    public bool HasUnityLight => unityLight != null;
+
     /// <summary>Rango efectivo en metros (con el enfoque aplicado).</summary>
     public float Range => RangeOf(Mode) * (1f + FocusRangeBonus(Mode) * Focus);
     /// <summary>Ángulo exterior efectivo del cono en grados (con el enfoque aplicado).</summary>
@@ -111,6 +114,8 @@ public class LightEmitter : MonoBehaviour
     private static readonly RaycastHit[] _hitBuffer = new RaycastHit[16];
     private Transform _extraIgnoreRoot;
     private float _capturedIntensity = 1f;
+    private bool _visualSuppressed;  // apagón del parpadeo: el Light de Unity se ve apagado
+    private bool _logicSuppressed;   // apagón del parpadeo: además deja de iluminar de verdad
 
     /// <summary>
     /// Un segundo objeto cuyos colliders nunca bloquean este haz. PlayerLightController lo usa para que,
@@ -138,6 +143,18 @@ public class LightEmitter : MonoBehaviour
         UpdateRegistration();
     }
 
+    /// <summary>
+    /// Apagón temporal del parpadeo (LowChargeFlicker). No cambia 'IsOn' (la voluntad del jugador): solo oculta el Light de Unity
+    /// y, con 'affectLogic', también saca al emisor de la lista de luces activas mientras dura.
+    /// </summary>
+    public void SetFlickerOff(bool off, bool affectLogic)
+    {
+        _visualSuppressed = off;
+        _logicSuppressed = off && affectLogic;
+        ApplyToUnityLight();
+        UpdateRegistration();
+    }
+
     public void SetMode(LightModeSO mode)
     {
         Mode = mode;
@@ -147,7 +164,7 @@ public class LightEmitter : MonoBehaviour
 
     private void UpdateRegistration()
     {
-        bool shouldBeActive = isActiveAndEnabled && IsOn && Mode != null;
+        bool shouldBeActive = isActiveAndEnabled && IsOn && Mode != null && !_logicSuppressed;
         if (shouldBeActive && !Active.Contains(this)) Active.Add(this);
         else if (!shouldBeActive) Active.Remove(this);
     }
@@ -156,7 +173,7 @@ public class LightEmitter : MonoBehaviour
     {
         if (unityLight == null) return;
 
-        unityLight.enabled = IsOn && Mode != null;
+        unityLight.enabled = IsOn && Mode != null && !_visualSuppressed;
         if (Mode == null) return;
 
         unityLight.type = LightType.Spot;
@@ -184,7 +201,7 @@ public class LightEmitter : MonoBehaviour
     public bool Illuminates(Vector3 point, Transform targetRoot, out float strength, float pointRadius = 0f)
     {
         strength = 0f;
-        if (!IsOn || Mode == null) return false;
+        if (!IsOn || Mode == null || _logicSuppressed) return false;
 
         Vector3 to = point - Origin;
         float dist = to.magnitude;
@@ -251,7 +268,7 @@ public class LightEmitter : MonoBehaviour
         LightModeSO m = Application.isPlaying ? Mode : initialMode;
         if (m == null) return;
 
-        bool off = Application.isPlaying && !IsOn;
+        bool off = Application.isPlaying && (!IsOn || _logicSuppressed);
         Color c = off ? new Color(0.5f, 0.5f, 0.5f) : m.color;
         c.a = alpha;
 

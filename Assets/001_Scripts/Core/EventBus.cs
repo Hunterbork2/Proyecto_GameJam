@@ -15,6 +15,10 @@ public static class EventBus
     public static event Action<Illuminable, LightModeSO> OnIlluminated;   // un objeto/NPC pasó a estar ACTIVADO por la luz
     public static event Action<Illuminable> OnUnilluminated;              // dejó de estarlo
     public static event Action<CameraViewMode> OnCameraModeChanged;       // isométrica <-> al hombro
+    public static event Action<float, float> OnFocusChargeChanged;        // carga actual (en barras), máximo de barras
+    public static event Action OnFocusDepleted;                           // se vació el haz concentrado
+    public static event Action<float> OnFocusRecharged;                   // se recargó (barras añadidas)
+    public static event Action OnFocusDenied;                             // intentó concentrar sin carga
 
     public static void RaiseLightModeChanged(LightModeSO mode) => OnLightModeChanged?.Invoke(mode);
     public static void RaiseLightToggled(bool on) => OnLightToggled?.Invoke(on);
@@ -23,6 +27,10 @@ public static class EventBus
     public static void RaiseIlluminated(Illuminable obj, LightModeSO mode) => OnIlluminated?.Invoke(obj, mode);
     public static void RaiseUnilluminated(Illuminable obj) => OnUnilluminated?.Invoke(obj);
     public static void RaiseCameraModeChanged(CameraViewMode mode) => OnCameraModeChanged?.Invoke(mode);
+    public static void RaiseFocusChargeChanged(float current, float max) => OnFocusChargeChanged?.Invoke(current, max);
+    public static void RaiseFocusDepleted() => OnFocusDepleted?.Invoke();
+    public static void RaiseFocusRecharged(float bars) => OnFocusRecharged?.Invoke(bars);
+    public static void RaiseFocusDenied() => OnFocusDenied?.Invoke();
 
     // --- Pistas y puzzles ---
     public static event Action<string> OnClueRevealed;               // id de la pista
@@ -66,6 +74,10 @@ public static class EventBus
         OnIlluminated = null;
         OnUnilluminated = null;
         OnCameraModeChanged = null;
+        OnFocusChargeChanged = null;
+        OnFocusDepleted = null;
+        OnFocusRecharged = null;
+        OnFocusDenied = null;
         OnClueRevealed = null;
         OnPuzzleSolved = null;
         OnLevelCompleted = null;

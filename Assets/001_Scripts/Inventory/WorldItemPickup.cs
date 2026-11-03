@@ -159,6 +159,20 @@ public class WorldItemPickup : MonoBehaviour
     {
         if (!_isPromptVisible) return; // por si el botón queda "clickeable" un frame después de salir de rango
 
+        if (item != null && item.IsInstantRecharge)
+        {
+            // Recarga inmediata: NO entra al inventario. Si ya está todo lleno y el item lo pide, se deja donde está.
+            GameObject playerObj = _playerRef != null ? _playerRef.gameObject : null;
+            var charge = playerObj != null ? playerObj.GetComponentInChildren<FocusCharge>() : null;
+
+            if (charge != null && charge.IsFull && item.blockPickupWhenFull)
+            {
+                if (UIManager.Instance != null) UIManager.Instance.ShowMessage(item.alreadyFullMessage);
+                return;
+            }
+        }
+
+        // AddItem aplica la recarga si el item es de recogida inmediata (y no lo guarda); si no, lo mete al inventario.
         InventoryManager.Instance.AddItem(item, amount);
 
         if (pickupVfx != null)
@@ -188,15 +202,17 @@ public class WorldItemPickup : MonoBehaviour
         bool isCurrentlyCollected = !gameObject.activeSelf;
         if (collected == isCurrentlyCollected) return; // ya está en el estado pedido
 
+        bool inInventory = item == null || !item.IsInstantRecharge; // los de recarga inmediata nunca estuvieron en el inventario
+
         if (collected)
         {
             gameObject.SetActive(false);
-            InventoryManager.Instance.AddItem(item, amount);
+            if (inInventory) InventoryManager.Instance.AddItem(item, amount);
         }
         else
         {
             gameObject.SetActive(true);
-            InventoryManager.Instance.RemoveItem(item, amount);
+            if (inInventory) InventoryManager.Instance.RemoveItem(item, amount);
         }
     }
 

@@ -6,7 +6,7 @@ using UnityEngine;
 /// Puedes tener varios KeyItemSO distintos (llave roja, tarjeta de acceso, etc)
 /// y una salida de nivel puede requerir uno o varios.
 /// </summary>
-[CreateAssetMenu(fileName = "NewKeyItem", menuName = "StealthGame/Inventory/Key Item")]
+[CreateAssetMenu(fileName = "NewKeyItem", menuName = "Investigator/Inventory/Key Item")]
 public class KeyItemSO : ItemSO
 {
     private void Reset()

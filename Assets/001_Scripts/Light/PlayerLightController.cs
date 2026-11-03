@@ -52,6 +52,8 @@ public class PlayerLightController : MonoBehaviour
     [SerializeField] private LightEmitter emitter;
     [SerializeField] private Camera aimCamera;
     [SerializeField] private PlayerController playerController;
+    [Tooltip("El recurso de cargas del haz concentrado. Si lo dejas vacío se busca en este mismo objeto; si no existe, el enfoque es ilimitado.")]
+    [SerializeField] private FocusCharge focusCharge;
     [Tooltip("La cámara de dos vistas. Si lo dejas vacío se busca en la Aim Camera. Sin ella la cabeza siempre apunta a la cruz del centro.")]
     [SerializeField] private ShoulderCameraController cameraController;
 
@@ -147,6 +149,8 @@ public class PlayerLightController : MonoBehaviour
 
     public bool IsHeadAttached { get; private set; } = true;
     public bool IsHeadInTransit { get; private set; }
+    /// <summary>El LightEmitter de la cabeza (lo usa LowChargeFlicker).</summary>
+    public LightEmitter Emitter => emitter;
     public LightModeSO CurrentMode => emitter != null ? emitter.Mode : null;
     public bool IsLightOn => emitter != null && emitter.IsOn;
     public IReadOnlyList<LightModeSO> AllModes => allModes;
@@ -164,6 +168,7 @@ public class PlayerLightController : MonoBehaviour
         if (aimCamera == null) aimCamera = Camera.main;
         if (cameraController == null && aimCamera != null) cameraController = aimCamera.GetComponent<ShoulderCameraController>();
         if (playerController == null) playerController = GetComponent<PlayerController>();
+        if (focusCharge == null) focusCharge = GetComponent<FocusCharge>();
         if (emitter == null && headObject != null) emitter = headObject.GetComponentInChildren<LightEmitter>();
         if (emitter != null) emitter.SetExtraIgnoreRoot(transform); // el cuerpo no tapa la luz de la cabeza suelta
 
@@ -246,6 +251,16 @@ public class PlayerLightController : MonoBehaviour
         if (!IsHeadAttached)
         {
             _focusToggled = false;
+
+            // Opcional: la cabeza suelta y concentrada también gasta carga; al vaciarse deja de estar concentrada.
+            if (focusCharge != null && focusCharge.DroppedHeadDrainsCharge && _focus > 0f && !IsHeadInTransit)
+            {
+                if (!focusCharge.Consume(Time.deltaTime))
+                {
+                    _focus = Mathf.MoveTowards(_focus, 0f, focusSmoothing * Time.deltaTime);
+                    if (emitter != null) emitter.SetFocus(_focus);
+                }
+            }
             return;
         }
 
@@ -266,6 +281,22 @@ public class PlayerLightController : MonoBehaviour
         else
         {
             _focusToggled = false; // al soltar la cabeza, cambiar de vista, abrir un menú... el toggle se resetea
+        }
+
+        // Recurso: concentrar cuesta carga. Sin carga no se puede empezar y, si se vacía a medias, el haz se relaja.
+        if (wants && focusCharge != null)
+        {
+            if (_focus < 0.05f && !focusCharge.CanStartFocus)
+            {
+                wants = false;
+                _focusToggled = false;
+                if (Input.GetKeyDown(focusKey)) EventBus.RaiseFocusDenied(); // parpadeo de la UI y sonido
+            }
+            else if (!focusCharge.Consume(Time.deltaTime))
+            {
+                wants = false;
+                _focusToggled = false;
+            }
         }
 
         _focus = Mathf.MoveTowards(_focus, wants ? 1f : 0f, focusSmoothing * Time.deltaTime);
@@ -423,6 +454,8 @@ public class PlayerLightController : MonoBehaviour
                 case DroppedHeadFocus.NeverFocused: _focus = 0f; break;
                 default: _focus = _focus >= 0.5f ? 1f : 0f; break; // KeepAtDrop: a medias no tiene sentido dejarlo fijo
             }
+            // Si la cabeza suelta gasta carga y ya no queda, no puede quedar concentrada.
+            if (focusCharge != null && focusCharge.DroppedHeadDrainsCharge && !focusCharge.HasCharge) _focus = 0f;
             emitter.SetFocus(_focus);
         }
         _lostGroundTimer = 0f;

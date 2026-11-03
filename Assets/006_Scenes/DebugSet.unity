@@ -3445,6 +3445,9 @@ MonoBehaviour:
   lightToggledClip: {fileID: 0}
   headDetachedClip: {fileID: 0}
   headAttachedClip: {fileID: 0}
+  focusRechargedClip: {fileID: 0}
+  focusDepletedClip: {fileID: 0}
+  focusDeniedClip: {fileID: 0}
   clueRevealedClip: {fileID: 0}
   puzzleSolvedClip: {fileID: 0}
   levelCompletedClip: {fileID: 0}
@@ -4537,6 +4540,7 @@ MonoBehaviour:
   headStatusText: {fileID: 0}
   headAttachedLabel: on
   headDetachedLabel: off
+  focusChargeBars: {fileID: 2002732014}
   hintText: {fileID: 0}
   messageText: {fileID: 0}
   messageDuration: 2.5
@@ -5078,6 +5082,7 @@ RectTransform:
   m_Children:
   - {fileID: 1808644730}
   - {fileID: 1492665119}
+  - {fileID: 2002732013}
   m_Father: {fileID: 863105958}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -6715,6 +6720,8 @@ GameObject:
   - component: {fileID: 1998469476}
   - component: {fileID: 1998469475}
   - component: {fileID: 1998469473}
+  - component: {fileID: 1998469478}
+  - component: {fileID: 1998469477}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -6836,6 +6843,7 @@ MonoBehaviour:
   emitter: {fileID: 918742403}
   aimCamera: {fileID: 809951389}
   playerController: {fileID: 1998469475}
+  focusCharge: {fileID: 1998469477}
   cameraController: {fileID: 809951390}
   allModes:
   - {fileID: 11400000, guid: eeed95bbd76756041afa989d989b2d8c, type: 2}
@@ -6897,7 +6905,7 @@ MonoBehaviour:
   runSpeed: 6.5
   canJump: 1
   jumpKey: 32
-  jumpHeight: 1.2
+  jumpHeight: 1.4
   gravityMultiplier: 1
   coyoteTime: 0.12
   jumpBufferTime: 0.12
@@ -6935,6 +6943,107 @@ CharacterController:
   m_SkinWidth: 0.08
   m_MinMoveDistance: 0.001
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &1998469477
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1998469468}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0d6e573ca94e524daa580a176c6e7ee, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FocusCharge
+  maxBars: 5
+  secondsPerBar: 4
+  startFull: 1
+  startingBars: 5
+  minBarsToStart: 1
+  passiveRegenBarsPerSecond: 0
+  passiveRegenDelay: 2
+  droppedHeadDrainsCharge: 0
+  quickUseItemKey: 122
+--- !u!114 &1998469478
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1998469468}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 805057d68ff15a646a7486f3ad8c3b9c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LowChargeFlicker
+  playerLight: {fileID: 1998469473}
+  focusCharge: {fileID: 1998469477}
+  intervalRange: {x: 2, y: 3}
+  pickOnlyMinOrMax: 1
+  flickerWhileHeadDropped: 1
+  pulses: 2
+  offDuration: {x: 0.06, y: 0.14}
+  onDuration: {x: 0.06, y: 0.14}
+  affectsLogic: 1
+--- !u!1 &2002732012
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2002732013}
+  - component: {fileID: 2002732014}
+  m_Layer: 5
+  m_Name: UIChargeBars
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2002732013
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2002732012}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1717666338}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.03, y: 0.88}
+  m_AnchorMax: {x: 0.24, y: 0.97}
+  m_AnchoredPosition: {x: -148, y: -3}
+  m_SizeDelta: {x: -301, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &2002732014
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2002732012}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 256f4c30a68fc2f41bca5a569234cd06, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FocusChargeBarsUI
+  barsRoot: {fileID: 2002732013}
+  segmentPrefab: {fileID: 2673382991952414162, guid: 663530fc38091bb449a6c613ed07c7fd, type: 3}
+  segmentSize: {x: 44, y: 12}
+  spacing: 6
+  backgroundColor: {r: 0.41099998, g: 0.41099998, b: 0.41099998, a: 0.55}
+  fullColor: {r: 1, g: 0.92, b: 0.35, a: 1}
+  lowColor: {r: 1, g: 0.3, b: 0.2, a: 1}
+  lowThresholdBars: 1
+  lowBlinkSpeed: 6
+  deniedFlashColor: {r: 1, g: 0.15, b: 0.15, a: 1}
+  deniedFlashSeconds: 0.4
 --- !u!1 &2005001582
 GameObject:
   m_ObjectHideFlags: 0

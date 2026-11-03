@@ -26,6 +26,9 @@ public class AudioManager : Singleton<AudioManager>
     [SerializeField] private AudioClip lightToggledClip;
     [SerializeField] private AudioClip headDetachedClip;
     [SerializeField] private AudioClip headAttachedClip;
+    [SerializeField] private AudioClip focusRechargedClip;
+    [SerializeField] private AudioClip focusDepletedClip;
+    [SerializeField] private AudioClip focusDeniedClip;
     [SerializeField] private AudioClip clueRevealedClip;
     [SerializeField] private AudioClip puzzleSolvedClip;
     [SerializeField] private AudioClip levelCompletedClip;
@@ -172,6 +175,9 @@ public class AudioManager : Singleton<AudioManager>
         EventBus.OnLightModeChanged += HandleLightModeChanged;
         EventBus.OnLightToggled += HandleLightToggled;
         EventBus.OnHeadDetached += HandleHeadDetached;
+        EventBus.OnFocusRecharged += HandleFocusRecharged;
+        EventBus.OnFocusDepleted += HandleFocusDepleted;
+        EventBus.OnFocusDenied += HandleFocusDenied;
         EventBus.OnClueRevealed += HandleClueRevealed;
         EventBus.OnPuzzleSolved += HandlePuzzleSolved;
         EventBus.OnLevelCompleted += HandleLevelCompleted;
@@ -183,6 +189,9 @@ public class AudioManager : Singleton<AudioManager>
         EventBus.OnLightModeChanged -= HandleLightModeChanged;
         EventBus.OnLightToggled -= HandleLightToggled;
         EventBus.OnHeadDetached -= HandleHeadDetached;
+        EventBus.OnFocusRecharged -= HandleFocusRecharged;
+        EventBus.OnFocusDepleted -= HandleFocusDepleted;
+        EventBus.OnFocusDenied -= HandleFocusDenied;
         EventBus.OnClueRevealed -= HandleClueRevealed;
         EventBus.OnPuzzleSolved -= HandlePuzzleSolved;
         EventBus.OnLevelCompleted -= HandleLevelCompleted;
@@ -200,6 +209,9 @@ public class AudioManager : Singleton<AudioManager>
         if (Time.timeSinceLevelLoad > 0.5f) PlaySfx(lightToggledClip);
     }
     private void HandleHeadDetached(bool detached) => PlaySfx(detached ? headDetachedClip : headAttachedClip);
+    private void HandleFocusRecharged(float bars) => PlaySfx(focusRechargedClip);
+    private void HandleFocusDepleted() => PlaySfx(focusDepletedClip);
+    private void HandleFocusDenied() => PlaySfx(focusDeniedClip);
     private void HandleClueRevealed(string clueId) => PlaySfx(clueRevealedClip);
     private void HandlePuzzleSolved(string puzzleId) => PlaySfx(puzzleSolvedClip);
     private void HandleItemAdded(ItemSO item, int newTotal) => PlaySfx(itemPickedUpClip);

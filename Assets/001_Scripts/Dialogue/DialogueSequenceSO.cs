@@ -6,10 +6,10 @@ using UnityEngine;
 /// inspector: creás el asset, cargás las líneas, y lo arrastrás a un
 /// DialogueTriggerZone (zona del mapa) o a un WorldItemPickup (al recoger un objeto).
 ///
-/// Crear uno nuevo: click derecho en la ventana Project -> Create -> StealthGame
+/// Crear uno nuevo: click derecho en la ventana Project -> Create -> Investigator
 /// -> Dialogue -> Sequence.
 /// </summary>
-[CreateAssetMenu(fileName = "NewDialogue", menuName = "StealthGame/Dialogue/Sequence")]
+[CreateAssetMenu(fileName = "NewDialogue", menuName = "Investigator/Dialogue/Sequence")]
 public class DialogueSequenceSO : ScriptableObject
 {
     [Header("Líneas (en orden)")]

@@ -50,9 +50,27 @@ public class InventoryManager : SceneSingleton<InventoryManager>
             EventBus.RaiseItemRemoved(item, 0);
     }
 
+    // El jugador: la referencia del Inspector, o (si no la asignaste) el objeto con tag "Player".
+    private GameObject Player
+    {
+        get
+        {
+            if (playerObject == null) playerObject = GameObject.FindGameObjectWithTag("Player");
+            return playerObject;
+        }
+    }
+
     public void AddItem(ItemSO item, int amount = 1)
     {
         if (item == null || amount <= 0) return;
+
+        // Un item de recarga INMEDIATA nunca se guarda, venga de donde venga (pickup, diálogo, recompensa, script...):
+        // recarga al instante y listo. Así no depende de que cada punto de entrada se acuerde de comprobarlo.
+        if (item.IsInstantRecharge)
+        {
+            item.ApplyFocusRecharge(Player, amount);
+            return;
+        }
 
         if (!_items.ContainsKey(item)) _items[item] = 0;
 
@@ -88,12 +106,21 @@ public class InventoryManager : SceneSingleton<InventoryManager>
         return _items.TryGetValue(item, out int count) ? count : 0;
     }
 
+    private static bool ShouldExplainRefusal(ItemSO item) => item.RechargesFromInventory && !string.IsNullOrEmpty(item.alreadyFullMessage);
+
     public void UseItem(ItemSO item)
     {
         if (item == null || item.itemType == ItemType.KeyItem) return;
         if (!HasItem(item)) return;
 
-        item.OnUse(playerObject);
+        // Un item que no se puede usar ahora (ej: recarga con las barras llenas) no se gasta.
+        if (!item.CanUse(Player))
+        {
+            if (ShouldExplainRefusal(item) && UIManager.Instance != null) UIManager.Instance.ShowMessage(item.alreadyFullMessage);
+            return;
+        }
+
+        item.OnUse(Player);
         RemoveItem(item, 1);
         EventBus.RaiseItemUsed(item);
     }
