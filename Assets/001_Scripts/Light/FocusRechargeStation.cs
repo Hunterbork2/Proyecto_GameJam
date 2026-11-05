@@ -67,8 +67,8 @@ public class FocusRechargeStation : MonoBehaviour
         if (p != null)
         {
             _player = p.transform;
-            _charge = p.GetComponentInChildren<FocusCharge>();
         }
+        _charge = FocusCharge.Resolve(p);
         if (promptRoot != null) promptRoot.SetActive(false);
         if (chargingEffect != null) chargingEffect.SetActive(false);
     }
@@ -76,6 +76,7 @@ public class FocusRechargeStation : MonoBehaviour
     private void Update()
     {
         _cooldown -= Time.deltaTime;
+        if (_charge == null) _charge = FocusCharge.Resolve(_player != null ? _player.gameObject : null); // por si aún no estaba activo en Awake
 
         bool charging = false;
         bool canPrompt = false;

@@ -1,12 +1,14 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 /// <summary>
-/// Parpadeo de "batería agotada": cuando el jugador se queda SIN cargas del haz concentrado, la luz hace on/off
-/// de vez en cuando, como una linterna sin pilas. Va en el Player (junto a PlayerLightController y FocusCharge).
+/// Parpadeo de "batería agotada": cuando el jugador se queda SIN cargas del haz concentrado, la luz BAJA de intensidad
+/// y vuelve a subir de vez en cuando, como una linterna con las pilas gastadas. La luz NUNCA se apaga (salvo que pongas 100 %).
+/// Va en el Player (junto a PlayerLightController y FocusCharge).
 ///
 /// El patrón se repite mientras no haya cargas:
 ///     espera un tiempo AL AZAR entre 'Interval Range' (por defecto 2 a 3 s)
-///     -> parpadea 'Pulses' veces (apagado breve / encendido breve, "on/off, on/off")
+///     -> parpadea 'Pulses' veces (baja un % de intensidad un instante y vuelve a la normal: "baja/sube, baja/sube")
 ///     -> vuelve a esperar otro tiempo al azar...
 /// En cuanto recuperas carga (o apagas la linterna, o sueltas la cabeza) deja de parpadear y la luz queda estable.
 /// </summary>
@@ -26,21 +28,26 @@ public class LowChargeFlicker : MonoBehaviour
     [SerializeField] private bool flickerWhileHeadDropped = false;
 
     [Header("El parpadeo")]
-    [Tooltip("Cuántas veces se apaga y enciende en cada ráfaga. 2 = on/off, on/off.")]
+    [Tooltip("Cuántas veces baja y sube la luz en cada ráfaga. 2 = baja/sube, baja/sube.")]
     [SerializeField, Min(1)] private int pulses = 2;
-    [Tooltip("Cuánto dura cada apagón (segundos). Elige al azar entre X e Y.")]
-    [SerializeField] private Vector2 offDuration = new Vector2(0.06f, 0.14f);
-    [Tooltip("Cuánto dura cada encendido entre apagones (segundos). Elige al azar entre X e Y.")]
-    [SerializeField] private Vector2 onDuration = new Vector2(0.06f, 0.14f);
+    [Tooltip("CUÁNTA intensidad pierde la luz en cada bajón (%). 70 = queda al 30 % de su intensidad; 0 = no cambia; 100 = se apaga del todo. " +
+             "La luz SIEMPRE vuelve a su intensidad normal al terminar cada bajón.")]
+    [SerializeField, Range(0f, 100f)] private float intensityReductionPercent = 70f;
+    [FormerlySerializedAs("offDuration")]
+    [Tooltip("Cuánto dura cada bajón de intensidad (segundos). Elige al azar entre X e Y.")]
+    [SerializeField] private Vector2 dimDuration = new Vector2(0.06f, 0.14f);
+    [FormerlySerializedAs("onDuration")]
+    [Tooltip("Cuánto dura la luz normal entre un bajón y el siguiente de la misma ráfaga (segundos). Elige al azar entre X e Y.")]
+    [SerializeField] private Vector2 brightDuration = new Vector2(0.06f, 0.14f);
 
     [Header("Efecto")]
-    [Tooltip("Destildado: solo parpadea el componente Light (lo que se ve). Tildado: durante el apagón también deja de iluminar de verdad (objetos y suelo). " +
-             "Los apagones son más cortos que el 'Grace Time' de los Illuminable, así que normalmente no desactivan nada.")]
+    [Tooltip("Solo importa si la reducción es 100 % (apagado total). Destildado: se apaga solo el componente Light (lo que se ve). Tildado: durante el apagón también " +
+             "deja de iluminar de verdad. Con una reducción menor al 100 % la luz sigue encendida y la lógica no cambia.")]
     [SerializeField] private bool affectsLogic = false;
 
     private LightEmitter _emitter;
     private bool _flickering;     // dentro del ciclo de parpadeo (esperando o en ráfaga)
-    private bool _isOff;
+    private bool _isDimmed;
     private int _pulsesLeft;
     private float _timer;
 
@@ -53,10 +60,10 @@ public class LowChargeFlicker : MonoBehaviour
     private void Start()
     {
         // El parpadeo por defecto es sobre el componente Light del LightEmitter: si no tiene uno asignado no habría nada que parpadear.
-        if (playerLight != null && playerLight.Emitter != null && !playerLight.Emitter.HasUnityLight && !affectsLogic)
+        if (playerLight != null && playerLight.Emitter != null && !playerLight.Emitter.HasUnityLight)
         {
-            Debug.LogWarning("[LowChargeFlicker] El LightEmitter no tiene un 'Unity Light' asignado, así que el parpadeo visual no tendrá efecto. " +
-                             "Arrastra el Light (Spot) al campo 'Unity Light' del LightEmitter, o tilda 'Affects Logic'.", this);
+            Debug.LogWarning("[LowChargeFlicker] El LightEmitter no tiene un 'Unity Light' asignado, así que no hay intensidad que bajar y el parpadeo no se verá. " +
+                             "Arrastra el Light (Spot) al campo 'Unity Light' del LightEmitter.", this);
         }
     }
 
@@ -73,7 +80,7 @@ public class LowChargeFlicker : MonoBehaviour
         if (!_flickering)
         {
             _flickering = true;
-            _isOff = false;
+            _isDimmed = false;
             _pulsesLeft = 0;
             _timer = RandomInterval(); // la primera ráfaga llega pasado el intervalo, no al instante
         }
@@ -81,25 +88,25 @@ public class LowChargeFlicker : MonoBehaviour
         _timer -= Time.deltaTime;
         if (_timer > 0f) return;
 
-        if (_isOff)
+        if (_isDimmed)
         {
-            // Termina un apagón: se enciende.
-            SetOff(false);
+            // Termina un bajón: vuelve a la intensidad normal.
+            SetDimmed(false);
             _pulsesLeft--;
-            _timer = _pulsesLeft > 0 ? Range(onDuration) : RandomInterval();
+            _timer = _pulsesLeft > 0 ? Range(brightDuration) : RandomInterval();
         }
         else if (_pulsesLeft > 0)
         {
-            // Siguiente apagón de la ráfaga.
-            SetOff(true);
-            _timer = Range(offDuration);
+            // Siguiente bajón de la ráfaga.
+            SetDimmed(true);
+            _timer = Range(dimDuration);
         }
         else
         {
             // Empieza una ráfaga nueva.
             _pulsesLeft = pulses;
-            SetOff(true);
-            _timer = Range(offDuration);
+            SetDimmed(true);
+            _timer = Range(dimDuration);
         }
     }
 
@@ -112,21 +119,21 @@ public class LowChargeFlicker : MonoBehaviour
         return true;
     }
 
-    private void SetOff(bool off)
+    private void SetDimmed(bool dimmed)
     {
         if (_emitter == null && playerLight != null) _emitter = playerLight.Emitter;
         if (_emitter == null) return;
 
-        _isOff = off;
-        _emitter.SetFlickerOff(off, affectsLogic);
+        _isDimmed = dimmed;
+        _emitter.SetFlickerDim(dimmed ? intensityReductionPercent * 0.01f : 0f, affectsLogic);
     }
 
     private void Stop()
     {
         _flickering = false;
         _pulsesLeft = 0;
-        if (_isOff || _emitter != null) SetOff(false); // siempre deja la luz estable al terminar
-        _isOff = false;
+        if (_isDimmed || _emitter != null) SetDimmed(false); // siempre deja la luz a su intensidad normal al terminar
+        _isDimmed = false;
     }
 
     private float RandomInterval()

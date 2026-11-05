@@ -163,7 +163,7 @@ public class WorldItemPickup : MonoBehaviour
         {
             // Recarga inmediata: NO entra al inventario. Si ya está todo lleno y el item lo pide, se deja donde está.
             GameObject playerObj = _playerRef != null ? _playerRef.gameObject : null;
-            var charge = playerObj != null ? playerObj.GetComponentInChildren<FocusCharge>() : null;
+            var charge = FocusCharge.Resolve(playerObj);
 
             if (charge != null && charge.IsFull && item.blockPickupWhenFull)
             {

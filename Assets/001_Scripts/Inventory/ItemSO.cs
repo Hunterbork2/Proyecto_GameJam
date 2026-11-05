@@ -62,7 +62,7 @@ public class ItemSO : ScriptableObject
         if (IsInstantRecharge) return false; // los de recogida inmediata nunca se usan desde el inventario
         if (!RechargesFromInventory) return true;
 
-        var charge = playerObject != null ? playerObject.GetComponentInChildren<FocusCharge>() : null;
+        var charge = FocusCharge.Resolve(playerObject);
         return charge != null && !charge.IsFull;
     }
 
@@ -78,8 +78,7 @@ public class ItemSO : ScriptableObject
     /// <summary>Aplica la recarga al jugador (la usan el uso desde inventario y la recogida inmediata). 'times' multiplica las barras.</summary>
     public void ApplyFocusRecharge(GameObject playerObject, int times)
     {
-        if (playerObject == null) return;
-        var charge = playerObject.GetComponentInChildren<FocusCharge>();
+        var charge = FocusCharge.Resolve(playerObject);
         if (charge == null) return;
 
         if (rechargeFillsCompletely) charge.RechargeFull();

@@ -89,7 +89,7 @@ public class LightEmitter : MonoBehaviour
     /// <summary>Ángulo interior efectivo (% del exterior que define el modo).</summary>
     public float InnerSpotAngle => Mode != null ? SpotAngle * Mode.innerSpotAnglePercent * 0.01f : 0f;
     /// <summary>Intensidad que se está aplicando al Light de Unity.</summary>
-    public float CurrentIntensity => BaseIntensity(Mode) * (1f + FocusIntensityBonus(Mode) * Focus);
+    public float CurrentIntensity => BaseIntensity(Mode) * (1f + FocusIntensityBonus(Mode) * Focus) * (1f - _flickerDim);
 
     private float FocusRangeBonus(LightModeSO m) => m != null ? m.focusRangeBonusPercent * 0.01f : 0f;
     private float FocusAngleReduction(LightModeSO m) => m != null ? m.focusAngleReductionPercent * 0.01f : 0f;
@@ -114,8 +114,8 @@ public class LightEmitter : MonoBehaviour
     private static readonly RaycastHit[] _hitBuffer = new RaycastHit[16];
     private Transform _extraIgnoreRoot;
     private float _capturedIntensity = 1f;
-    private bool _visualSuppressed;  // apagón del parpadeo: el Light de Unity se ve apagado
-    private bool _logicSuppressed;   // apagón del parpadeo: además deja de iluminar de verdad
+    private float _flickerDim;       // 0..1: fracción de intensidad que quita el parpadeo (0 = nada, 1 = apagado del todo)
+    private bool _logicSuppressed;   // solo si el parpadeo apaga del todo (dim = 1) y se pidió afectar a la lógica
 
     /// <summary>
     /// Un segundo objeto cuyos colliders nunca bloquean este haz. PlayerLightController lo usa para que,
@@ -144,13 +144,14 @@ public class LightEmitter : MonoBehaviour
     }
 
     /// <summary>
-    /// Apagón temporal del parpadeo (LowChargeFlicker). No cambia 'IsOn' (la voluntad del jugador): solo oculta el Light de Unity
-    /// y, con 'affectLogic', también saca al emisor de la lista de luces activas mientras dura.
+    /// Atenuación temporal del parpadeo (LowChargeFlicker): quita 'dim01' (0..1) de la intensidad del Light de Unity. La luz sigue
+    /// ENCENDIDA (a menos que dim01 = 1). No cambia 'IsOn' (la voluntad del jugador, la tecla de encender/apagar). Con 'affectLogic'
+    /// y dim01 = 1 (apagado total) el emisor además deja de iluminar de verdad mientras dura.
     /// </summary>
-    public void SetFlickerOff(bool off, bool affectLogic)
+    public void SetFlickerDim(float dim01, bool affectLogic)
     {
-        _visualSuppressed = off;
-        _logicSuppressed = off && affectLogic;
+        _flickerDim = Mathf.Clamp01(dim01);
+        _logicSuppressed = affectLogic && _flickerDim >= 0.999f;
         ApplyToUnityLight();
         UpdateRegistration();
     }
@@ -173,7 +174,7 @@ public class LightEmitter : MonoBehaviour
     {
         if (unityLight == null) return;
 
-        unityLight.enabled = IsOn && Mode != null && !_visualSuppressed;
+        unityLight.enabled = IsOn && Mode != null && _flickerDim < 0.999f; // al 100 % el Light se apaga del todo
         if (Mode == null) return;
 
         unityLight.type = LightType.Spot;

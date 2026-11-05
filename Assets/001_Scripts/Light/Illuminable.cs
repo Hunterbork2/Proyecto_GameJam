@@ -35,6 +35,8 @@ public class Illuminable : MonoBehaviour
     [SerializeField] protected bool requiresFocusedBeam = false;
     [Tooltip("Qué tan concentrado debe estar el haz (0..1) para contar. 1 = enfoque máximo; 0.9 deja un pequeño margen mientras se concentra.")]
     [SerializeField, Range(0.05f, 1f)] protected float focusThreshold = 0.9f;
+    [Tooltip("Cuántas barras de carga cuesta ACTIVARLO con el haz concentrado (cuando FocusCharge está en PerActivation o Both). -1 = el coste por defecto de FocusCharge; 0 = gratis. Se paga al activarse (al gatillar sus eventos), no mientras lo iluminas.")]
+    [SerializeField, Min(-1f)] protected float focusCostBars = -1f;
 
     [Header("Tiempos")]
     [Tooltip("Segundos de luz continua necesarios para activarse. 0 = instantáneo. Útil para 'mantén la linterna sobre la cerradura'.")]
@@ -76,6 +78,9 @@ public class Illuminable : MonoBehaviour
     /// <summary>true si lo toca un haz del tipo correcto pero NO está lo bastante concentrado (requiere enfoque). Útil para pistas de UI.</summary>
     public bool NeedsFocus { get; private set; }
     public bool RequiresFocusedBeam => requiresFocusedBeam;
+    public float FocusCostBars => focusCostBars;
+    /// <summary>true si el haz está concentrado pero NO hay cargas para pagar su coste (solo en PerActivation / Both).</summary>
+    public bool LacksFocusCharge { get; private set; }
     /// <summary>Última linterna que lo iluminó (aunque ya no lo haga) y cuándo (Time.time). Lo usa la cabeza al soltarse para mirar al "último iluminado".</summary>
     public LightEmitter LastLitBy { get; private set; }
     public float LastLitTime { get; private set; } = float.NegativeInfinity;
@@ -135,6 +140,7 @@ public class Illuminable : MonoBehaviour
         LightModeSO modeNow = null;
         LightEmitter litByNow = null;
         bool needsFocusNow = false;
+        bool lacksChargeNow = false;
 
         var emitters = LightEmitter.Active;
         for (int e = 0; e < emitters.Count && !litNow; e++)
@@ -154,6 +160,14 @@ public class Illuminable : MonoBehaviour
                         break;
                     }
 
+                    // Con coste por activación, para ACTIVARSE hay que poder pagarlo (una vez activo ya no se vuelve a comprobar).
+                    if (requiresFocusedBeam && !IsActivated && !CanPayFocusCost())
+                    {
+                        needsFocusNow = true;
+                        lacksChargeNow = true;
+                        break;
+                    }
+
                     litNow = true;
                     modeNow = emitter.Mode;
                     litByNow = emitter;
@@ -165,6 +179,7 @@ public class Illuminable : MonoBehaviour
         CurrentMode = modeNow;
         _litBy = litNow ? litByNow : null;
         NeedsFocus = !litNow && needsFocusNow;
+        LacksFocusCharge = !litNow && lacksChargeNow;
         if (litNow)
         {
             LastLitBy = litByNow;
@@ -239,6 +254,13 @@ public class Illuminable : MonoBehaviour
     public void ForceActivate() => SetActivated(true);
 
     // --- Ganchos para las clases hijas ---
+    private bool CanPayFocusCost()
+    {
+        var fc = FocusCharge.Active;
+        if (fc == null || !fc.ChargesPerActivation) return true;
+        return fc.CanAfford(fc.CostFor(this));
+    }
+
     /// <summary>Se llama cada vez que cambia Visual01 (solo mientras está en transición).</summary>
     protected virtual void OnVisualChanged(float visual01) { }
     protected virtual void OnLitStarted() { }
@@ -282,7 +304,8 @@ public class Illuminable : MonoBehaviour
         }
 
         if (requiresFocusedBeam)
-            GizmoDraw.Label(transform.position + Vector3.up * 0.7f, NeedsFocus ? "¡necesita haz concentrado!" : "requiere haz concentrado", c);
+            GizmoDraw.Label(transform.position + Vector3.up * 0.7f,
+                LacksFocusCharge ? "¡sin cargas suficientes!" : (NeedsFocus ? "¡necesita haz concentrado!" : "requiere haz concentrado"), c);
 
         // Porcentaje de la transición (carga y desvanecimiento).
         if (Application.isPlaying && Visual01 > 0f && Visual01 < 1f)

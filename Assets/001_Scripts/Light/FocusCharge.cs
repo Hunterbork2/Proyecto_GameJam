@@ -13,12 +13,44 @@ using UnityEngine;
 ///   - Pasivamente con el tiempo: 'Passive Regen Bars Per Second' (0 = desactivado).
 ///   - Desde código: Recharge(bars) / RechargeFull().
 /// </summary>
+/// <summary>Cómo se gastan las cargas.</summary>
+public enum FocusCostMode
+{
+    /// <summary>Se gastan CON EL TIEMPO mientras mantienes el enfoque ('Seconds Per Bar').</summary>
+    OverTime,
+    /// <summary>Concentrar la luz es gratis; se gastan al ACTIVAR (gatillar los eventos de) un objeto que exige haz concentrado.</summary>
+    PerActivation,
+    /// <summary>Las dos cosas: tiempo mientras concentras y, además, un coste al activar objetos.</summary>
+    Both,
+}
+
 public class FocusCharge : MonoBehaviour
 {
+    /// <summary>El FocusCharge de la escena (un solo jugador). Lo usan items, estaciones y objetos para no depender de en qué GameObject lo pusiste.</summary>
+    public static FocusCharge Active { get; private set; }
+
+    /// <summary>Busca el FocusCharge del jugador: primero en su jerarquía y, si no, el de la escena.</summary>
+    public static FocusCharge Resolve(GameObject player)
+    {
+        if (player != null)
+        {
+            var found = player.GetComponentInChildren<FocusCharge>();
+            if (found == null) found = player.GetComponentInParent<FocusCharge>();
+            if (found != null) return found;
+        }
+        return Active;
+    }
+
+    [Header("Cómo se gastan las cargas")]
+    [Tooltip("OverTime: se gastan con el tiempo mientras concentras. PerActivation: concentrar es gratis y cada vez que se ACTIVA un objeto que exige haz concentrado se gasta su coste. Both: las dos.")]
+    [SerializeField] private FocusCostMode costMode = FocusCostMode.OverTime;
+    [Tooltip("PerActivation / Both: barras que cuesta activar un objeto que exige haz concentrado, si el objeto no define las suyas (Illuminable → Focus Cost Bars). 0 = gratis.")]
+    [SerializeField, Min(0f)] private float defaultBarsPerActivation = 1f;
+
     [Header("Recurso")]
     [Tooltip("Cuántas barras (cargas) tiene el jugador al máximo. Es también cuántos segmentos dibuja la UI.")]
     [SerializeField, Min(1)] private int maxBars = 5;
-    [Tooltip("Segundos de enfoque continuo que dura UNA barra. Con 5 barras y 3 s: 15 s de enfoque en total.")]
+    [Tooltip("SOLO en OverTime y Both: segundos de enfoque continuo que dura UNA barra. Con 5 barras y 3 s: 15 s de enfoque en total. (En PerActivation no se usa.)")]
     [SerializeField, Min(0.1f)] private float secondsPerBar = 3f;
     [SerializeField] private bool startFull = true;
     [Tooltip("Si no empieza llena: con cuántas barras arranca.")]
@@ -36,9 +68,21 @@ public class FocusCharge : MonoBehaviour
     [Tooltip("Tildado: la cabeza dejada en el suelo con el haz concentrado TAMBIÉN gasta carga (y al vaciarse deja de estar concentrada). Destildado: la cabeza suelta mantiene el enfoque gratis.")]
     [SerializeField] private bool droppedHeadDrainsCharge = false;
 
+    [Header("Recoger la cabeza")]
+    [Tooltip("Tildado: recoger la cabeza (con la tecla o desde la rueda) CUESTA carga. Es independiente del Cost Mode. " +
+             "Nunca bloquea la recogida si no alcanzan las cargas (dejaría al jugador sin cabeza y sin forma de recuperarla): en ese caso se queda en 0. " +
+             "Tampoco cuesta cuando la cabeza vuelve sola por el seguro de PlayerLightController.")]
+    [SerializeField] private bool headPickupCostsBars = false;
+    [Tooltip("Barras que cuesta recoger la cabeza (1 = una barra entera).")]
+    [SerializeField, Min(0f)] private float headPickupCostBars = 1f;
+
     [Header("Uso rápido de items")]
     [Tooltip("Tecla que usa el primer item del inventario con 'Recharges Focus Beam'. KeyCode.None = desactivada (queda el botón Usar del inventario).")]
     [SerializeField] private KeyCode quickUseItemKey = KeyCode.R;
+
+    [Header("Depuración (solo lectura mientras juegas)")]
+    [Tooltip("Carga actual en barras, para comprobar en el Inspector que se gasta aunque la UI no se actualice.")]
+    [SerializeField] private float currentBarsDebug;
 
     private float _charge;
     private float _idleTimer;
@@ -52,16 +96,57 @@ public class FocusCharge : MonoBehaviour
     public bool IsFull => _charge >= maxBars - 0.0001f;
     public bool CanStartFocus => _charge >= Mathf.Max(0.0001f, minBarsToStart);
     public bool DroppedHeadDrainsCharge => droppedHeadDrainsCharge;
+    public FocusCostMode CostMode => costMode;
+    public bool DrainsOverTime => costMode != FocusCostMode.PerActivation;
+    public bool ChargesPerActivation => costMode != FocusCostMode.OverTime;
+
+    /// <summary>Lo llama PlayerLightController al recoger la cabeza: cobra su coste si está activado ('Head Pickup Costs Bars').</summary>
+    public void ChargeHeadPickup()
+    {
+        if (headPickupCostsBars && headPickupCostBars > 0f) Spend(headPickupCostBars);
+    }
+
+    /// <summary>Barras que cuesta activar este objeto: las suyas, o las de por defecto si no define ninguna (-1).</summary>
+    public float CostFor(Illuminable obj)
+    {
+        float own = obj != null ? obj.FocusCostBars : -1f;
+        return own >= 0f ? own : defaultBarsPerActivation;
+    }
+
+    /// <summary>¿Alcanza la carga para pagar 'bars'?</summary>
+    public bool CanAfford(float bars) => bars <= 0f || _charge >= bars - 0.0001f;
 
     private void Awake()
     {
         _charge = startFull ? maxBars : Mathf.Clamp(startingBars, 0f, maxBars);
     }
 
+    private void OnEnable()
+    {
+        Active = this;
+        EventBus.OnIlluminated += HandleIlluminated;
+    }
+
+    private void OnDisable()
+    {
+        if (Active == this) Active = null;
+        EventBus.OnIlluminated -= HandleIlluminated;
+    }
+
+    // Un objeto que exige haz concentrado acaba de ACTIVARSE (se gatillan sus eventos): se paga su coste.
+    private void HandleIlluminated(Illuminable obj, LightModeSO mode)
+    {
+        if (!ChargesPerActivation || obj == null || !obj.RequiresFocusedBeam) return;
+
+        float cost = CostFor(obj);
+        if (cost > 0f) Spend(cost);
+    }
+
     private void Start() => Notify(force: true); // inicializa la UI
 
     private void Update()
     {
+        currentBarsDebug = _charge;
         _idleTimer += Time.deltaTime;
 
         if (passiveRegenBarsPerSecond > 0f && _idleTimer >= passiveRegenDelay && !IsFull)
@@ -80,6 +165,9 @@ public class FocusCharge : MonoBehaviour
         _idleTimer = 0f; // mientras gasta no hay recarga pasiva
         if (_charge <= 0f) return false;
 
+        // PerActivation: concentrar no gasta nada con el tiempo; solo hace falta que quede carga.
+        if (!DrainsOverTime) return true;
+
         _charge = Mathf.Max(0f, _charge - dt / secondsPerBar);
         Notify();
 
@@ -89,6 +177,17 @@ public class FocusCharge : MonoBehaviour
             return false;
         }
         return true;
+    }
+
+    /// <summary>Gasta 'bars' de golpe (el coste de activar un objeto). Si no alcanza, se queda en 0.</summary>
+    public void Spend(float bars)
+    {
+        if (bars <= 0f || _charge <= 0f) return;
+
+        _idleTimer = 0f;
+        _charge = Mathf.Max(0f, _charge - bars);
+        Notify();
+        if (_charge <= 0f) EventBus.RaiseFocusDepleted();
     }
 
     /// <summary>Suma barras (con el tope en MaxBars). 'announce' dispara el aviso/sonido de "recargado".</summary>

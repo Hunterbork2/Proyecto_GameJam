@@ -91,6 +91,10 @@ public class UIManager : SceneSingleton<UIManager>
     {
         if (levelCompletePanel != null) levelCompletePanel.SetActive(false);
         if (wheelOpenOverlay != null) wheelOpenOverlay.SetActive(false);
+        if (focusChargeBars == null && FindFirstObjectByType<FocusCharge>() != null)
+            Debug.LogWarning("[UIManager] Hay un FocusCharge en la escena pero el campo 'Focus Charge Bars' está vacío: las barras NO se actualizarán. " +
+                             "Arrastra al UIManager el objeto que lleva el componente FocusChargeBarsUI.", this);
+
         // Oculto hasta el primer aviso de FocusCharge (si ya llegó antes de este Start, se queda visible).
         if (focusChargeBars != null && !_focusBarsShown) focusChargeBars.gameObject.SetActive(false);
         if (hintText != null) hintText.gameObject.SetActive(false);

@@ -169,6 +169,14 @@ public class PlayerLightController : MonoBehaviour
         if (cameraController == null && aimCamera != null) cameraController = aimCamera.GetComponent<ShoulderCameraController>();
         if (playerController == null) playerController = GetComponent<PlayerController>();
         if (focusCharge == null) focusCharge = GetComponent<FocusCharge>();
+        if (focusCharge == null) focusCharge = GetComponentInChildren<FocusCharge>();
+        if (focusCharge == null)
+        {
+            // Estaba en otro objeto: se encuentra igual, pero se avisa (así no pasa desapercibido que el enfoque era ilimitado).
+            focusCharge = FindFirstObjectByType<FocusCharge>();
+            if (focusCharge != null)
+                Debug.LogWarning($"[PlayerLightController] El FocusCharge está en '{focusCharge.name}', no en el jugador. Se usa igualmente; para evitar confusiones arrástralo al campo 'Focus Charge'.", this);
+        }
         if (emitter == null && headObject != null) emitter = headObject.GetComponentInChildren<LightEmitter>();
         if (emitter != null) emitter.SetExtraIgnoreRoot(transform); // el cuerpo no tapa la luz de la cabeza suelta
 
@@ -566,6 +574,9 @@ public class PlayerLightController : MonoBehaviour
     {
         if (IsHeadAttached || IsHeadInTransit || headObject == null || headSocket == null) return;
         if (!CanPickUpHead) return;
+
+        // Opcional: recoger la cabeza gasta carga (nunca bloquea la recogida; el seguro RecallHead() tampoco cobra).
+        if (focusCharge != null) focusCharge.ChargeHeadPickup();
 
         if (playerController != null) playerController.PlayAttachHeadAnimation();
         StartHeadFlight(headSocket.position, headSocket.rotation, attachAtEnd: true);
