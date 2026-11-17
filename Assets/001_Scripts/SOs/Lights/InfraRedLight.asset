@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Infra-R
   icon: {fileID: 0}
   description: 
-  shaderId: 0
+  shaderId: 3
   color: {r: 1, g: 0, b: 0, a: 0.8666667}
   range: 12
   spotAngle: 154.4
@@ -23,6 +23,7 @@ MonoBehaviour:
   intensity: 3
   focusIntensityBonusPercent: 75.4
   focusAngleReductionPercent: 72.6
+  focusNarrowsDetection: 0
   focusRangeBonusPercent: 0
   blockedByWalls: 1
   unlockedByDefault: 1
