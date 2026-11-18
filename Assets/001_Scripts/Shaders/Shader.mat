@@ -24,28 +24,28 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: 459040ca50c638548ac52b7c1b005845, type: 3}
+        m_Texture: {fileID: 10309, guid: 0000000000000000f000000000000000, type: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _HiddenMap:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: 046032a437783e541b9aaef191aac84b, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _Alpha: 1
-    - _LitAlpha: 1
-    - _LitTintMode: 0
     - _DirectEdgeFeather: 0.35
     - _DirectNearGlowRadius: 1.5
     - _DirectNoiseScale: 3
     - _DirectNoiseStrength: 0.35
     - _HiddenIntensity: 2
-    - _HiddenMapModeId: 1
+    - _HiddenMapModeId: 2
+    - _LitAlpha: 1
+    - _LitTintMode: 0
     - _LitTintStrength: 0.5
     - _RimIntensity: 0.8
     - _RimWidth: 0.25
-    - _UnlitBrightness: 0.2
+    - _UnlitBrightness: 1
     m_Colors:
     - _HiddenColor: {r: 0.65, g: 0.3, b: 1, a: 1}
     - _LitCustomColor: {r: 1, g: 1, b: 1, a: 1}
