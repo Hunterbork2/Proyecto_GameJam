@@ -39,7 +39,7 @@ Material:
     - _DirectNoiseScale: 3
     - _DirectNoiseStrength: 0.35
     - _HiddenIntensity: 2
-    - _HiddenMapModeId: 2
+    - _HiddenMapModeId: 3
     - _LitAlpha: 1
     - _LitTintMode: 0
     - _LitTintStrength: 0.5
