@@ -3754,10 +3754,10 @@ MonoBehaviour:
   sfxSource: {fileID: 408324050}
   stingerSource: {fileID: 2031800311}
   voiceSource: {fileID: 0}
-  lightModeChangedClip: {fileID: 0}
-  lightToggledClip: {fileID: 0}
-  headDetachedClip: {fileID: 0}
-  headAttachedClip: {fileID: 0}
+  lightModeChangedClip: {fileID: 8300000, guid: 404d758c154d24247ba5bb1c15d365ff, type: 3}
+  lightToggledClip: {fileID: 8300000, guid: cbc7d9c926af6f24cbda507be1ce53ba, type: 3}
+  headDetachedClip: {fileID: 8300000, guid: 61a10975393b635449e68eac8255e91c, type: 3}
+  headAttachedClip: {fileID: 8300000, guid: dbb820aca373a074387273097f8ed91d, type: 3}
   focusRechargedClip: {fileID: 0}
   focusDepletedClip: {fileID: 0}
   focusDeniedClip: {fileID: 0}
