@@ -33,7 +33,7 @@ public class CodeKeypadUI : SceneSingleton<CodeKeypadUI>
     [SerializeField] private string errorText = "Código incorrecto";
     [SerializeField] private float closeDelayAfterSuccess = 0.7f;
 
-    private CodePuzzle _puzzle;
+    [SerializeField] private CodePuzzle _puzzle;
     private string _input = "";
     private bool _locked; // mientras se muestra el resultado, no se puede teclear
 

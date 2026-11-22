@@ -150,7 +150,7 @@ public class FocusCharge : MonoBehaviour
         _idleTimer += Time.deltaTime;
 
         if (passiveRegenBarsPerSecond > 0f && _idleTimer >= passiveRegenDelay && !IsFull)
-            AddCharge(passiveRegenBarsPerSecond * Time.deltaTime);
+            AddCharge(-passiveRegenBarsPerSecond * Time.deltaTime);
 
         if (quickUseItemKey != KeyCode.None && Input.GetKeyDown(quickUseItemKey) && !GameplayInput.IsBlocked)
             TryQuickUseItem();
