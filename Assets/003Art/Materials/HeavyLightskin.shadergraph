@@ -620,7 +620,7 @@
     "m_ShaderOutputName": "InMinMax",
     "m_StageCapability": 3,
     "m_Value": {
-        "x": 0.38999998569488528,
+        "x": -10.079999923706055,
         "y": -0.550000011920929
     },
     "m_DefaultValue": {
@@ -1476,9 +1476,9 @@
     "m_PerRendererData": false,
     "m_customAttributes": [],
     "m_Value": {
-        "r": 1.0,
-        "g": 1.0,
-        "b": 1.0,
+        "r": 0.5959999561309815,
+        "g": 0.5959999561309815,
+        "b": 0.5959999561309815,
         "a": 1.0
     },
     "isMainColor": false,
@@ -1597,10 +1597,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": -377.0001220703125,
-            "y": -430.0,
-            "width": 208.00006103515626,
-            "height": 302.00006103515627
+            "x": -376.99993896484377,
+            "y": -731.9999389648438,
+            "width": 207.99996948242188,
+            "height": 301.99993896484377
         }
     },
     "m_Slots": [
@@ -2426,7 +2426,7 @@
     "m_Hidden": false,
     "m_PerRendererData": false,
     "m_customAttributes": [],
-    "m_Value": 0.550000011920929,
+    "m_Value": 0.6800000071525574,
     "m_FloatType": 0,
     "m_LiteralFloatMode": false,
     "m_RangeValues": {
@@ -2524,7 +2524,7 @@
     "m_Value": {
         "e00": -3.950000047683716,
         "e01": 0.03999999910593033,
-        "e02": 0.7200000286102295,
+        "e02": 0.11999999731779099,
         "e03": 2.0,
         "e10": 2.0,
         "e11": 2.0,
@@ -3060,7 +3060,7 @@
     "m_ShaderOutputName": "A",
     "m_StageCapability": 3,
     "m_Value": {
-        "x": 0.30000001192092898,
+        "x": 0.12999999523162843,
         "y": 0.0,
         "z": 0.0,
         "w": 0.0
