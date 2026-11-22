@@ -33,7 +33,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Alpha: 1
+    - _Alpha: 0.17
     - _DirectEdgeFeather: 0.35
     - _DirectNearGlowRadius: 1.5
     - _DirectNoiseScale: 3
