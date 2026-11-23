@@ -10,12 +10,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 93f6ff5e70d3c6f43b9444a92556c467, type: 3}
-  m_Name: testDialogue
+  m_Name: Inicio tuto
   m_EditorClassIdentifier: Assembly-CSharp::DialogueSequenceSO
   lines:
   - side: 0
     speakerName: '>%0$7&3%<'
     portrait: {fileID: 0}
     text: A sign?
+    voiceBlip: {fileID: 8300000, guid: 67ee70143a2b5c8469dec8049e161946, type: 3}
+  - side: 0
+    speakerName: '>%0$7&3%<'
+    portrait: {fileID: 0}
+    text: 'It says: Press "F" to light on your head. '
     voiceBlip: {fileID: 8300000, guid: 67ee70143a2b5c8469dec8049e161946, type: 3}
   pauseGameplay: 1
