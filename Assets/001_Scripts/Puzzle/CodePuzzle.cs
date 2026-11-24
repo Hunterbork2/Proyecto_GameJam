@@ -32,6 +32,8 @@ public class CodePuzzle : MonoBehaviour
     public UnityEvent onSolved;
     public UnityEvent onWrongCode;
 
+    [SerializeField] private GameObject keyPad;
+
     private Transform _player;
     private bool _promptVisible;
 
@@ -108,5 +110,11 @@ public class CodePuzzle : MonoBehaviour
         GizmoDraw.RangeSphere(transform.position, interactionRange, c);
         GizmoDraw.Label(transform.position + Vector3.up * (interactionRange + 0.2f),
             $"Código: {interactionRange:0.#} m", c);
+    }
+
+    public void DestroyKeypad()
+    {
+         // si estaba abierto, oculta el panel y libera el bloqueo de GameplayInput
+        Destroy(keyPad);
     }
 }
