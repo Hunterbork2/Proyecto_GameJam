@@ -807,7 +807,7 @@
     "m_Hidden": false,
     "m_ShaderOutputName": "Power",
     "m_StageCapability": 3,
-    "m_Value": 1.0,
+    "m_Value": 0.3499999940395355,
     "m_DefaultValue": 1.0,
     "m_Labels": [],
     "m_LiteralMode": false
@@ -1257,10 +1257,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": -705.9999389648438,
-            "y": 505.99993896484377,
-            "width": 207.99993896484376,
-            "height": 390.99993896484377
+            "x": -705.0000610351563,
+            "y": 506.0000305175781,
+            "width": 208.0,
+            "height": 390.9999694824219
         }
     },
     "m_Slots": [
