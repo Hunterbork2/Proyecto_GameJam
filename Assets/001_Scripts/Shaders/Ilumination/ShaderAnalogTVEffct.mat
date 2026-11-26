@@ -104,7 +104,7 @@ Material:
     - _BumpScale: 1
     - _BurstChance: 0.232
     - _BurstRate: 3
-    - _ChromaSplit: 0.004
+    - _ChromaSplit: 0.0064
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
     - _Cull: 2
@@ -131,9 +131,9 @@ Material:
     - _ReceiveShadows: 1
     - _RollGlow: 0.6
     - _RollPeriod: 2.5
-    - _RollPush: 0.06
-    - _RollSpeed: 0.2
-    - _RollWidth: 0.4
+    - _RollPush: 0.16
+    - _RollSpeed: 0.4
+    - _RollWidth: 0.03
     - _Saturation: 1.4
     - _ScanlineCount: 240
     - _ScanlineStrength: 0.35
@@ -144,11 +144,11 @@ Material:
     - _SrcBlendAlpha: 1
     - _Surface: 0
     - _TearAmount: 0.05
-    - _TearChance: 0.241
+    - _TearChance: 0
     - _TearRate: 12
     - _WobbleAmount: 0
-    - _WobbleFreq: 9
-    - _WobbleSpeed: 3
+    - _WobbleFreq: 4.27
+    - _WobbleSpeed: 1
     - _WorkflowMode: 1
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
