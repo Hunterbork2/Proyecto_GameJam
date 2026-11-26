@@ -157,7 +157,7 @@ Shader "Custom/AnalogCRTCharacter"
             float y = positionWS.y;
 
             // 1) Ondulacion continua (sync horizontal inestable)
-            float wobble = sin(y * _WobbleFreq + _Time.y * _WobbleSpeed) * _WobbleAmount;
+            float wobble = 0; //sin(y * _WobbleFreq + _Time.y * _WobbleSpeed) * _WobbleAmount;
 
             // 2) Desgarro: algunas bandas saltan de lado
             float r    = BandRandom(y);
