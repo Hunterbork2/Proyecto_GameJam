@@ -4399,6 +4399,7 @@ GameObject:
   - component: {fileID: 424012474}
   - component: {fileID: 424012476}
   - component: {fileID: 424012475}
+  - component: {fileID: 424012477}
   m_Layer: 0
   m_Name: Shader
   m_TagString: Untagged
@@ -4478,6 +4479,28 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 424012473}
   m_Mesh: {fileID: 6981290006637109699, guid: d5bc1ee7ac701a4438ba096ffd08281c, type: 3}
+--- !u!95 &424012477
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 424012473}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 83dd3c4081f7ae74f88f7bb01a12a798, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &430814706
 GameObject:
   m_ObjectHideFlags: 0
@@ -13429,6 +13452,7 @@ GameObject:
   - component: {fileID: 1565095976}
   - component: {fileID: 1565095978}
   - component: {fileID: 1565095977}
+  - component: {fileID: 1565095979}
   m_Layer: 0
   m_Name: CuerpoOutline
   m_TagString: Untagged
@@ -13508,6 +13532,28 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1565095975}
   m_Mesh: {fileID: 6981290006637109699, guid: d5bc1ee7ac701a4438ba096ffd08281c, type: 3}
+--- !u!95 &1565095979
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1565095975}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 83dd3c4081f7ae74f88f7bb01a12a798, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1586307099
 GameObject:
   m_ObjectHideFlags: 0
