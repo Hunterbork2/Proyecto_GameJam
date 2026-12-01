@@ -1,10 +1,10 @@
 using UnityEngine;
 
-/// <summary>
-/// Un "tipo de luz" que puede emitir la cabeza linterna: normal, ultravioleta,
-/// infrarroja, o la que inventes. Es un asset: Create > Investigator > Light Mode.
-/// Cada Illuminable declara qué LightModeSO lo afectan (ver Illuminable.acceptedModes).
-/// </summary>
+
+// Un "tipo de luz" que puede emitir la cabeza linterna: normal, ultravioleta,
+// infrarroja, o la que inventes. Es un asset: Create > Investigator > Light Mode.
+// Cada Illuminable declara qué LightModeSO lo afectan (ver Illuminable.acceptedModes).
+
 [CreateAssetMenu(fileName = "NewLightMode", menuName = "Investigator/Light Mode")]
 public class LightModeSO : ScriptableObject
 {

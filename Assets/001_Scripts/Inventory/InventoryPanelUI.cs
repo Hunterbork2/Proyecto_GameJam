@@ -2,20 +2,20 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Controla el panel de inventario: se abre/cierra con un botón de UI (o una tecla,
-/// ej. Tab/I) y genera un slot por cada item que el jugador posee, repartido en
-/// SECCIONES según la categoría de cada ItemSO (ver InventoryCategorySO).
-///
-/// Para agregar una sección nueva (ej: "Herramientas") NO hace falta tocar código:
-/// 1) Creás un asset InventoryCategorySO nuevo.
-/// 2) En la Hierarchy, creás un contenedor nuevo (con su propio Layout Group) dentro
-///    del panel, igual que los que ya tengas.
-/// 3) Agregás un elemento a la lista 'Sections' de este componente, apuntando la
-///    categoría nueva al contenedor nuevo.
-/// Ver el comentario largo más abajo (o pedile a Claude el resumen) para el setup
-/// completo de jerarquía en el Canvas.
-/// </summary>
+
+// Controla el panel de inventario: se abre/cierra con un botón de UI (o una tecla,
+// ej. Tab/I) y genera un slot por cada item que el jugador posee, repartido en
+// SECCIONES según la categoría de cada ItemSO (ver InventoryCategorySO).
+
+// Para agregar una sección nueva (ej: "Herramientas") NO hace falta tocar código:
+// 1) Creás un asset InventoryCategorySO nuevo.
+// 2) En la Hierarchy, creás un contenedor nuevo (con su propio Layout Group) dentro
+//    del panel, igual que los que ya tengas.
+// 3) Agregás un elemento a la lista 'Sections' de este componente, apuntando la
+//    categoría nueva al contenedor nuevo.
+// Ver el comentario largo más abajo (o pedile a Claude el resumen) para el setup
+// completo de jerarquía en el Canvas.
+
 public class InventoryPanelUI : MonoBehaviour
 {
     [System.Serializable]

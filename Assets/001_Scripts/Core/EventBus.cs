@@ -1,20 +1,20 @@
 using System;
 using UnityEngine;
 
-/// <summary>
-/// EventBus centralizado. Todos los sistemas (luz, puzzles, UI, managers) se
-/// comunican a través de estos eventos en vez de referenciarse directamente.
-/// </summary>
-public static class EventBus
+
+// EventBus centralizado. Todos los sistemas (luz, puzzles, UI, managers) se
+// comunican a través de estos eventos en vez de referenciarse directamente.
+
+public static class EventBus // static class, no se instancia, solo se usan los eventos y métodos estáticos
 {
-    // --- Luz / cabeza linterna ---
+    //  Luz / cabeza linterna 
     public static event Action<LightModeSO> OnLightModeChanged;      // el jugador cambió de tipo de luz
     public static event Action<bool> OnLightToggled;                 // true = linterna encendida
     public static event Action<bool> OnHeadDetached;                 // true = la cabeza quedó suelta en el mundo
     public static event Action<bool> OnLightWheelToggled;            // true = rueda abierta (tiempo detenido)
     public static event Action<Illuminable, LightModeSO> OnIlluminated;   // un objeto/NPC pasó a estar ACTIVADO por la luz
     public static event Action<Illuminable> OnUnilluminated;              // dejó de estarlo
-    public static event Action<CameraViewMode> OnCameraModeChanged;       // isométrica <-> al hombro
+    public static event Action<CameraViewMode> OnCameraModeChanged;       // isométrica - al hombro
     public static event Action<float, float> OnFocusChargeChanged;        // carga actual (en barras), máximo de barras
     public static event Action OnFocusDepleted;                           // se vació el haz concentrado
     public static event Action<float> OnFocusRecharged;                   // se recargó (barras añadidas)
@@ -32,19 +32,19 @@ public static class EventBus
     public static void RaiseFocusRecharged(float bars) => OnFocusRecharged?.Invoke(bars);
     public static void RaiseFocusDenied() => OnFocusDenied?.Invoke();
 
-    // --- Pistas y puzzles ---
+    // Pistas y puzzles 
     public static event Action<string> OnClueRevealed;               // id de la pista
     public static event Action<string> OnPuzzleSolved;               // id del puzzle
     public static void RaiseClueRevealed(string clueId) => OnClueRevealed?.Invoke(clueId);
     public static void RaisePuzzleSolved(string puzzleId) => OnPuzzleSolved?.Invoke(puzzleId);
 
-    // --- Nivel ---
+    // Nivel 
     public static event Action OnLevelCompleted;
     public static event Action OnLevelRestarted;
     public static void RaiseLevelCompleted() => OnLevelCompleted?.Invoke();
     public static void RaiseLevelRestarted() => OnLevelRestarted?.Invoke();
 
-    // --- Inventario ---
+    // Inventario 
     public static event Action<ItemSO, int> OnItemAdded;     // item, cantidad total que quedó
     public static event Action<ItemSO, int> OnItemRemoved;   // item, cantidad total que quedó
     public static event Action<bool> OnInventoryPanelToggled; // true = abierto
@@ -55,17 +55,17 @@ public static class EventBus
     public static void RaiseInventoryPanelToggled(bool open) => OnInventoryPanelToggled?.Invoke(open);
     public static void RaiseItemUsed(ItemSO item) => OnItemUsed?.Invoke(item);
 
-    // --- Diálogo ---
+    // Diálogo 
     public static event Action<DialogueSequenceSO> OnDialogueStarted;
     public static event Action<DialogueSequenceSO> OnDialogueEnded;
     public static void RaiseDialogueStarted(DialogueSequenceSO sequence) => OnDialogueStarted?.Invoke(sequence);
     public static void RaiseDialogueEnded(DialogueSequenceSO sequence) => OnDialogueEnded?.Invoke(sequence);
 
-    /// <summary>
-    /// Llamar en la carga de cada nivel para evitar listeners fantasma
-    /// de objetos destruidos en el nivel anterior.
-    /// </summary>
-    public static void ClearAllListeners()
+    
+    // Llamar en la carga de cada nivel para evitar listeners fantasma
+    // de objetos destruidos en el nivel anterior.
+    
+    public static void ClearAllListeners() 
     {
         OnLightModeChanged = null;
         OnLightToggled = null;

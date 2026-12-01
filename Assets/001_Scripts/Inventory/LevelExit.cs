@@ -4,13 +4,13 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.Video;
 
-/// <summary>
-/// Punto de salida del nivel. El jugador debe tener todas las KeyItemSO
-/// requeridas en su inventario para poder completar el nivel al entrar en contacto.
-/// Al completarse, opcionalmente reproduce un videoclip (ver 'Video' más abajo) y
-/// después carga la siguiente escena. La zona de salida es el Collider (isTrigger) de este
-/// objeto: ajusta su tamaño en el propio Collider (se dibuja en azul en la vista de Escena).
-/// </summary>
+
+// Punto de salida del nivel. El jugador debe tener todas las KeyItemSO
+// requeridas en su inventario para poder completar el nivel al entrar en contacto.
+// Al completarse, opcionalmente reproduce un videoclip (ver 'Video' más abajo) y
+// después carga la siguiente escena. La zona de salida es el Collider (isTrigger) de este
+// objeto: ajusta su tamaño en el propio Collider (se dibuja en azul en la vista de Escena).
+
 public class LevelExit : MonoBehaviour
 {
     [Header("Gizmos")]

@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Detecta paredes/objetos entre la cámara y el jugador y reduce su alpha
-/// temporalmente para que el jugador siga siendo visible al entrar a una sala.
-/// Requiere que los materiales de las paredes usen un shader con soporte de
-/// transparencia (Render Mode > Transparent o Universal Render Pipeline/Lit
-/// con Surface Type > Transparent).
-/// </summary>
+
+// Detecta paredes/objetos entre la cámara y el jugador y reduce su alpha
+// temporalmente para que el jugador siga siendo visible al entrar a una sala.
+// Requiere que los materiales de las paredes usen un shader con soporte de
+// transparencia (Render Mode > Transparent o Universal Render Pipeline/Lit
+// con Surface Type > Transparent).
+
 public class WallFadeSystem : MonoBehaviour
 {
     [Header("Referencias")]
@@ -110,7 +110,7 @@ public class WallFadeSystem : MonoBehaviour
         _originalMaterialsCache[rend] = rend.materials; // instancia copias únicas por renderer
     }
 
-    /// <summary>Interpola el alpha del material hacia el target. Devuelve true si ya llegó a alpha 1 (opaco).</summary>
+    //Interpola el alpha del material hacia el target. Devuelve true si ya llegó a alpha 1 (opaco)
     private bool SetAlpha(Renderer rend, float targetAlpha, float step)
     {
         bool reachedTarget = true;

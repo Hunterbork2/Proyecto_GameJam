@@ -28,7 +28,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _HiddenMap:
-        m_Texture: {fileID: 2800000, guid: 046032a437783e541b9aaef191aac84b, type: 3}
+        m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
@@ -38,14 +38,14 @@ Material:
     - _DirectNearGlowRadius: 1.5
     - _DirectNoiseScale: 3
     - _DirectNoiseStrength: 0.35
-    - _HiddenIntensity: 2
+    - _HiddenIntensity: 4
     - _HiddenMapModeId: 3
     - _LitAlpha: 1
     - _LitTintMode: 0
-    - _LitTintStrength: 0.5
+    - _LitTintStrength: 1
     - _RimIntensity: 0.8
     - _RimWidth: 0.25
-    - _UnlitBrightness: 1
+    - _UnlitBrightness: 0.493
     m_Colors:
     - _HiddenColor: {r: 0.65, g: 0.3, b: 1, a: 1}
     - _LitCustomColor: {r: 1, g: 1, b: 1, a: 1}

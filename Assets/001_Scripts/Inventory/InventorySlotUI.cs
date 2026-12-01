@@ -2,10 +2,10 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-/// <summary>
-/// Prefab de un slot individual. Arrástralo como prefab (Image + TMP_Text + Button)
-/// y asígnalo a InventoryPanelUI.slotPrefab.
-/// </summary>
+
+// Prefab de un slot individual. Arrástralo como prefab (Image + TMP_Text + Button)
+// y asígnalo a InventoryPanelUI.slotPrefab.
+
 public class InventorySlotUI : MonoBehaviour
 {
     [SerializeField] private Image iconImage;

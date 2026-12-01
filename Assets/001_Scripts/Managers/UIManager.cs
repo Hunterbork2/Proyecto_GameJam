@@ -3,16 +3,16 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-/// <summary>
-/// HUD del investigador + dueño de la RUEDA DE LUCES.
-///   - Muestra el tipo de luz activo (nombre, icono, color), si la linterna está encendida y si la
-///     cabeza está puesta o suelta.
-///   - Abre/cierra la rueda con 'openWheelKey' (Q): al abrirse el tiempo se detiene (ver LightWheelUI).
-///   - Avisos: un 'hint' persistente (ej: "[G] Recoger cabeza") y mensajes temporales (ej: "Pista descubierta").
-///   - Panel de nivel completado.
-/// Conecta cada referencia en el Inspector con tus elementos de Canvas reales; todas son opcionales
-/// salvo que quieras esa parte del HUD.
-/// </summary>
+
+// HUD del investigador + dueño de la RUEDA DE LUCES.
+//   - Muestra el tipo de luz activo (nombre, icono, color), si la linterna está encendida y si la
+//     cabeza está puesta o suelta.
+//   - Abre/cierra la rueda con 'openWheelKey' (Q): al abrirse el tiempo se detiene (ver LightWheelUI).
+//   - Avisos: un 'hint' persistente (ej: "[G] Recoger cabeza") y mensajes temporales (ej: "Pista descubierta").
+//   - Panel de nivel completado.
+// Conecta cada referencia en el Inspector con tus elementos de Canvas reales; todas son opcionales
+// salvo que quieras esa parte del HUD.
+
 public class UIManager : SceneSingleton<UIManager>
 {
     [Header("HUD de la luz")]
@@ -116,7 +116,7 @@ public class UIManager : SceneSingleton<UIManager>
         }
     }
 
-    // ---------------------------------------------------------------- Luz
+    // Luz
 
     private void HandleLightModeChanged(LightModeSO mode)
     {
@@ -170,7 +170,7 @@ public class UIManager : SceneSingleton<UIManager>
         if (focusChargeBars != null) focusChargeBars.FlashDenied();
     }
 
-    // ---------------------------------------------------------------- Avisos
+    // Avisos
 
     public void ShowHint(string text)
     {
@@ -184,7 +184,7 @@ public class UIManager : SceneSingleton<UIManager>
         if (hintText != null) hintText.gameObject.SetActive(false);
     }
 
-    /// <summary>Mensaje temporal. Usa tiempo real, así se ve aunque el tiempo esté detenido.</summary>
+    //Mensaje temporal. Usa tiempo real, así se ve aunque el tiempo esté detenido
     public void ShowMessage(string text)
     {
         if (messageText == null) return;
@@ -204,7 +204,7 @@ public class UIManager : SceneSingleton<UIManager>
     private void HandleClueRevealed(string clueId) => ShowMessage(clueRevealedMessage);
     private void HandlePuzzleSolved(string puzzleId) => ShowMessage(puzzleSolvedMessage);
 
-    // ---------------------------------------------------------------- Paneles
+    // Paneles
 
     private void ShowLevelCompletePanel()
     {

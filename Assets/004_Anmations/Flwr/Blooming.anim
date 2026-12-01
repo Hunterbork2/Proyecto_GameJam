@@ -221,7 +221,62 @@ AnimationClip:
       m_RotationOrder: 4
     path: BezierCurve.003/BezierCurve.001
   m_FloatCurves: []
-  m_PPtrCurves: []
+  m_PPtrCurves:
+  - serializedVersion: 2
+    curve:
+    - time: 0
+      value: {fileID: -8105213958700935936, guid: 99a6bc5a073cba843bca4a0ae20bad00, type: 3}
+    - time: 1.05
+      value: {fileID: 2100000, guid: 8ea3e192ed1adf348aae326ce7f8e587, type: 2}
+    attribute: 'm_Materials.Array.data[0]'
+    path: BezierCurve.003
+    classID: 23
+    script: {fileID: 0}
+    flags: 2
+  - serializedVersion: 2
+    curve:
+    - time: 0
+      value: {fileID: -8105213958700935936, guid: 99a6bc5a073cba843bca4a0ae20bad00, type: 3}
+    - time: 1.05
+      value: {fileID: 2100000, guid: 8ea3e192ed1adf348aae326ce7f8e587, type: 2}
+    attribute: 'm_Materials.Array.data[0]'
+    path: BezierCurve.003/BezierCurve.002
+    classID: 23
+    script: {fileID: 0}
+    flags: 2
+  - serializedVersion: 2
+    curve:
+    - time: 0
+      value: {fileID: 822026296501542227, guid: 99a6bc5a073cba843bca4a0ae20bad00, type: 3}
+    - time: 1.05
+      value: {fileID: 2100000, guid: 8ea3e192ed1adf348aae326ce7f8e587, type: 2}
+    attribute: 'm_Materials.Array.data[0]'
+    path: BezierCurve.003/BezierCurve.001
+    classID: 23
+    script: {fileID: 0}
+    flags: 2
+  - serializedVersion: 2
+    curve:
+    - time: 0
+      value: {fileID: -8105213958700935936, guid: 99a6bc5a073cba843bca4a0ae20bad00, type: 3}
+    - time: 1.05
+      value: {fileID: 2100000, guid: 8ea3e192ed1adf348aae326ce7f8e587, type: 2}
+    attribute: 'm_Materials.Array.data[1]'
+    path: BezierCurve.003/BezierCurve.001
+    classID: 23
+    script: {fileID: 0}
+    flags: 2
+  - serializedVersion: 2
+    curve:
+    - time: 0
+      value: {fileID: 4874126678125670354, guid: 99a6bc5a073cba843bca4a0ae20bad00, type: 3}
+    - time: 0.18333334
+      value: {fileID: 2100000, guid: 8ea3e192ed1adf348aae326ce7f8e587, type: 2}
+    attribute: 'm_Materials.Array.data[0]'
+    path: Cylinder
+    classID: 23
+    script: {fileID: 0}
+    flags: 2
   m_SampleRate: 60
   m_WrapMode: 0
   m_Bounds:
@@ -283,7 +338,62 @@ AnimationClip:
       isPPtrCurve: 0
       isIntCurve: 0
       isSerializeReferenceCurve: 0
-    pptrCurveMapping: []
+    - serializedVersion: 2
+      path: 2875069958
+      attribute: 0
+      script: {fileID: 0}
+      typeID: 23
+      customType: 21
+      isPPtrCurve: 1
+      isIntCurve: 0
+      isSerializeReferenceCurve: 0
+    - serializedVersion: 2
+      path: 1403002720
+      attribute: 0
+      script: {fileID: 0}
+      typeID: 23
+      customType: 21
+      isPPtrCurve: 1
+      isIntCurve: 0
+      isSerializeReferenceCurve: 0
+    - serializedVersion: 2
+      path: 3400093402
+      attribute: 0
+      script: {fileID: 0}
+      typeID: 23
+      customType: 21
+      isPPtrCurve: 1
+      isIntCurve: 0
+      isSerializeReferenceCurve: 0
+    - serializedVersion: 2
+      path: 3400093402
+      attribute: 1
+      script: {fileID: 0}
+      typeID: 23
+      customType: 21
+      isPPtrCurve: 1
+      isIntCurve: 0
+      isSerializeReferenceCurve: 0
+    - serializedVersion: 2
+      path: 1651653052
+      attribute: 0
+      script: {fileID: 0}
+      typeID: 23
+      customType: 21
+      isPPtrCurve: 1
+      isIntCurve: 0
+      isSerializeReferenceCurve: 0
+    pptrCurveMapping:
+    - {fileID: -8105213958700935936, guid: 99a6bc5a073cba843bca4a0ae20bad00, type: 3}
+    - {fileID: 2100000, guid: 8ea3e192ed1adf348aae326ce7f8e587, type: 2}
+    - {fileID: -8105213958700935936, guid: 99a6bc5a073cba843bca4a0ae20bad00, type: 3}
+    - {fileID: 2100000, guid: 8ea3e192ed1adf348aae326ce7f8e587, type: 2}
+    - {fileID: 822026296501542227, guid: 99a6bc5a073cba843bca4a0ae20bad00, type: 3}
+    - {fileID: 2100000, guid: 8ea3e192ed1adf348aae326ce7f8e587, type: 2}
+    - {fileID: -8105213958700935936, guid: 99a6bc5a073cba843bca4a0ae20bad00, type: 3}
+    - {fileID: 2100000, guid: 8ea3e192ed1adf348aae326ce7f8e587, type: 2}
+    - {fileID: 4874126678125670354, guid: 99a6bc5a073cba843bca4a0ae20bad00, type: 3}
+    - {fileID: 2100000, guid: 8ea3e192ed1adf348aae326ce7f8e587, type: 2}
   m_AnimationClipSettings:
     serializedVersion: 2
     m_AdditiveReferencePoseClip: {fileID: 0}

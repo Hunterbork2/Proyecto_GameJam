@@ -3,23 +3,23 @@ using UnityEngine;
 using UnityEditor;
 #endif
 
-/// <summary>
-/// Utilidades de Gizmos compartidas por todos los scripts con rangos y áreas, para que se dibujen igual en
-/// todo el proyecto. Solo se usa desde OnDrawGizmos / OnDrawGizmosSelected (no cuesta nada en una build).
-///
-/// CÓDIGO DE COLORES del proyecto:
-///   color del tipo de luz  -> cono de un LightEmitter (gris si está apagado)
-///   amarillo               -> alcance para recoger la cabeza / pivote de cámara
-///   cian                   -> rango de interacción (F): CodePuzzle, WorldItemPickup, hombro de cámara
-///   verde                  -> zona de Checkpoint            naranja -> punto donde se suelta la cabeza
-///   azul                   -> zona de salida de nivel       rosa    -> zona de diálogo
-///   violeta / rojo         -> enlaces de un Illuminable a lo que revela (rojo si es Inverse)
-/// </summary>
+
+// Utilidades de Gizmos compartidas por todos los scripts con rangos y áreas, para que se dibujen igual en
+// todo el proyecto. Solo se usa desde OnDrawGizmos / OnDrawGizmosSelected (no cuesta nada en una build).
+
+// CÓDIGO DE COLORES del proyecto:
+//   color del tipo de luz  -> cono de un LightEmitter (gris si está apagado)
+//   amarillo               -> alcance para recoger la cabeza / pivote de cámara
+//   cian                   -> rango de interacción (F): CodePuzzle, WorldItemPickup, hombro de cámara
+//   verde                  -> zona de Checkpoint            naranja -> punto donde se suelta la cabeza
+//   azul                   -> zona de salida de nivel       rosa    -> zona de diálogo
+//   violeta / rojo         -> enlaces de un Illuminable a lo que revela (rojo si es Inverse)
+
 public static class GizmoDraw
 {
     private const float FillAlpha = 0.07f;
 
-    /// <summary>Círculo (solo contorno) en el plano perpendicular a 'normal'.</summary>
+    //Círculo (solo contorno) en el plano perpendicular a 'normal'
     public static void Circle(Vector3 center, Vector3 normal, float radius, int segments = 48)
     {
         if (radius <= 0f) return;
@@ -38,13 +38,13 @@ public static class GizmoDraw
         }
     }
 
-    /// <summary>Esfera de rango: relleno suave + contorno + anillo en el plano horizontal (para ver el alcance en el suelo).</summary>
+    //Esfera de rango: relleno suave + contorno + anillo en el plano horizontal (para ver el alcance en el suelo)
     public static void RangeSphere(Vector3 center, float radius, Color color)
     {
-        if (radius <= 0f) return;
-        Color prev = Gizmos.color;
+        if (radius <= 0f) return;// no dibuja nada si el radio es cero o negativo
+        Color prev = Gizmos.color;// guarda el color anterior para restaurarlo al final
 
-        Gizmos.color = new Color(color.r, color.g, color.b, FillAlpha * color.a);
+        Gizmos.color = new Color(color.r, color.g, color.b, FillAlpha * color.a);// relleno suave
         Gizmos.DrawSphere(center, radius);
 
         Gizmos.color = color;
@@ -54,7 +54,7 @@ public static class GizmoDraw
         Gizmos.color = prev;
     }
 
-    /// <summary>Cono de luz: eje, cuatro aristas y el círculo del borde (la tapa esférica del haz).</summary>
+    //Cono de luz: eje, cuatro aristas y el círculo del borde (la tapa esférica del haz)
     public static void Cone(Vector3 origin, Quaternion rotation, float range, float spotAngle, Color color)
     {
         if (range <= 0f || spotAngle <= 0f) return;
@@ -77,7 +77,7 @@ public static class GizmoDraw
         Gizmos.color = prev;
     }
 
-    /// <summary>Dibuja el volumen de un Collider (Box, Sphere, Capsule; cualquier otro, su caja envolvente).</summary>
+    //>Dibuja el volumen de un Collider (Box, Sphere, Capsule; cualquier otro, su caja envolvente)
     public static void Collider(Collider c, Color color)
     {
         if (c == null) return;
@@ -147,7 +147,7 @@ public static class GizmoDraw
         Gizmos.color = prevColor;
     }
 
-    /// <summary>Etiqueta de texto en la vista de Escena (solo en el Editor; en una build no hace nada).</summary>
+    //Etiqueta de texto en la vista de Escena (solo en el Editor; en una build no hace nada)
     public static void Label(Vector3 position, string text, Color color)
     {
 #if UNITY_EDITOR

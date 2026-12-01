@@ -1,12 +1,18 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>
-/// Datos GLOBALES de la partida que deben sobrevivir entre escenas/niveles:
-/// qué nivel toca cargar y estadísticas de la run completa (pistas halladas, puzzles resueltos).
-/// </summary>
+
+// Datos GLOBALES de la partida que deben sobrevivir entre escenas/niveles:
+// qué nivel toca cargar y estadísticas de la run completa (pistas halladas, puzzles resueltos).
+
 public class GameManager : Singleton<GameManager>
 {
+    [Header("Escenas (por nombre; deben estar en Build Settings)")]
+    [Tooltip("Escena del menú principal.")]
+    [SerializeField] private string mainMenuSceneName = "MainMenu";
+    [Tooltip("Primer nivel de la partida (adonde vuelve 'Reiniciar partida'). Si hay un menú o una cinemática antes, ponlo: sin nombre se usa la escena 0 de Build Settings.")]
+    [SerializeField] private string firstLevelSceneName = "";
+
     [Header("Progreso de la partida")]
     [SerializeField] private int currentLevelIndex = 0;
 
@@ -38,24 +44,37 @@ public class GameManager : Singleton<GameManager>
     private void HandlePuzzleSolved(string puzzleId) => _totalPuzzlesSolved++;
     private void HandleLevelCompleted() => _totalLevelsCompleted++;
 
-    /// <summary>Llama a esto desde el botón "Siguiente Nivel" o al completar el LevelExit.</summary>
+    
+    // Carga la escena SIGUIENTE en Build Settings a la actual. Funciona aunque delante haya un menú o una cinemática
+    // (antes contaba "niveles" desde 0 y apuntaba a la escena equivocada). Si no hay más escenas, vuelve al menú.
+    
     public void LoadNextLevel()
     {
-        currentLevelIndex++;
-        SceneManager.LoadScene(currentLevelIndex);
+        int next = SceneManager.GetActiveScene().buildIndex + 1;
+        if (next >= SceneManager.sceneCountInBuildSettings)
+        {
+            LoadMainMenu(); // fin del juego
+            return;
+        }
+
+        currentLevelIndex = next;
+        SceneManager.LoadScene(next);
     }
 
+    //Reinicia la partida desde el primer nivel (reinicia también las estadísticas)
     public void RestartFromLevelOne()
     {
         currentLevelIndex = 0;
         _totalCluesFound = 0;
         _totalPuzzlesSolved = 0;
         _totalLevelsCompleted = 0;
-        SceneManager.LoadScene(0);
+
+        if (!string.IsNullOrEmpty(firstLevelSceneName)) SceneManager.LoadScene(firstLevelSceneName);
+        else SceneManager.LoadScene(0); // sin nombre configurado: la escena 0 de Build Settings (válido solo si tu primer nivel es la 0)
     }
 
     public void LoadMainMenu()
     {
-        SceneManager.LoadScene("MainMenu"); // ajusta el nombre de tu escena de menú
+        SceneManager.LoadScene(mainMenuSceneName);
     }
 }

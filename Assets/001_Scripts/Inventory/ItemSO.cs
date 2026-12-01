@@ -2,20 +2,20 @@ using UnityEngine;
 
 public enum ItemType { KeyItem, Consumable, Tool }
 
-/// <summary>Cómo recarga este item el haz concentrado. Son estados EXCLUYENTES.</summary>
+//Cómo recarga este item el haz concentrado. Son estados EXCLUYENTES
 public enum FocusRechargeUse
 {
     None,
-    /// <summary>Se guarda en el inventario y se usa a voluntad.</summary>
+    //Se guarda en el inventario y se usa a voluntad
     StoreInInventory,
-    /// <summary>Recarga al recogerlo y no se guarda.</summary>
+    //Recarga al recogerlo y no se guarda
     InstantOnPickup,
 }
 
-/// <summary>
-/// Definición de un item de inventario. Los KeyItem (ej: llaves, notas de historia)
-/// no se pueden usar/consumir, solo se poseen. Los Consumable llaman a UseEffect al usarse.
-/// </summary>
+
+// Definición de un item de inventario. Los KeyItem (ej: llaves, notas de historia)
+// no se pueden usar/consumir, solo se poseen. Los Consumable llaman a UseEffect al usarse.
+
 [CreateAssetMenu(fileName = "NewItem", menuName = "Investigator/Inventory/Item")]
 public class ItemSO : ScriptableObject
 {
@@ -53,10 +53,10 @@ public class ItemSO : ScriptableObject
     public bool RechargesFromInventory => focusRecharge == FocusRechargeUse.StoreInInventory;
     public bool IsInstantRecharge => focusRecharge == FocusRechargeUse.InstantOnPickup;
 
-    /// <summary>
-    /// ¿Se puede usar ahora desde el inventario? Si devuelve false, el item NO se consume. Los items de recarga no se usan con las
-    /// barras llenas. Sobreescribe en una subclase para añadir tus condiciones (y llama a base.CanUse).
-    /// </summary>
+    
+    // ¿Se puede usar ahora desde el inventario? Si devuelve false, el item NO se consume. Los items de recarga no se usan con las
+    // barras llenas. Sobreescribe en una subclase para añadir tus condiciones (y llama a base.CanUse).
+    
     public virtual bool CanUse(GameObject playerObject)
     {
         if (IsInstantRecharge) return false; // los de recogida inmediata nunca se usan desde el inventario
@@ -66,16 +66,16 @@ public class ItemSO : ScriptableObject
         return charge != null && !charge.IsFull;
     }
 
-    /// <summary>
-    /// Efecto al usarse desde el inventario. Si lo sobreescribes en una subclase (ej: kit de humo), llama a base.OnUse(playerObject)
-    /// para conservar la recarga del haz.
-    /// </summary>
+    
+    // Efecto al usarse desde el inventario. Si lo sobreescribes en una subclase, llama a base.OnUse(playerObject)
+    // para conservar la recarga del haz.
+    
     public virtual void OnUse(GameObject playerObject)
     {
         if (RechargesFromInventory) ApplyFocusRecharge(playerObject, 1);
     }
 
-    /// <summary>Aplica la recarga al jugador (la usan el uso desde inventario y la recogida inmediata). 'times' multiplica las barras.</summary>
+    //Aplica la recarga al jugador (la usan el uso desde inventario y la recogida inmediata). 'times' multiplica las barras
     public void ApplyFocusRecharge(GameObject playerObject, int times)
     {
         var charge = FocusCharge.Resolve(playerObject);

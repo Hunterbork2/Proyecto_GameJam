@@ -4,12 +4,12 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-/// <summary>
-/// Un botón de la rueda de luces. Va en el PREFAB de slot (Button + Image de fondo + un Image hijo
-/// "Icon" + un TMP_Text hijo "Label"). LightWheelUI lo instancia una vez por tipo de luz y lo configura
-/// con Setup(); si no arrastras las referencias a mano, las busca solo en los hijos.
-/// Avisa a la rueda cuando el mouse (o el mando) lo señala, para mostrar su nombre y descripción al centro.
-/// </summary>
+
+// Un botón de la rueda de luces. Va en el PREFAB de slot (Button + Image de fondo + un Image hijo
+// "Icon" + un TMP_Text hijo "Label"). LightWheelUI lo instancia una vez por tipo de luz y lo configura
+// con Setup(); si no arrastras las referencias a mano, las busca solo en los hijos.
+// Avisa a la rueda cuando el mouse (o el mando) lo señala, para mostrar su nombre y descripción al centro.
+
 [RequireComponent(typeof(Button))]
 public class LightWheelSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, ISelectHandler, IDeselectHandler
 {

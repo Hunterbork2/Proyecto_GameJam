@@ -3,19 +3,19 @@ using UnityEngine.SceneManagement;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
 
-/// <summary>
-/// Menú de pausa. Congela el tiempo (Time.timeScale = 0), libera el cursor y bloquea el input del
-/// personaje a través de GameplayInput (el mismo semáforo que usan el inventario, los diálogos y
-/// el teclado de código). Los sliders de volumen controlan AudioManager, que es persistente.
-///
-/// IMPORTANTE (setup): este script tiene que estar en un GameObject que SIEMPRE esté activo
-/// (ej: un objeto vacío "PauseMenu" o el Canvas), NUNCA en el panel que se oculta. Si estuviera
-/// en el propio panel, al desactivarlo el Update deja de correr y no se podría volver a abrir.
-///
-/// Reglas de apertura: Escape NO abre la pausa si ya hay algo abierto que bloquea el input
-/// (diálogo, rueda de luces, inventario, teclado de código). Así Escape cierra primero el teclado
-/// de código y no abre la pausa en el mismo frame.
-/// </summary>
+
+// Menú de pausa. Congela el tiempo (Time.timeScale = 0), libera el cursor y bloquea el input del
+// personaje a través de GameplayInput (el mismo semáforo que usan el inventario, los diálogos y
+// el teclado de código). Los sliders de volumen controlan AudioManager, que es persistente.
+
+// IMPORTANTE (setup): este script tiene que estar en un GameObject que SIEMPRE esté activo
+// (ej: un objeto vacío "PauseMenu" o el Canvas), NUNCA en el panel que se oculta. Si estuviera
+// en el propio panel, al desactivarlo el Update deja de correr y no se podría volver a abrir.
+
+// Reglas de apertura: Escape NO abre la pausa si ya hay algo abierto que bloquea el input
+// (diálogo, rueda de luces, inventario, teclado de código). Así Escape cierra primero el teclado
+// de código y no abre la pausa en el mismo frame.
+
 public class PauseMenuController : MonoBehaviour
 {
     [Header("Panel")]

@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Inventario del jugador. Persiste solo durante el nivel actual por defecto
-/// (se resetea en OnLevelRestarted); si quieres que los KeyItem sobrevivan
-/// entre niveles de una misma partida, mueve ese reset a que ignore ItemType.KeyItem.
-/// </summary>
+
+// Inventario del jugador. Persiste solo durante el nivel actual por defecto
+// (se resetea en OnLevelRestarted); si quieres que los KeyItem sobrevivan
+// entre niveles de una misma partida, mueve ese reset a que ignore ItemType.KeyItem
+
 public class InventoryManager : SceneSingleton<InventoryManager>
 {
     [SerializeField] private GameObject playerObject;

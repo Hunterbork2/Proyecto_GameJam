@@ -1,10 +1,10 @@
 using UnityEngine;
 
-/// <summary>
-/// Colócalo en un GameObject con Collider isTrigger para disparar una conversación
-/// cuando el jugador entra en la zona (ej: al cruzar un umbral, entrar a una sala).
-/// Mismo patrón que WorldItemPickup para recoger objetos.
-/// </summary>
+
+// Colócalo en un GameObject con Collider isTrigger para disparar una conversación
+// cuando el jugador entra en la zona (ej: al cruzar un umbral, entrar a una sala).
+// Mismo patrón que WorldItemPickup para recoger objetos.
+
 public class DialogueTriggerZone : MonoBehaviour
 {
     [Tooltip("La zona es el Collider (isTrigger) de este objeto: ajusta su tamaño en el propio Collider. Se dibuja en rosa en la vista de Escena.")]
@@ -18,7 +18,7 @@ public class DialogueTriggerZone : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (!other.CompareTag("Player")) return;
+        if (!other.CompareTag("Player")) return; 
         if (triggerOnce && _hasTriggered) return;
         if (DialogueManager.Instance == null || DialogueManager.Instance.IsPlaying) return;
 

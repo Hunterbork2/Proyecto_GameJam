@@ -1,21 +1,21 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// "Las cosas funcionan al mismo tiempo que se iluminan y SOLO cuando se iluminan."
-/// Para NPCs, objetos y ambiente que están "congelados" en la oscuridad: mientras no los
-/// alcanza la luz correcta, sus scripts están apagados, sus animaciones en pausa, sus partículas
-/// y sonidos detenidos y sus rigidbodies congelados. En cuanto los ilumina el haz, todo arranca
-/// justo donde se había quedado.
-///
-/// Uso típico (NPC): este componente en la raíz del NPC + arrastrar su Animator a
-/// 'animatorsToPause', su script de patrulla/diálogo a 'behavioursToEnable'.
-/// Para "se mueve solo mientras lo iluminas" no hace falta código: es esto.
-/// </summary>
+
+// "Las cosas funcionan al mismo tiempo que se iluminan y SOLO cuando se iluminan."
+// Para NPCs, objetos y ambiente que están "congelados" en la oscuridad: mientras no los
+// alcanza la luz correcta, sus scripts están apagados, sus animaciones en pausa, sus partículas
+// y sonidos detenidos y sus rigidbodies congelados. En cuanto los ilumina el haz, todo funciona
+// justo donde se quedo
+
+// componente en la raíz del NPC + arrastrar su Animator a
+// animatorsToPause su script de patrulla/diálogo a behavioursToEnable
+// Para "se mueve solo mientras lo iluminas" no hace falta código: es esto
+ 
 public class LightActivatedObject : Illuminable
 {
     [Header("Qué se enciende al iluminarlo")]
-    [Tooltip("Scripts/componentes que SOLO corren mientras está iluminado (IA del NPC, un NavMeshAgent, un Light de ambiente, un trigger de diálogo...). Este mismo componente y otros Illuminable se ignoran a propósito.")]
+    [Tooltip("Scripts/componentes que SOLO corren mientras está iluminado (IA del NPC, un NavMeshAgent, un Light de ambiente, un trigger de diálogo). Este mismo componente y otros Illuminable se ignoran a propósito.")]
     [SerializeField] private List<Behaviour> behavioursToEnable = new List<Behaviour>();
     [Tooltip("Animators que se quedan en pausa (speed = 0) mientras no hay luz.")]
     [SerializeField] private List<Animator> animatorsToPause = new List<Animator>();

@@ -2,23 +2,23 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Colócalo en un GameObject del mundo para que el jugador pueda recogerlo.
-///
-/// A diferencia de antes, YA NO se recoge automáticamente al tocarlo (no usa
-/// OnTriggerEnter). Ahora funciona por PROXIMIDAD: cuando el jugador entra en
-/// 'Interaction Range', se prende un prompt de UI (botón "Tomar") y opcionalmente
-/// un contorno/resalte visual; recién ahí se recoge, apretando el botón o la
-/// tecla 'Interact Key'. El Collider físico ya no es necesario para la recogida
-/// en sí (podés sacarlo, o dejarlo si lo usás para otra cosa).
-///
-/// Sigue sin destruirse al recogerse — se desactiva (SetActive(false)), para que
-/// CheckpointManager pueda "rebobinarlo" si el jugador vuelve a un checkpoint
-/// anterior a haberlo tomado.
-/// </summary>
+
+// Colócalo en un GameObject del mundo para que el jugador pueda recogerlo.
+
+// A diferencia de antes, YA NO se recoge automáticamente al tocarlo (no usa
+// OnTriggerEnter). Ahora funciona por PROXIMIDAD: cuando el jugador entra en
+// 'Interaction Range', se prende un prompt de UI (botón "Tomar") y opcionalmente
+// un contorno/resalte visual; recién ahí se recoge, apretando el botón o la
+// tecla 'Interact Key'. El Collider físico ya no es necesario para la recogida
+// en sí (podés sacarlo, o dejarlo si lo usás para otra cosa).
+
+// Sigue sin destruirse al recogerse — se desactiva (SetActive(false)), para que
+// CheckpointManager pueda "rebobinarlo" si el jugador vuelve a un checkpoint
+// anterior a haberlo tomado.
+
 public class WorldItemPickup : MonoBehaviour
 {
-    /// <summary>Todos los pickups de la escena, activos o no. CheckpointManager los recorre para sacar/aplicar snapshots.</summary>
+    //Todos los pickups de la escena, activos o no. CheckpointManager los recorre para sacar/aplicar snapshots
     public static readonly List<WorldItemPickup> All = new List<WorldItemPickup>();
 
     [SerializeField] private ItemSO item;
@@ -116,7 +116,7 @@ public class WorldItemPickup : MonoBehaviour
         }
     }
 
-    /// <summary>Contorno opcional (highlightRoot). El brillo de emisión lo maneja UpdateGlow, de forma gradual.</summary>
+    //Contorno opcional (highlightRoot). El brillo de emisión lo maneja UpdateGlow, de forma gradual
     private void SetHighlightActive(bool active)
     {
         if (highlightRoot != null) highlightRoot.SetActive(active);
@@ -190,13 +190,13 @@ public class WorldItemPickup : MonoBehaviour
         gameObject.SetActive(false);
     }
 
-    /// <summary>
-    /// Fuerza el estado de recogido/no-recogido de ESTE pickup puntual, usado por
-    /// CheckpointManager.RestoreCheckpoint() al rebobinar a un checkpoint anterior.
-    /// No dispara diálogo ni cuenta para la secuencia de sombra — eso solo pasa por
-    /// una recogida real del jugador (Collect()). Esto únicamente sincroniza el
-    /// mundo y el inventario con lo que dice el snapshot del checkpoint.
-    /// </summary>
+    
+    // Fuerza el estado de recogido/no-recogido de ESTE pickup puntual, usado por
+    // CheckpointManager.RestoreCheckpoint() al rebobinar a un checkpoint anterior.
+    // No dispara diálogo ni cuenta para la secuencia de sombra — eso solo pasa por
+    // una recogida real del jugador (Collect()). Esto únicamente sincroniza el
+    // mundo y el inventario con lo que dice el snapshot del checkpoint.
+    
     public void SetCollectedState(bool collected)
     {
         bool isCurrentlyCollected = !gameObject.activeSelf;

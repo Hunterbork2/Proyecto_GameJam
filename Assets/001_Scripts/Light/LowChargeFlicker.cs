@@ -1,17 +1,17 @@
 using UnityEngine;
 using UnityEngine.Serialization;
 
-/// <summary>
-/// Parpadeo de "batería agotada": cuando el jugador se queda SIN cargas del haz concentrado, la luz BAJA de intensidad
-/// y vuelve a subir de vez en cuando, como una linterna con las pilas gastadas. La luz NUNCA se apaga (salvo que pongas 100 %).
-/// Va en el Player (junto a PlayerLightController y FocusCharge).
-///
-/// El patrón se repite mientras no haya cargas:
-///     espera un tiempo AL AZAR entre 'Interval Range' (por defecto 2 a 3 s)
-///     -> parpadea 'Pulses' veces (baja un % de intensidad un instante y vuelve a la normal: "baja/sube, baja/sube")
-///     -> vuelve a esperar otro tiempo al azar...
-/// En cuanto recuperas carga (o apagas la linterna, o sueltas la cabeza) deja de parpadear y la luz queda estable.
-/// </summary>
+
+// Parpadeo de "batería agotada": cuando el jugador se queda SIN cargas del haz concentrado, la luz BAJA de intensidad
+// y vuelve a subir de vez en cuando, como una linterna con las pilas gastadas. La luz NUNCA se apaga (salvo que pongas 100 %).
+// Va en el Player (junto a PlayerLightController y FocusCharge).
+
+// El patrón se repite mientras no haya cargas:
+//     espera un tiempo AL AZAR entre 'Interval Range' (por defecto 2 a 3 s)
+//     -> parpadea 'Pulses' veces (baja un % de intensidad un instante y vuelve a la normal: "baja/sube, baja/sube")
+//     -> vuelve a esperar otro tiempo al azar...
+// En cuanto recuperas carga (o apagas la linterna, o sueltas la cabeza) deja de parpadear y la luz queda estable.
+
 public class LowChargeFlicker : MonoBehaviour
 {
     [Header("Referencias (se buscan solas en este objeto)")]

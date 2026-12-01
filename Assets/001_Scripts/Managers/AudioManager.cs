@@ -1,15 +1,16 @@
 using System.Collections;
 using UnityEngine;
 
-/// <summary>
-/// Maneja música (con transición de intensidad según el estado de alerta de los
-/// enemigos) y SFX puntuales. Escucha EventBus para reaccionar automáticamente.
-///
-/// Persistente entre escenas (Singleton, no SceneSingleton) — por eso es el lugar
-/// correcto para el volumen global del juego: se crea una sola vez (ej: en el
-/// MainMenu) y sigue vivo durante todos los niveles. El volumen además se guarda
-/// en PlayerPrefs, así se mantiene entre sesiones del juego.
-/// </summary>
+
+// Sonido global del juego: música (dos capas, calma y tensa, con transición), efectos de sonido puntuales
+// (que dispara solo, escuchando EventBus) y los "blips" de voz de los diálogos.
+
+// Persistente entre escenas (Singleton, no SceneSingleton): se crea una vez (ej: en el MainMenu) y sigue vivo durante
+// todos los niveles, por eso es el lugar correcto para el volumen global. El volumen se guarda en PlayerPrefs.
+
+// OJO: necesita sus AudioSource asignados en el Inspector (Music Calm, Music Tense, Sfx, Stinger). Si el objeto se crea
+// "solo" porque algún script pidió AudioManager.Instance y no había ninguno en la escena, queda sin fuentes y no suena.
+
 public class AudioManager : Singleton<AudioManager>
 {
     [Header("Fuentes de audio")]
@@ -108,11 +109,11 @@ public class AudioManager : Singleton<AudioManager>
         if (voiceSource != null) voiceSource.volume = masterVolume * sfxVolume;
     }
 
-    /// <summary>
-    /// Baja (o restaura) la música a un multiplicador temporal, sin tocar la preferencia
-    /// guardada del jugador. Llamalo con 0f justo antes de reproducir el video, y con 1f
-    /// cuando termine (ver VideoCutscenePlayer, que ya lo hace automático).
-    /// </summary>
+    
+    // Baja (o restaura) la música a un multiplicador temporal, sin tocar la preferencia
+    // guardada del jugador. Llamalo con 0f justo antes de reproducir el video, y con 1f
+    // cuando termine (ver VideoCutscenePlayer, que ya lo hace automático).
+    
     public void SetMusicDuck(float targetMultiplier, float fadeDuration = 0.3f)
     {
         if (_duckRoutine != null) StopCoroutine(_duckRoutine);
@@ -143,13 +144,13 @@ public class AudioManager : Singleton<AudioManager>
         ApplyVolumes();
     }
 
-    /// <summary>
-    /// Cambia el tema musical actual (ej: llamalo desde el MainMenu para su tema, y
-    /// desde cada nivel — ej: en el Awake de tu propio script de nivel — para el suyo).
-    /// Como AudioManager es persistente, sin esto la música del menú seguiría sonando
-    /// para siempre en todos los niveles. 'tenseClip' puede ser null si ese nivel no
-    /// tiene una versión "tensa" separada.
-    /// </summary>
+    
+    // Cambia el tema musical actual (ej: llamalo desde el MainMenu para su tema, y
+    // desde cada nivel — ej: en el Awake de tu propio script de nivel — para el suyo).
+    // Como AudioManager es persistente, sin esto la música del menú seguiría sonando
+    // para siempre en todos los niveles. 'tenseClip' puede ser null si ese nivel no
+    // tiene una versión "tensa" separada.
+    
     public void PlayMusic(AudioClip calmClip, AudioClip tenseClip)
     {
         if (musicSourceCalm != null)
@@ -241,7 +242,7 @@ public class AudioManager : Singleton<AudioManager>
         stingerSource.Play();
     }
 
-    /// <summary>Cambia entre la capa de música calma y la tensa (ej: llámalo desde un puzzle o una zona oscura).</summary>
+    //Cambia entre la capa de música calma y la tensa (ej: llámalo desde un puzzle o una zona oscura)
     public void SetTension(bool tense)
     {
         if (_fadeRoutine != null) StopCoroutine(_fadeRoutine);
@@ -267,7 +268,7 @@ public class AudioManager : Singleton<AudioManager>
         }
     }
 
-    /// <summary>Un blip de voz del diálogo. 'pitch' lo varía por carácter para que no suene robótico.</summary>
+    //Un blip de voz del diálogo. 'pitch' lo varía por carácter para que no suene robótico
     public void PlayVoiceBlip(AudioClip clip, float volumeScale = 1f, float pitch = 1f)
     {
         if (clip == null || voiceSource == null) return;

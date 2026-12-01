@@ -2,22 +2,17 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
-/// <summary>
-/// BASE de todo lo que reacciona a la luz. Averigua si algún LightEmitter encendido (y del tipo
-/// correcto) lo está alcanzando, y expone ese estado con eventos. Las clases hijas deciden QUÉ
-/// pasa: LightActivatedObject (NPCs, animaciones, ambiente: funcionan solo mientras se iluminan) y
-/// LightRevealedObject (cosas que no existen hasta iluminarlas: pistas, puentes, tinta UV).
-/// Si quieres algo a medida, puedes usar esta clase sola y enganchar los UnityEvents desde el Inspector.
-///
-/// DOS ESTADOS (no confundir):
-///   IsLit       -> la luz lo está tocando AHORA (puede parpadear).
-///   IsActivated -> estuvo iluminado 'timeToActivate' segundos seguidos, y no pasó 'graceTime' sin luz.
-///                  Es el que dispara los eventos "serios" y el que usan las hijas.
-///
-/// IMPORTANTE: el GameObject que lleva este componente DEBE quedar siempre activo (si se
-/// desactivara, dejaría de comprobar la luz y nunca volvería a encenderse). Lo que se
-/// muestra/oculta/pausa son OTROS objetos, que se arrastran a las listas de las hijas.
-/// </summary>
+
+// BASE de todo lo que reacciona a la luz. Averigua si algún LightEmitter encendido (y del tipo
+// correcto) lo está alcanzando, y expone ese estado con eventos. Las clases hijas deciden QUÉ
+// pasa: LightActivatedObject (NPCs, animaciones, ambiente: funcionan solo mientras se iluminan) y
+// LightRevealedObject (cosas que no existen hasta iluminarlas: pistas, puentes, tinta UV).
+// Si quieres algo a medida, puedes usar esta clase sola y enganchar los UnityEvents desde el Inspector.
+
+// IsLit       -> la luz lo está tocando AHORA (puede parpadear).
+// IsActivated -> estuvo iluminado 'timeToActivate' segundos seguidos, y no pasó 'graceTime' sin luz.
+//                  Es el que dispara los eventos "serios" y el que usan las hijas.
+
 public class Illuminable : MonoBehaviour
 {
     public static readonly List<Illuminable> All = new List<Illuminable>();
@@ -61,30 +56,30 @@ public class Illuminable : MonoBehaviour
     public UnityEvent onDeactivated;  // se desactivó
 
     [Header("Gizmos")]
-    [Tooltip("Dibuja siempre (no solo al seleccionar). Útil para ver de un vistazo qué revela cada cosa; apágalo si hay demasiados.")]
+    [Tooltip("Dibuja siempre (no solo al seleccionar)")]
     [SerializeField] private bool alwaysShowGizmos = false;
 
-    /// <summary>La luz lo está tocando ahora mismo.</summary>
+    //La luz lo está tocando ahora mismo.
     public bool IsLit { get; private set; }
-    /// <summary>Activación completada (ver cabecera).</summary>
+    //Activación completada (ver cabecera).
     public bool IsActivated { get; private set; }
-    /// <summary>0..1 de cuánto falta para activarse — para barras de progreso o efectos.</summary>
+    //0..1 de cuánto falta para activarse — para barras de progreso o efectos.
     public float Progress01 { get; private set; }
-    /// <summary>
-    /// 0..1 SUAVIZADO: sube mientras se carga/ilumina y baja al irse la luz, a la velocidad de Fade In / Fade Out.
-    /// Es el porcentaje que se ve en los Gizmos y el que usan las hijas para la transición gradual.
-    /// </summary>
+    
+    // 0..1 SUAVIZADO: sube mientras se carga/ilumina y baja al irse la luz, a la velocidad de Fade In / Fade Out.
+    // Es el porcentaje que se ve en los Gizmos y el que usan las hijas para la transición gradual.
+    
     public float Visual01 { get; private set; }
-    /// <summary>true si lo toca un haz del tipo correcto pero NO está lo bastante concentrado (requiere enfoque). Útil para pistas de UI.</summary>
+    //true si lo toca un haz del tipo correcto pero NO está lo bastante concentrado (requiere enfoque). Útil para pistas de UI
     public bool NeedsFocus { get; private set; }
     public bool RequiresFocusedBeam => requiresFocusedBeam;
     public float FocusCostBars => focusCostBars;
-    /// <summary>true si el haz está concentrado pero NO hay cargas para pagar su coste (solo en PerActivation / Both).</summary>
+    //>true si el haz está concentrado pero NO hay cargas para pagar su coste (solo en PerActivation / Both)
     public bool LacksFocusCharge { get; private set; }
-    /// <summary>Última linterna que lo iluminó (aunque ya no lo haga) y cuándo (Time.time). Lo usa la cabeza al soltarse para mirar al "último iluminado".</summary>
+    //Última linterna que lo iluminó (aunque ya no lo haga) y cuándo (Time.time). Lo usa la cabeza al soltarse para mirar al "último iluminado"
     public LightEmitter LastLitBy { get; private set; }
     public float LastLitTime { get; private set; } = float.NegativeInfinity;
-    /// <summary>Centro de sus puntos de iluminación (a dónde apunta la cabeza al auto-mirarlo).</summary>
+    //Centro de sus puntos de iluminación (a dónde apunta la cabeza al auto-mirarlo)
     public Vector3 LitCenter
     {
         get
@@ -95,9 +90,9 @@ public class Illuminable : MonoBehaviour
             return n > 0 ? sum / n : transform.position;
         }
     }
-    /// <summary>Tipo de luz que lo está iluminando (null si ninguna).</summary>
+    //Tipo de luz que lo está iluminando (null si ninguna)
     public LightModeSO CurrentMode { get; private set; }
-    /// <summary>True si ya se activó al menos una vez desde que empezó el nivel.</summary>
+    //True si ya se activó al menos una vez desde que empezó el nivel
     public bool HasEverActivated { get; private set; }
 
     private float _litTimer;
@@ -105,33 +100,34 @@ public class Illuminable : MonoBehaviour
     private float _nextCheck;
     private LightEmitter _litBy;
 
-    protected virtual void Awake()
+
+    protected virtual void Awake() //Funcion protejida(solo a clases derivadas de esta) Virtual para que las hijas puedan añadir cosas a Awake() sin olvidarse de llamar a base.Awake()
     {
-        All.Add(this);
-        if (litPoints == null || litPoints.Length == 0) litPoints = new[] { transform };
+        All.Add(this);//Añadir la instancia de la clase a la lista de todas las instancias de Illuminable
+        if (litPoints == null || litPoints.Length == 0) litPoints = new[] { transform };//Si no hay puntos de iluminación, usar el propio transform como punto de iluminación
         _nextCheck = Random.value * checkInterval; // desfasa los objetos para no comprobarlos todos el mismo frame
     }
 
     protected virtual void OnDestroy()
     {
-        All.Remove(this);
+        All.Remove(this);//Quitar la instancia de la clase de la lista de todas las instancias de Illuminable
     }
 
     private void Update()
     {
-        if (Time.time >= _nextCheck)
+        if (Time.time >= _nextCheck)//Si ha pasado el tiempo de checkInterval desde la última comprobación, evaluar si está iluminado
         {
-            _nextCheck = Time.time + checkInterval;
+            _nextCheck = Time.time + checkInterval;//Actualizar el tiempo de la próxima comprobación
             Evaluate();
         }
 
         Tick(Time.deltaTime);
     }
 
-    public bool Accepts(LightModeSO mode)
+    public bool Accepts(LightModeSO mode)//Devuelve true si el modo de luz pasado es aceptado por este objeto iluminable
     {
         if (mode == null) return false;
-        return acceptedModes.Count == 0 || acceptedModes.Contains(mode);
+        return acceptedModes.Count == 0 || acceptedModes.Contains(mode);//Si no hay modos aceptados, acepta cualquier modo. Si hay modos aceptados, devuelve true si el modo pasado está en la lista de modos aceptados
     }
 
     private void Evaluate()
@@ -142,16 +138,16 @@ public class Illuminable : MonoBehaviour
         bool needsFocusNow = false;
         bool lacksChargeNow = false;
 
-        var emitters = LightEmitter.Active;
-        for (int e = 0; e < emitters.Count && !litNow; e++)
+        var emitters = LightEmitter.Active;//Lista de todos los emisores de luz activos en la escena
+        for (int e = 0; e < emitters.Count && !litNow; e++)//Recorrer todos los emisores de luz activos hasta que se encuentre uno que ilumine este objeto
         {
-            LightEmitter emitter = emitters[e];
-            if (!Accepts(emitter.Mode)) continue;
+            LightEmitter emitter = emitters[e];//Obtener el emisor de luz actual
+            if (!Accepts(emitter.Mode)) continue;//Si el emisor de luz no es aceptado por este objeto, pasar al siguiente
 
-            for (int p = 0; p < litPoints.Length; p++)
+            for (int p = 0; p < litPoints.Length; p++)//Recorrer todos los puntos de iluminación de este objeto
             {
-                if (litPoints[p] == null) continue;
-                if (emitter.Illuminates(litPoints[p].position, transform, out _, litPointRadius))
+                if (litPoints[p] == null) continue;//Si el punto de iluminación es nulo, pasar al siguiente
+                if (emitter.Illuminates(litPoints[p].position, transform, out _, litPointRadius))//Si el emisor de luz ilumina el punto de iluminación actual, marcar este objeto como iluminado
                 {
                     // Lo alcanza el haz, pero este objeto exige que esté concentrado y todavía no lo está.
                     if (requiresFocusedBeam && emitter.Focus < focusThreshold)
@@ -176,24 +172,24 @@ public class Illuminable : MonoBehaviour
             }
         }
 
-        CurrentMode = modeNow;
-        _litBy = litNow ? litByNow : null;
-        NeedsFocus = !litNow && needsFocusNow;
+        CurrentMode = modeNow;//El modo de luz actual es el modo del emisor de luz que ilumina este objeto
+        _litBy = litNow ? litByNow : null;//Si el objeto está iluminado, el emisor de luz que lo ilumina es el emisor de luz actual. Si no está iluminado, no hay emisor de luz que lo ilumine
+        NeedsFocus = !litNow && needsFocusNow;//Si el objeto no está iluminado y necesita enfoque, NeedsFocus es true. Si el objeto está iluminado o no necesita enfoque, NeedsFocus es false
         LacksFocusCharge = !litNow && lacksChargeNow;
-        if (litNow)
+        if (litNow)//Si el objeto está iluminado, actualizar la última vez que fue iluminado y el emisor de luz que lo iluminó
         {
-            LastLitBy = litByNow;
-            LastLitTime = Time.time;
+            LastLitBy = litByNow;//Actualizar el emisor de luz que lo iluminó
+            LastLitTime = Time.time;//Actualizar la última vez que fue iluminado
         }
 
-        if (litNow == IsLit) return;
+        if (litNow == IsLit) return;//Si el estado de iluminación actual es igual al estado de iluminación anterior, no hacer nada
         IsLit = litNow;
 
-        if (IsLit) { OnLitStarted(); onLit.Invoke(); }
-        else       { OnLitEnded();   onUnlit.Invoke(); }
+        if (IsLit) { OnLitStarted(); onLit.Invoke(); }//Si el objeto está iluminado, llamar al método OnLitStarted y disparar el evento onLit
+        else       { OnLitEnded();   onUnlit.Invoke(); }//Si el objeto no está iluminado, llamar al método OnLitEnded y disparar el evento onUnlit
     }
 
-    private void Tick(float dt)
+    private void Tick(float dt)//Actualizar el estado de activación y la transición visual del objeto iluminable
     {
         if (IsLit)
         {
@@ -217,40 +213,40 @@ public class Illuminable : MonoBehaviour
             }
         }
 
-        Progress01 = IsActivated ? 1f : (timeToActivate <= 0f ? 0f : Mathf.Clamp01(_litTimer / timeToActivate));
+        Progress01 = IsActivated ? 1f : (timeToActivate <= 0f ? 0f : Mathf.Clamp01(_litTimer / timeToActivate));//0..1 de cuánto falta para activarse (para barras de progreso o efectos)
 
         float goal = Progress01;
         float duration = goal > Visual01 ? fadeInSeconds : fadeOutSeconds;
-        float newVisual = Mathf.MoveTowards(Visual01, goal, dt / Mathf.Max(0.01f, duration));
-        if (!Mathf.Approximately(newVisual, Visual01))
+        float newVisual = Mathf.MoveTowards(Visual01, goal, dt / Mathf.Max(0.01f, duration));//0..1 SUAVIZADO: sube mientras se carga/ilumina y baja al irse la luz, a la velocidad de Fade In / Fade Out
+        if (!Mathf.Approximately(newVisual, Visual01))//Si el valor de Visual01 ha cambiado, actualizarlo y llamar al método OnVisualChanged
         {
             Visual01 = newVisual;
-            OnVisualChanged(Visual01);
+            OnVisualChanged(Visual01);//Llamar al método OnVisualChanged para que las clases hijas puedan reaccionar al cambio de Visual01
         }
     }
 
-    private void SetActivated(bool value)
+    private void SetActivated(bool value)//Actualizar el estado de activación del objeto iluminable y disparar los eventos correspondientes
     {
-        if (IsActivated == value) return;
-        IsActivated = value;
+        if (IsActivated == value) return;//Si el estado de activación actual es igual al estado de activación anterior, no hacer nada
+        IsActivated = value;//Actualizar el estado de activación del objeto iluminable
 
         if (value)
         {
-            bool first = !HasEverActivated;
-            HasEverActivated = true;
-            OnActivated(first);
-            onActivated.Invoke();
-            EventBus.RaiseIlluminated(this, CurrentMode);
+            bool first = !HasEverActivated;//Si es la primera vez que se activa, first es true. Si ya se ha activado antes, first es false
+            HasEverActivated = true;//Actualizar el estado de HasEverActivated a true
+            OnActivated(first);//Llamar al método OnActivated para que las clases hijas puedan reaccionar a la activación
+            onActivated.Invoke();//Disparar el evento onActivated para que otros objetos puedan reaccionar a la activación
+            EventBus.RaiseIlluminated(this, CurrentMode);//Disparar el evento OnIlluminated del EventBus para notificar a otros objetos que este objeto ha sido activado
         }
         else
         {
-            OnDeactivated();
-            onDeactivated.Invoke();
-            EventBus.RaiseUnilluminated(this);
+            OnDeactivated();//Llamar al método OnDeactivated para que las clases hijas puedan reaccionar a la desactivación
+            onDeactivated.Invoke();//Disparar el evento onDeactivated para que otros objetos puedan reaccionar a la desactivación
+            EventBus.RaiseUnilluminated(this);//Disparar el evento OnUnilluminated del EventBus para notificar a otros objetos que este objeto ha sido desactivado
         }
     }
 
-    /// <summary>Fuerza la activación sin luz (ej: un puzzle resuelto que 'enciende' algo).</summary>
+    //Fuerza la activación sin luz (ej: un puzzle resuelto que 'enciende' algo)
     public void ForceActivate() => SetActivated(true);
 
     // --- Ganchos para las clases hijas ---
@@ -261,11 +257,11 @@ public class Illuminable : MonoBehaviour
         return fc.CanAfford(fc.CostFor(this));
     }
 
-    /// <summary>Se llama cada vez que cambia Visual01 (solo mientras está en transición).</summary>
+    //Se llama cada vez que cambia Visual01 (solo mientras está en transición)
     protected virtual void OnVisualChanged(float visual01) { }
     protected virtual void OnLitStarted() { }
     protected virtual void OnLitEnded() { }
-    /// <param name="firstTime">true la primera vez en todo el nivel que se activa.</param>
+    
     protected virtual void OnActivated(bool firstTime) { }
     protected virtual void OnDeactivated() { }
 
@@ -279,7 +275,7 @@ public class Illuminable : MonoBehaviour
         DrawGizmoContent();
     }
 
-    /// <summary>Verde = activado, amarillo = iluminado pero aún cargando, gris = a oscuras. Las hijas añaden sus enlaces.</summary>
+    //Verde = activado, amarillo = iluminado pero aún cargando, gris = a oscuras. Las hijas añaden sus enlaces
     protected virtual void DrawGizmoContent()
     {
         // Naranja = lo toca un haz normal pero necesita el haz concentrado.
@@ -312,7 +308,7 @@ public class Illuminable : MonoBehaviour
             GizmoDraw.Label(transform.position + Vector3.up * 0.4f, $"{Visual01:P0}", c);
     }
 
-    /// <summary>Línea + punto hasta algo que este objeto muestra, oculta o activa.</summary>
+    //Línea + punto hasta algo que este objeto muestra, oculta o activa
     protected void DrawLink(Vector3 to, Color color)
     {
         Gizmos.color = color;

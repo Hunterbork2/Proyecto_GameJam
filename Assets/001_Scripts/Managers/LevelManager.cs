@@ -1,12 +1,12 @@
 using UnityEngine;
 
-/// <summary>
-/// Control mínimo del nivel actual. Ya no hay enemigos ni "trys": el investigador no pierde
-/// por que lo atrapen, solo avanza resolviendo puzzles. Lo que queda:
-///   - CompleteLevel(): lo llama LevelExit al cumplirse los requisitos -> dispara OnLevelCompleted.
-///   - RestartAttempt(): vuelve al último checkpoint y avisa (OnLevelRestarted) para que la cabeza
-///     vuelva al cuello, etc. Llámalo desde donde lo necesites (una zona de caída, un botón de reintentar...).
-/// </summary>
+
+// Control mínimo del nivel actual. Ya no hay enemigos ni "trys": el investigador no pierde
+// por que lo atrapen, solo avanza resolviendo puzzles. Lo que queda:
+//   - CompleteLevel(): lo llama LevelExit al cumplirse los requisitos -> dispara OnLevelCompleted.
+//   - RestartAttempt(): vuelve al último checkpoint y avisa (OnLevelRestarted) para que la cabeza
+//     vuelva al cuello, etc. Llámalo desde donde lo necesites (una zona de caída, un botón de reintentar...).
+
 public class LevelManager : SceneSingleton<LevelManager>
 {
     private void Start()
@@ -21,7 +21,7 @@ public class LevelManager : SceneSingleton<LevelManager>
         EventBus.RaiseLevelCompleted();
     }
 
-    /// <summary>Reposiciona al jugador en el último checkpoint y reinicia lo que dependa de OnLevelRestarted.</summary>
+    //Reposiciona al jugador en el último checkpoint y reinicia lo que dependa de OnLevelRestarted
     public void RestartAttempt()
     {
         EventBus.RaiseLevelRestarted();

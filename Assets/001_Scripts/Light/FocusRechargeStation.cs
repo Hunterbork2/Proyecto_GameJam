@@ -1,18 +1,18 @@
 using UnityEngine;
 using UnityEngine.Events;
 
-/// <summary>
-/// Un punto donde el jugador RECARGA el haz concentrado al acercarse: una batería, un enchufe, una fuente de energía...
-///
-/// Dos modos:
-///   OverTime — mientras estás dentro del rango se va rellenando poco a poco ('Bars Per Second'). Con 'Require Interact Key'
-///              hay que MANTENER la tecla para recargar; sin ella es automático.
-///   Instant  — da 'Bars Per Use' de golpe (o llena todo). Con tecla: al pulsarla; sin tecla: al entrar al rango.
-///
-/// 'Reserve Bars' limita cuánta energía tiene la estación en total (una pila que se agota). -1 = infinita.
-/// 'Required Illumination' (opcional): solo funciona mientras un Illuminable está activado (ej: hay que iluminarla con luz UV).
-/// El rango es ajustable y se dibuja como una esfera en la vista de Escena.
-/// </summary>
+
+// Un punto donde el jugador RECARGA el haz concentrado al acercarse: una batería, un enchufe, una fuente de energía...
+
+// Dos modos:
+//   OverTime — mientras estás dentro del rango se va rellenando poco a poco ('Bars Per Second'). Con 'Require Interact Key'
+//              hay que MANTENER la tecla para recargar; sin ella es automático.
+//   Instant  — da 'Bars Per Use' de golpe (o llena todo). Con tecla: al pulsarla; sin tecla: al entrar al rango.
+
+// 'Reserve Bars' limita cuánta energía tiene la estación en total (una pila que se agota). -1 = infinita.
+// 'Required Illumination' (opcional): solo funciona mientras un Illuminable está activado (ej: hay que iluminarla con luz UV).
+// El rango es ajustable y se dibuja como una esfera en la vista de Escena.
+
 public class FocusRechargeStation : MonoBehaviour
 {
     public enum RechargeMode { OverTime, Instant }

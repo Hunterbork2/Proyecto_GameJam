@@ -2,22 +2,22 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Las BARRITAS del haz concentrado: N segmentos (uno por carga) que se vacían de derecha a izquierda.
-/// Los crea solos según FocusCharge.MaxBars (5 barras, 8 barras... lo que pongas en el Inspector de FocusCharge).
-/// Lo alimenta UIManager (que escucha EventBus.OnFocusChargeChanged); este script solo dibuja.
-///
-/// COMO CONECTARLO (importante, aquí es donde suele fallar):
-///   1. En el Canvas, un RectTransform vacío (esquina del HUD) con este componente. Ese objeto es 'Bars Root'.
-///   2. Arrastra ESE objeto al campo 'Focus Charge Bars' del UIManager. Si no, las barras no se actualizan.
-///   3. NO pongas segmentos a mano dentro: los genera el script (los que pongas a mano se quedarían quietos).
-///   4. Tu propio segmento (opcional): 'Segment Prefab' = un objeto con un Image en la raíz (fondo) y UN HIJO Image que es el relleno.
-///      Por defecto se busca un hijo llamado "Fill"; si el tuyo se llama distinto, escribe su nombre en 'Fill Child Name'
-///      (si no lo encuentra, usa el primer hijo con Image y avisa en la consola).
-///
-/// El relleno se maneja siempre con Image Type = Filled / Horizontal / Left: el script lo FUERZA en tiempo de ejecución.
-/// Un Image 'Filled' sin sprite no se rellena (límite de Unity), así que si el tuyo no tiene sprite se le pone uno blanco.
-/// </summary>
+
+// Las BARRITAS del haz concentrado: N segmentos (uno por carga) que se vacían de derecha a izquierda.
+// Los crea solos según FocusCharge.MaxBars (5 barras, 8 barras... lo que pongas en el Inspector de FocusCharge).
+// Lo alimenta UIManager (que escucha EventBus.OnFocusChargeChanged); este script solo dibuja.
+
+// COMO CONECTARLO (importante, aquí es donde suele fallar):
+//   1. En el Canvas, un RectTransform vacío (esquina del HUD) con este componente. Ese objeto es 'Bars Root'.
+//   2. Arrastra ESE objeto al campo 'Focus Charge Bars' del UIManager. Si no, las barras no se actualizan.
+//   3. NO pongas segmentos a mano dentro: los genera el script (los que pongas a mano se quedarían quietos).
+//   4. Tu propio segmento (opcional): 'Segment Prefab' = un objeto con un Image en la raíz (fondo) y UN HIJO Image que es el relleno.
+//      Por defecto se busca un hijo llamado "Fill"; si el tuyo se llama distinto, escribe su nombre en 'Fill Child Name'
+//      (si no lo encuentra, usa el primer hijo con Image y avisa en la consola).
+
+// El relleno se maneja siempre con Image Type = Filled / Horizontal / Left: el script lo FUERZA en tiempo de ejecución.
+// Un Image 'Filled' sin sprite no se rellena (límite de Unity), así que si el tuyo no tiene sprite se le pone uno blanco.
+
 public class FocusChargeBarsUI : MonoBehaviour
 {
     [Header("Segmentos")]
@@ -82,7 +82,7 @@ public class FocusChargeBarsUI : MonoBehaviour
         if (barsRoot == null) barsRoot = (RectTransform)transform;
     }
 
-    /// <summary>Lo llama UIManager con la carga en barras (3.4 = tres llenas y la cuarta al 40 %).</summary>
+    //Lo llama UIManager con la carga en barras (3.4 = tres llenas y la cuarta al 40 %)
     public void SetCharge(float current, float max)
     {
         int count = Mathf.Max(1, Mathf.RoundToInt(max));
@@ -93,7 +93,7 @@ public class FocusChargeBarsUI : MonoBehaviour
         Refresh();
     }
 
-    /// <summary>Parpadeo rojo (ej: pulsaste enfocar con 0 barras).</summary>
+    //Parpadeo rojo (ej: pulsaste enfocar con 0 barras)
     public void FlashDenied() => _flashTimer = deniedFlashSeconds;
 
     private void Update()

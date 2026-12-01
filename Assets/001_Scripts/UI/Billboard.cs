@@ -1,11 +1,11 @@
 using UnityEngine;
 
-/// <summary>
-/// Hace que un objeto (normalmente un Canvas World Space con un aviso como "[F] Tomar") mire siempre hacia
-/// la cámara. Hacía falta poco con la cámara isométrica (fija: bastaba orientarlos una vez a mano), pero
-/// con la cámara al hombro, que orbita, un cartel colocado de frente se vería de canto.
-/// Ponlo en la raíz de cada promptRoot de WorldItemPickup, Checkpoint (interactPromptUI) y CodePuzzle.
-/// </summary>
+
+// Hace que un objeto (normalmente un Canvas World Space con un aviso como "[F] Tomar") mire siempre hacia
+// la cámara. Hacía falta poco con la cámara isométrica (fija: bastaba orientarlos una vez a mano), pero
+// con la cámara al hombro, que orbita, un cartel colocado de frente se vería de canto.
+// Ponlo en la raíz de cada promptRoot de WorldItemPickup, Checkpoint (interactPromptUI) y CodePuzzle.
+
 public class Billboard : MonoBehaviour
 {
     [Tooltip("Si está tildado, solo gira sobre el eje vertical (el cartel se queda recto aunque la cámara mire desde arriba).")]

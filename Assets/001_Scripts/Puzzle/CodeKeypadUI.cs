@@ -3,15 +3,15 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Teclado numérico en pantalla para los CodePuzzle. Libera el cursor y bloquea al personaje mientras
-/// está abierto (GameplayInput). NO detiene el tiempo (a diferencia de la rueda): el mundo y las luces
-/// siguen vivos, así puedes dejar la cabeza iluminando la pista y mirar a la vez.
-///
-/// SETUP: Canvas -> panel (inactivo al inicio, se activa solo) con 10 botones de dígito (arrástralos en
-/// orden 0..9 a 'digitButtons'), un TMP_Text 'display', y botones Borrar / Aceptar / Cerrar.
-/// También funciona con el teclado físico: 0-9, Backspace, Enter, Escape.
-/// </summary>
+
+// Teclado numérico en pantalla para los CodePuzzle. Libera el cursor y bloquea al personaje mientras
+// está abierto (GameplayInput). NO detiene el tiempo (a diferencia de la rueda): el mundo y las luces
+// siguen vivos, así puedes dejar la cabeza iluminando la pista y mirar a la vez.
+
+// SETUP: Canvas -> panel (inactivo al inicio, se activa solo) con 10 botones de dígito (arrástralos en
+// orden 0..9 a 'digitButtons'), un TMP_Text 'display', y botones Borrar / Aceptar / Cerrar.
+// También funciona con el teclado físico: 0-9, Backspace, Enter, Escape.
+
 public class CodeKeypadUI : SceneSingleton<CodeKeypadUI>
 {
     [Header("Referencias")]
@@ -33,7 +33,7 @@ public class CodeKeypadUI : SceneSingleton<CodeKeypadUI>
     [SerializeField] private string errorText = "Código incorrecto";
     [SerializeField] private float closeDelayAfterSuccess = 0.7f;
 
-    [SerializeField] private CodePuzzle _puzzle;
+    private CodePuzzle _puzzle;
     private string _input = "";
     private bool _locked; // mientras se muestra el resultado, no se puede teclear
 

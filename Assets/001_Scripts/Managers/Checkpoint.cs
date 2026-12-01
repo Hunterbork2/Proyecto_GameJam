@@ -1,11 +1,11 @@
 using UnityEngine;
 
-/// <summary>
-/// Punto de guardado dentro del nivel. A diferencia de un checkpoint automático,
-/// este requiere que el jugador esté dentro del collider Y presione la tecla de
-/// interacción (F por defecto) para activarlo — así el jugador decide conscientemente
-/// cuándo "gastar" el checkpoint en vez de que se dispare solo al pasar cerca.
-/// </summary>
+
+// Punto de guardado dentro del nivel. A diferencia de un checkpoint automático,
+// este requiere que el jugador esté dentro del collider Y presione la tecla de
+// interacción (F por defecto) para activarlo — así el jugador decide conscientemente
+// cuándo "gastar" el checkpoint en vez de que se dispare solo al pasar cerca.
+
 public class Checkpoint : MonoBehaviour
 {
     [Header("Zona")]
@@ -17,7 +17,7 @@ public class Checkpoint : MonoBehaviour
     [SerializeField] private int checkpointId;
     [SerializeField] private KeyCode interactKey = KeyCode.F;
     [SerializeField] private GameObject activatedVfx;
-    [SerializeField] private GameObject interactPromptUI; // ej: "Presiona F para guardar"
+    [SerializeField] private GameObject interactPromptUI; 
 
     private bool _playerInRange;
     private bool _isActivated;

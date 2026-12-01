@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Una conversación/secuencia de diálogo completa, armable enteramente desde el
-/// inspector: creás el asset, cargás las líneas, y lo arrastrás a un
-/// DialogueTriggerZone (zona del mapa) o a un WorldItemPickup (al recoger un objeto).
-///
-/// Crear uno nuevo: click derecho en la ventana Project -> Create -> Investigator
-/// -> Dialogue -> Sequence.
-/// </summary>
+
+// Una conversación/secuencia de diálogo completa, armable enteramente desde el
+// inspector: creás el asset, cargás las líneas, y lo arrastrás a un
+// DialogueTriggerZone (zona del mapa) o a un WorldItemPickup (al recoger un objeto).
+//
+// Crear uno nuevo: click derecho en la ventana Project -> Create -> Investigator
+// -> Dialogue -> Sequence.
+
 [CreateAssetMenu(fileName = "NewDialogue", menuName = "Investigator/Dialogue/Sequence")]
 public class DialogueSequenceSO : ScriptableObject
 {

@@ -1,14 +1,14 @@
 using UnityEngine;
 
-/// <summary>
-/// Orquesta la reproducción de diálogos: recibe una DialogueSequenceSO desde un
-/// trigger (DialogueTriggerZone o WorldItemPickup), se la pasa a la UI, y avanza
-/// línea por línea cuando DialogueUIController llama a Advance() (botón o tecla).
-///
-/// No sabe nada de CÓMO se ve el diálogo en pantalla — de eso se encarga
-/// DialogueUIController, al que solo le pasa datos. Mismo patrón que el resto
-/// de los managers del proyecto (SceneSingleton, se reinicia solo por nivel).
-/// </summary>
+
+// Orquesta la reproducción de diálogos: recibe una DialogueSequenceSO desde un
+// trigger (DialogueTriggerZone o WorldItemPickup), se la pasa a la UI, y avanza
+// línea por línea cuando DialogueUIController llama a Advance() (botón o tecla).
+
+// No sabe nada de CÓMO se ve el diálogo en pantalla — de eso se encarga
+// DialogueUIController, al que solo le pasa datos. Mismo patrón que el resto
+// de los managers del proyecto (SceneSingleton, se reinicia solo por nivel).
+
 public class DialogueManager : SceneSingleton<DialogueManager>
 {
     [Header("Referencias")]
@@ -20,7 +20,7 @@ public class DialogueManager : SceneSingleton<DialogueManager>
     private bool _restoredTimeScaleAtStart;
     private float _timeScaleBeforeDialogue;
 
-    /// <summary>True mientras hay una conversación activa en pantalla.</summary>
+    // True mientras hay una conversación activa en pantalla
     public bool IsPlaying { get; private set; }
 
     protected override void Awake()
@@ -33,11 +33,11 @@ public class DialogueManager : SceneSingleton<DialogueManager>
         }
     }
 
-    /// <summary>
-    /// Llamalo desde un DialogueTriggerZone, un WorldItemPickup, o cualquier otro
-    /// disparador que quieras agregar más adelante (ej: un botón de interacción con NPC).
-    /// Si ya hay un diálogo corriendo, ignora el pedido (no se superponen conversaciones).
-    /// </summary>
+    
+    // Llamalo desde un DialogueTriggerZone, un WorldItemPickup, o cualquier otro
+    // disparador que quieras agregar más adelante (ej: un botón de interacción con NPC).
+    // Si ya hay un diálogo corriendo, ignora el pedido (no se superponen conversaciones).
+    
     public void StartDialogue(DialogueSequenceSO sequence)
     {
         if (sequence == null || sequence.lines == null || sequence.lines.Count == 0) return;
@@ -61,7 +61,7 @@ public class DialogueManager : SceneSingleton<DialogueManager>
         ShowCurrentLine();
     }
 
-    /// <summary>Llamado desde DialogueUIController al presionar el botón/tecla de avanzar.</summary>
+    //Llamado desde DialogueUIController al presionar el botón/tecla de avanzar
     public void Advance()
     {
         if (!IsPlaying) return;

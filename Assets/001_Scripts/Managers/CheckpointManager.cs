@@ -1,18 +1,17 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Guarda el checkpoint activo del nivel actual. No persiste entre niveles
-/// (se resetea al cargar uno nuevo, ver ResetForNewLevel).
-///
-/// Además de la posición, cada vez que se ACTIVA un checkpoint (Checkpoint.cs,
-/// al interactuar) se guarda una foto de qué WorldItemPickup del nivel ya
-/// estaban recogidos en ese instante. RestoreCheckpoint() usa esa foto para
-/// "rebobinar" el mundo entero (reaparecen los items tomados después de ese
-/// checkpoint, y se les quitan del inventario) — no solo la posición.
-/// RespawnPlayer() (el respawn normal por perder un try) NO toca los items a
-/// propósito: seguís conservando lo que recogiste, como hasta ahora.
-/// </summary>
+
+// Guarda el checkpoint activo del nivel actual. No persiste entre niveles
+// (se resetea al cargar uno nuevo, ver ResetForNewLevel).
+
+// Además de la posición, cada vez que se ACTIVA un checkpoint (Checkpoint.cs,
+// al interactuar) se guarda una foto de qué WorldItemPickup del nivel ya
+// estaban recogidos en ese instante. RestoreCheckpoint() usa esa foto para
+// "rebobinar" el mundo entero (reaparecen los items tomados después de ese
+// checkpoint, y se les quitan del inventario) — no solo la posición.
+// RespawnPlayer() (el respawn normal por perder un try) NO toca los items a
+// propósito: seguís conservando lo que recogiste, como hasta ahora.
 public class CheckpointManager : SceneSingleton<CheckpointManager>
 {
     [SerializeField] private Transform levelStartPoint; // fallback si no se activó ningún checkpoint
@@ -29,10 +28,10 @@ public class CheckpointManager : SceneSingleton<CheckpointManager>
 
     public bool HasActiveCheckpoint => _activeCheckpointId != -1;
 
-    /// <summary>-1 si todavía no se activó ningún checkpoint en este nivel.</summary>
+    //-1 si todavía no se activó ningún checkpoint en este nivel
     public int ActiveCheckpointId => _activeCheckpointId;
 
-    /// <summary>Posición del checkpoint activo, o el inicio del nivel si no hay ninguno.</summary>
+    //Posición del checkpoint activo, o el inicio del nivel si no hay ninguno
     public Vector3 ActiveCheckpointPosition => HasActiveCheckpoint ? _activeCheckpointPosition : levelStartPoint.position;
 
     public void ActivateCheckpoint(int id, Vector3 position)
@@ -50,17 +49,17 @@ public class CheckpointManager : SceneSingleton<CheckpointManager>
         _collectedAtCheckpoint[id] = alreadyCollected;
     }
 
-    /// <summary>
-    /// Fuerza el checkpoint activo a uno específico (id + posición), reposiciona
-    /// al jugador ahí, Y rebobina todos los WorldItemPickup del nivel al estado
-    /// que tenían en el instante en que ESE checkpoint se activó (reaparecen los
-    /// que se recogieron después, y se les quita del inventario). A diferencia de
-    /// RespawnPlayer() (que usa el checkpoint YA activo y no toca items), este
-    /// permite "viajar" a uno anterior aunque el jugador haya activado uno más
-    /// nuevo después — útil para cualquier mecánica que necesite volver
-    /// al checkpoint de ANTES de cierta llave, con las llaves y todo lo demás
-    /// recogido después de vuelta en el mundo.
-    /// </summary>
+    
+    // Fuerza el checkpoint activo a uno específico (id + posición), reposiciona
+    // al jugador ahí, Y rebobina todos los WorldItemPickup del nivel al estado
+    // que tenían en el instante en que ESE checkpoint se activó (reaparecen los
+    // que se recogieron después, y se les quita del inventario). A diferencia de
+    // RespawnPlayer() (que usa el checkpoint YA activo y no toca items), este
+    // permite "viajar" a uno anterior aunque el jugador haya activado uno más
+    // nuevo después — útil para cualquier mecánica que necesite volver
+    // al checkpoint de ANTES de cierta llave, con las llaves y todo lo demás
+    // recogido después de vuelta en el mundo.
+    
     public void RestoreCheckpoint(int id, Vector3 position)
     {
         _activeCheckpointId = id;
@@ -80,7 +79,7 @@ public class CheckpointManager : SceneSingleton<CheckpointManager>
         }
     }
 
-    /// <summary>Reposiciona al jugador en el último checkpoint (o el inicio del nivel si no hay ninguno).</summary>
+    //Reposiciona al jugador en el último checkpoint (o el inicio del nivel si no hay ninguno)
     public void RespawnPlayer()
     {
         Vector3 respawnPoint = HasActiveCheckpoint ? _activeCheckpointPosition : levelStartPoint.position;
@@ -97,7 +96,7 @@ public class CheckpointManager : SceneSingleton<CheckpointManager>
         }
     }
 
-    /// <summary>Llamar al cargar un nivel nuevo (no en un simple retry) para limpiar el checkpoint anterior.</summary>
+    //Llamar al cargar un nivel nuevo (no en un simple retry) para limpiar el checkpoint anterior
     public void ResetForNewLevel()
     {
         _activeCheckpointId = -1;

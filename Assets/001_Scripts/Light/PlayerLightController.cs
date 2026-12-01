@@ -2,47 +2,47 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>Qué enfoque tiene el haz de la cabeza mientras está suelta (para los objetos que exigen haz concentrado).</summary>
+//Qué enfoque tiene el haz de la cabeza mientras está suelta (para los objetos que exigen haz concentrado)                                
 public enum DroppedHeadFocus
 {
-    /// <summary>Conserva lo que tenía al soltarla: concentrado si lo estabas concentrando (ojo: soltar desde la rueda NO cuenta, porque ya no mantienes el botón).</summary>
+    //Conserva lo que tenía al soltarla: concentrado si lo estabas concentrando (ojo: soltar desde la rueda NO cuenta, porque ya no mantienes el botón)
     KeepAtDrop,
-    /// <summary>La cabeza suelta SIEMPRE tiene el haz concentrado: cumple 'Requires Focused Beam'. (Por defecto.)</summary>
+    //La cabeza suelta SIEMPRE tiene el haz concentrado: cumple 'Requires Focused Beam'. (Por defecto.)
     AlwaysFocused,
-    /// <summary>La cabeza suelta SIEMPRE tiene el haz normal: nunca cumple 'Requires Focused Beam'.</summary>
+    //La cabeza suelta SIEMPRE tiene el haz normal: nunca cumple 'Requires Focused Beam'.
     NeverFocused,
 }
 
-/// <summary>Hacia dónde mira la cabeza cuando la sueltas en el suelo.</summary>
+//Hacia dónde mira la cabeza cuando la sueltas en el suelo.
 public enum DropAimMode
 {
-    /// <summary>Mira al MISMO PUNTO DEL MUNDO al que apuntabas (aunque ahora esté más abajo, el haz sigue yendo a ese punto).</summary>
+    //Mira al MISMO PUNTO DEL MUNDO al que apuntabas (aunque ahora esté más abajo, el haz sigue yendo a ese punto).
     KeepAimPoint,
-    /// <summary>Mira al ÚLTIMO objeto que iluminó con la luz actual (el que "responde" a ella); si no hubo ninguno reciente, usa KeepAimPoint.</summary>
+    //Mira al ÚLTIMO objeto que iluminó con la luz actual (el que "responde" a ella); si no hubo ninguno reciente, usa KeepAimPoint.
     SnapToLastIlluminated,
-    /// <summary>Mira al objeto más CERCANO de los que responden a la luz actual (dentro del alcance); si no hay ninguno, usa KeepAimPoint.</summary>
+    //Mira al objeto más CERCANO de los que responden a la luz actual (dentro del alcance); si no hay ninguno, usa KeepAimPoint
     SnapToNearestIlluminable,
 }
 
-/// <summary>
-/// El investigador con CABEZA LINTERNA. Va en el jugador (junto a PlayerController) y maneja:
-///   - Apuntar la cabeza hacia donde mira la cámara (la mira del hombro).
-///   - Encender/apagar el haz, y cambiar de TIPO de luz (normal / UV / infrarroja...).
-///   - SOLTAR la cabeza en el suelo (sigue iluminando sola) y RECOGERLA al volver.
-///
-/// ESTRUCTURA DE ESCENA que espera:
-///   Player
-///    └─ HeadSocket        (vacío en el cuello: donde se acopla la cabeza)
-///        └─ Head          (modelo de la cabeza + LightEmitter [+ Light Spot opcional])
-///   'headObject' = Head, 'headSocket' = HeadSocket. La cabeza se desemparenta al soltarla y se
-///   vuelve a emparentar al recogerla, así que NO hace falta un prefab aparte: es el mismo objeto.
-///
-/// CONTROLES (todos cambiables en el Inspector):
-///   L        enciende/apaga la linterna      G   suelta / recoge la cabeza
-///   Rueda del mouse   cambia de luz          Q   abre la rueda de luces (lo lee UIManager)
-///
-/// Corre DESPUÉS de la cámara ([DefaultExecutionOrder]) para apuntar con la orientación ya actualizada.
-/// </summary>
+
+// El investigador con CABEZA LINTERNA. Va en el jugador (junto a PlayerController) y maneja:
+//   - Apuntar la cabeza hacia donde mira la cámara (la mira del hombro).
+//   - Encender/apagar el haz, y cambiar de TIPO de luz (normal / UV / infrarroja...).
+//   - SOLTAR la cabeza en el suelo (sigue iluminando sola) y RECOGERLA al volver.
+
+// ESTRUCTURA DE ESCENA que espera:
+//   Player
+//    └─ HeadSocket        (vacío en el cuello: donde se acopla la cabeza)
+//        └─ Head          (modelo de la cabeza + LightEmitter [+ Light Spot opcional])
+//   'headObject' = Head, 'headSocket' = HeadSocket. La cabeza se desemparenta al soltarla y se
+//   vuelve a emparentar al recogerla, así que NO hace falta un prefab aparte: es el mismo objeto.
+
+// CONTROLES (todos cambiables en el Inspector):
+//   L        enciende/apaga la linterna      G   suelta / recoge la cabeza
+//   Rueda del mouse   cambia de luz          Q   abre la rueda de luces (lo lee UIManager)
+
+// Corre DESPUÉS de la cámara ([DefaultExecutionOrder]) para apuntar con la orientación ya actualizada.
+
 [DefaultExecutionOrder(100)]
 public class PlayerLightController : MonoBehaviour
 {
@@ -149,64 +149,65 @@ public class PlayerLightController : MonoBehaviour
 
     public bool IsHeadAttached { get; private set; } = true;
     public bool IsHeadInTransit { get; private set; }
-    /// <summary>El LightEmitter de la cabeza (lo usa LowChargeFlicker).</summary>
-    public LightEmitter Emitter => emitter;
-    public LightModeSO CurrentMode => emitter != null ? emitter.Mode : null;
-    public bool IsLightOn => emitter != null && emitter.IsOn;
-    public IReadOnlyList<LightModeSO> AllModes => allModes;
-    public Transform HeadTransform => headObject;
+    //El LightEmitter de la cabeza (lo usa LowChargeFlicker).
+    public LightEmitter Emitter => emitter;// el LightEmitter de la cabeza (lo usa LowChargeFlicker)
+    public LightModeSO CurrentMode => emitter != null ? emitter.Mode : null;// el tipo de luz actual (null si no hay cabeza o no tiene LightEmitter)
+    public bool IsLightOn => emitter != null && emitter.IsOn;// la luz está encendida (solo si hay cabeza y LightEmitter)
+    public IReadOnlyList<LightModeSO> AllModes => allModes;// todos los tipos de luz que existen en el juego (aunque no estén desbloqueados)
+    public Transform HeadTransform => headObject;// la cabeza (null si no hay)
 
-    /// <summary>Solo se puede cambiar de luz con la cabeza puesta (la luz es de la cabeza).</summary>
+    //Solo se puede cambiar de luz con la cabeza puesta (la luz es de la cabeza)
     public bool CanChangeMode => IsHeadAttached && !IsHeadInTransit;
 
-    public bool CanPickUpHead =>
+    public bool CanPickUpHead => 
         !IsHeadAttached && !IsHeadInTransit &&
-        Vector3.Distance(transform.position, headObject.position) <= headPickupRange;
+        Vector3.Distance(transform.position, headObject.position) <= headPickupRange;// la cabeza está suelta, no en vuelo, y a menos de 'headPickupRange' del jugador
+
 
     private void Awake()
     {
-        if (aimCamera == null) aimCamera = Camera.main;
-        if (cameraController == null && aimCamera != null) cameraController = aimCamera.GetComponent<ShoulderCameraController>();
-        if (playerController == null) playerController = GetComponent<PlayerController>();
-        if (focusCharge == null) focusCharge = GetComponent<FocusCharge>();
-        if (focusCharge == null) focusCharge = GetComponentInChildren<FocusCharge>();
-        if (focusCharge == null)
+        if (aimCamera == null) aimCamera = Camera.main;// si no hay cámara asignada, usa la principal
+        if (cameraController == null && aimCamera != null) cameraController = aimCamera.GetComponent<ShoulderCameraController>();// si no hay cámara de hombro asignada, busca en la cámara de apuntado
+        if (playerController == null) playerController = GetComponent<PlayerController>();// si no hay PlayerController asignado, busca en el mismo objeto
+        if (focusCharge == null) focusCharge = GetComponent<FocusCharge>();// si no hay FocusCharge asignado, busca en el mismo objeto
+        if (focusCharge == null) focusCharge = GetComponentInChildren<FocusCharge>();// si no hay FocusCharge en el mismo objeto, busca en los hijos
+        if (focusCharge == null)// si no hay FocusCharge en los hijos, busca en toda la escena
         {
             // Estaba en otro objeto: se encuentra igual, pero se avisa (así no pasa desapercibido que el enfoque era ilimitado).
             focusCharge = FindFirstObjectByType<FocusCharge>();
             if (focusCharge != null)
                 Debug.LogWarning($"[PlayerLightController] El FocusCharge está en '{focusCharge.name}', no en el jugador. Se usa igualmente; para evitar confusiones arrástralo al campo 'Focus Charge'.", this);
         }
-        if (emitter == null && headObject != null) emitter = headObject.GetComponentInChildren<LightEmitter>();
+        if (emitter == null && headObject != null) emitter = headObject.GetComponentInChildren<LightEmitter>();// si no hay LightEmitter asignado, busca en la cabeza
         if (emitter != null) emitter.SetExtraIgnoreRoot(transform); // el cuerpo no tapa la luz de la cabeza suelta
 
-        foreach (var m in allModes)
-            if (m != null && m.unlockedByDefault) _unlocked.Add(m);
+        foreach (var m in allModes)// desbloquea los que vienen por defecto (los demás se desbloquean con items o la rueda)
+            if (m != null && m.unlockedByDefault) _unlocked.Add(m); // los que vienen desbloqueados por defecto
 
-        SetHeadlessVisuals(false);
+        SetHeadlessVisuals(false);// al arrancar, la cabeza está puesta, así que desactiva los objetos que solo se ven sin cabeza
     }
 
-    private void OnEnable() => EventBus.OnLevelRestarted += HandleLevelRestarted;
+    private void OnEnable() => EventBus.OnLevelRestarted += HandleLevelRestarted;// al reiniciar el nivel, la cabeza vuelve al cuello y se apaga el haz
 
-    private void OnDisable()
+    private void OnDisable()// al desactivar el script (o destruir el objeto), se quita el listener del reinicio de nivel
     {
-        EventBus.OnLevelRestarted -= HandleLevelRestarted;
-        HideHint();
+        EventBus.OnLevelRestarted -= HandleLevelRestarted;// al reiniciar el nivel, la cabeza vuelve al cuello y se apaga el haz
+        HideHint();// si se desactiva el script, se oculta la ayuda de la cabeza suelta
     }
 
     private void Start()
     {
         LightModeSO first = startMode;
-        if (first == null || !IsUnlocked(first))
+        if (first == null || !IsUnlocked(first))// si no hay modo de inicio o no está desbloqueado, busca el primero desbloqueado
         {
-            foreach (var m in allModes)
+            foreach (var m in allModes)// recorre todos los modos de luz
             {
-                if (m != null && IsUnlocked(m)) { first = m; break; }
+                if (m != null && IsUnlocked(m)) { first = m; break; }// si encuentra uno desbloqueado, lo usa y sale del bucle
             }
         }
 
-        if (first != null) ApplyMode(first);
-        EventBus.RaiseLightToggled(IsLightOn);
+        if (first != null) ApplyMode(first);// aplica el modo de luz inicial (si hay alguno desbloqueado)
+        EventBus.RaiseLightToggled(IsLightOn);// avisa al resto del juego si la luz está encendida o apagada al inicio
     }
 
     private void Update()
@@ -219,39 +220,40 @@ public class PlayerLightController : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (IsHeadAttached && !IsHeadInTransit) AimHead();
+        if (IsHeadAttached && !IsHeadInTransit) AimHead();// si la cabeza está puesta y no en vuelo, apunta hacia donde mira la cámara
     }
 
-    // ---------------------------------------------------------------- Input
+    //Input
 
     private void HandleInput()
     {
-        if (GameplayInput.IsBlocked) return;
+        if (GameplayInput.IsBlocked) return;// si la entrada está bloqueada, no hace nada
 
-        if (Input.GetKeyDown(dropOrPickUpHeadKey))
+        if (Input.GetKeyDown(dropOrPickUpHeadKey))// si se presiona la tecla de soltar/recoger la cabeza
         {
-            if (IsHeadAttached) DropHead();
-            else PickUpHead();
+            if (IsHeadAttached) DropHead();// si la cabeza está puesta, se suelta
+            else PickUpHead();// si la cabeza no está puesta, se recoge
         }
 
-        if (!CanChangeMode) return;
+        if (!CanChangeMode) return;// si no se puede cambiar de modo (cabeza suelta o en vuelo), no hace nada
 
-        if (Input.GetKeyDown(toggleLightKey)) ToggleLight();
+        if (Input.GetKeyDown(toggleLightKey)) ToggleLight();// si se presiona la tecla de encender/apagar la luz, se cambia el estado
 
-        bool cameraUsesScroll = cameraController != null && cameraController.UsesScrollWheel;
-        if (scrollToCycleModes && !cameraUsesScroll)
+        bool cameraUsesScroll = cameraController != null && cameraController.UsesScrollWheel;// verifica si la cámara usa la rueda del ratón
+        if (scrollToCycleModes && !cameraUsesScroll)// si se permite cambiar de modo con la rueda del ratón y la cámara no la usa, se cambia de modo con la rueda
         {
-            float scroll = Input.mouseScrollDelta.y;
-            if (scroll > 0.1f) CycleMode(-1);
-            else if (scroll < -0.1f) CycleMode(1);
+            float scroll = Input.mouseScrollDelta.y;// obtiene el valor de la rueda del ratón
+            if (scroll > 0.1f) CycleMode(-1);// si se mueve la rueda hacia arriba, se cambia al modo anterior
+            else if (scroll < -0.1f) CycleMode(1);// si se mueve la rueda hacia abajo, se cambia al modo siguiente
         }
     }
 
-    // ---------------------------------------------------------------- Enfoque
-
+    //Enfoque
+    // si se permite enfocar (cabeza puesta, no en vuelo, luz encendida, entrada no bloqueada y, si se requiere, cámara al hombro)
     private bool FocusAllowed =>
         IsHeadAttached && !IsHeadInTransit && IsLightOn && !GameplayInput.IsBlocked &&
         (!focusOnlyInShoulderView || cameraController == null || cameraController.Mode == CameraViewMode.Shoulder);
+    
 
     private void UpdateFocus()
     {
@@ -263,27 +265,27 @@ public class PlayerLightController : MonoBehaviour
             // Opcional: la cabeza suelta y concentrada también gasta carga; al vaciarse deja de estar concentrada.
             if (focusCharge != null && focusCharge.DroppedHeadDrainsCharge && _focus > 0f && !IsHeadInTransit)
             {
-                if (!focusCharge.Consume(Time.deltaTime))
+                if (!focusCharge.Consume(Time.deltaTime))// si no hay carga suficiente, se relaja el haz
                 {
-                    _focus = Mathf.MoveTowards(_focus, 0f, focusSmoothing * Time.deltaTime);
-                    if (emitter != null) emitter.SetFocus(_focus);
+                    _focus = Mathf.MoveTowards(_focus, 0f, focusSmoothing * Time.deltaTime);// relaja el haz suavemente
+                    if (emitter != null) emitter.SetFocus(_focus);// actualiza el enfoque del LightEmitter de la cabeza suelta
                 }
             }
             return;
         }
 
-        bool wants = false;
+        bool wants = false;// si se quiere enfocar (el jugador mantiene presionada la tecla de enfoque o la ha activado con toggle)
 
-        if (FocusAllowed)
+        if (FocusAllowed)// si se permite enfocar
         {
-            if (focusIsToggle)
+            if (focusIsToggle)// si el enfoque es con toggle (un click enfoca y otro desenfoca)
             {
-                if (Input.GetKeyDown(focusKey)) _focusToggled = !_focusToggled;
-                wants = _focusToggled;
+                if (Input.GetKeyDown(focusKey)) _focusToggled = !_focusToggled;// si se presiona la tecla de enfoque, se cambia el estado del toggle
+                wants = _focusToggled;// el jugador quiere enfocar si el toggle está activado
             }
             else
             {
-                wants = Input.GetKey(focusKey);
+                wants = Input.GetKey(focusKey);// el jugador quiere enfocar mientras mantiene presionada la tecla
             }
         }
         else
@@ -294,81 +296,88 @@ public class PlayerLightController : MonoBehaviour
         // Recurso: concentrar cuesta carga. Sin carga no se puede empezar y, si se vacía a medias, el haz se relaja.
         if (wants && focusCharge != null)
         {
-            if (_focus < 0.05f && !focusCharge.CanStartFocus)
+            if (_focus < 0.05f && !focusCharge.CanStartFocus)// si no hay carga suficiente para empezar a enfocar, se cancela el enfoque
             {
                 wants = false;
-                _focusToggled = false;
+                _focusToggled = false;// se resetea el toggle
                 if (Input.GetKeyDown(focusKey)) EventBus.RaiseFocusDenied(); // parpadeo de la UI y sonido
             }
-            else if (!focusCharge.Consume(Time.deltaTime))
+            else if (!focusCharge.Consume(Time.deltaTime))// si se vacía la carga mientras se enfoca, se cancela el enfoque
             {
-                wants = false;
-                _focusToggled = false;
+                wants = false;// se relaja el haz
+                _focusToggled = false;// se resetea el toggle
             }
         }
 
-        _focus = Mathf.MoveTowards(_focus, wants ? 1f : 0f, focusSmoothing * Time.deltaTime);
-        if (emitter != null) emitter.SetFocus(_focus);
+        _focus = Mathf.MoveTowards(_focus, wants ? 1f : 0f, focusSmoothing * Time.deltaTime);// suaviza el cambio de enfoque
+        if (emitter != null) emitter.SetFocus(_focus);// actualiza el enfoque del LightEmitter
     }
 
-    // ---------------------------------------------------------------- Luz
+    // Luz
 
     public void ToggleLight()
     {
         if (emitter == null || !IsHeadAttached) return;
         emitter.SetOn(!emitter.IsOn);
-        EventBus.RaiseLightToggled(emitter.IsOn);
+        EventBus.RaiseLightToggled(emitter.IsOn);// avisa al resto del juego si la luz está encendida o apagada
     }
 
-    public bool IsUnlocked(LightModeSO mode) => mode != null && _unlocked.Contains(mode);
+    public bool IsUnlocked(LightModeSO mode) => mode != null && _unlocked.Contains(mode);// si el modo de luz está desbloqueado (true) o no (false)
 
     public void UnlockMode(LightModeSO mode)
+    // desbloquea un modo de luz (lo agrega a la lista de desbloqueados y a la lista de todos los modos si no estaba)
     {
         if (mode == null) return;
-        _unlocked.Add(mode);
-        if (!allModes.Contains(mode)) allModes.Add(mode);
+        _unlocked.Add(mode);// agrega el modo a la lista de desbloqueados
+        if (!allModes.Contains(mode)) allModes.Add(mode);// agrega el modo a la lista de todos los modos si no estaba
     }
 
-    /// <summary>Cambia el tipo de luz (rueda, scroll o un item que lo desbloquea). Devuelve false si no se pudo.</summary>
+    //Cambia el tipo de luz (rueda, scroll o un item que lo desbloquea). Devuelve false si no se pudo
     public bool SetMode(LightModeSO mode)
     {
-        if (!CanChangeMode || mode == null || !IsUnlocked(mode)) return false;
+        if (!CanChangeMode || mode == null || !IsUnlocked(mode)) return false;// si no se puede cambiar de modo,
+                                                                              // el modo es nulo o no está desbloqueado, devuelve false
         ApplyMode(mode);
         return true;
     }
 
-    private void ApplyMode(LightModeSO mode)
+    private void ApplyMode(LightModeSO mode)// cambia el tipo de luz (sin comprobar si está desbloqueado, eso lo hace SetMode) y avisa al resto del juego
     {
-        if (emitter == null) return;
+        if (emitter == null) return;// si no hay emisor, no se puede aplicar el modo
         emitter.SetMode(mode);
-        EventBus.RaiseLightModeChanged(mode);
+        EventBus.RaiseLightModeChanged(mode);// avisa al resto del juego que se cambió el modo de luz
     }
 
     private void CycleMode(int direction)
+    // cambia al siguiente o anterior modo de luz (según la dirección: 1 = siguiente, -1 = anterior) y salta los que no están desbloqueados
     {
-        if (allModes.Count == 0) return;
+        if (allModes.Count == 0) return;// si no hay modos de luz, no hace nada
 
-        int current = allModes.IndexOf(CurrentMode);
-        for (int step = 1; step <= allModes.Count; step++)
+        int current = allModes.IndexOf(CurrentMode);// obtiene el índice del modo de luz actual en la lista de todos los modos
+        for (int step = 1; step <= allModes.Count; step++)// recorre los modos de luz en la dirección indicada,
+                                                          // hasta encontrar uno desbloqueado o dar una vuelta completa
         {
             int idx = ((current + direction * step) % allModes.Count + allModes.Count) % allModes.Count;
-            if (IsUnlocked(allModes[idx]))
+            // calcula el índice del siguiente modo de luz en la dirección indicada, con wrap-around
+
+            if (IsUnlocked(allModes[idx]))// si el modo de luz en ese índice está desbloqueado, lo aplica y sale del bucle
             {
-                ApplyMode(allModes[idx]);
+                ApplyMode(allModes[idx]);// aplica el modo de luz
                 return;
             }
         }
     }
 
-    // ---------------------------------------------------------------- Apuntado
+    // Apuntado
 
-    private void AimHead()
+    private void AimHead()// apunta la cabeza hacia donde mira la cámara (o el cursor en isométrica) y suaviza el movimiento
     {
-        if (headObject == null || aimCamera == null) return;
+        if (headObject == null || aimCamera == null) return;// si no hay cabeza o cámara, no hace nada
 
-        Vector3 aimPoint;
+        Vector3 aimPoint;// el punto del mundo al que apunta la cabeza (donde cruza la mira o el cursor)
 
         if (cameraController != null && cameraController.IsAimingWithMouse)
+        // si la cámara es isométrica y apunta con el mouse, cruza el rayo del cursor con un plano horizontal a la altura del torso
         {
             // ISOMÉTRICO: apunta hacia el cursor. Se cruza el rayo del mouse con un plano horizontal a la altura del
             // torso (no con el suelo), así el haz sale casi horizontal y alcanza paredes, NPCs y objetos, no solo el piso.
@@ -376,7 +385,7 @@ public class PlayerLightController : MonoBehaviour
             Ray mouseRay = aimCamera.ScreenPointToRay(Input.mousePosition);
             var plane = new Plane(Vector3.up, new Vector3(0f, transform.position.y + isoAimHeight, 0f));
             if (!plane.Raycast(mouseRay, out float enter)) return; // el cursor mira por encima del horizonte: se conserva la última dirección
-            aimPoint = mouseRay.GetPoint(enter);
+            aimPoint = mouseRay.GetPoint(enter);// obtiene el punto del mundo donde el rayo del mouse cruza el plano horizontal
         }
         else
         {
@@ -388,38 +397,39 @@ public class PlayerLightController : MonoBehaviour
             float skip = Vector3.Distance(aimCamera.transform.position, transform.position) + 0.5f;
             Vector3 rayStart = ray.GetPoint(skip);
             aimPoint = Physics.Raycast(rayStart, ray.direction, out RaycastHit hit, 100f, aimMask, QueryTriggerInteraction.Ignore)
-                ? hit.point
-                : ray.GetPoint(60f);
+                ? hit.point// si el rayo choca con algo, apunta al punto de colisión
+                : ray.GetPoint(60f);// si no choca con nada, apunta a un punto lejano (60 metros) en la dirección del rayo
         }
 
         _lastAimPoint = aimPoint; // lo usa DropHead para que la cabeza siga mirando a este punto desde el suelo
-        _hasAimPoint = true;
+        _hasAimPoint = true;// indica que hay un punto de mira válido
 
-        Vector3 dir = aimPoint - headObject.position;
-        if (dir.sqrMagnitude < 0.0001f) return;
-        dir.Normalize();
+        Vector3 dir = aimPoint - headObject.position;// la dirección desde la cabeza hasta el punto de mira
+        if (dir.sqrMagnitude < 0.0001f) return;// si la dirección es casi cero, no hace nada (evita errores de normalización)
+        dir.Normalize();// normaliza la dirección para que tenga longitud 1
 
         // Yaw relativo al cuerpo. Con el cuerpo mirando a la cámara se limita (la cabeza no gira 180° sobre el cuello);
         // con el cuerpo girando hacia donde camina NO se limita, porque ese giro y un límite se pelearían entre sí.
         float bodyYaw = transform.eulerAngles.y;
-        float aimYaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
-        float yawDelta = Mathf.DeltaAngle(bodyYaw, aimYaw);
+        float aimYaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;// el ángulo de la dirección de mira en el plano horizontal (yaw) en grados
+        float yawDelta = Mathf.DeltaAngle(bodyYaw, aimYaw);// la diferencia entre el yaw del cuerpo y el yaw de la mira (puede ser negativo o positivo, entre -180° y 180°)
 
-        bool limitYaw = playerController != null && playerController.FacesCamera;
+        bool limitYaw = playerController != null && playerController.FacesCamera;// si el cuerpo mira a la cámara, se limita el giro de la cabeza; si el cuerpo gira hacia donde camina, no se limita
         float clampedYaw = limitYaw
             ? bodyYaw + Mathf.Clamp(yawDelta, -maxHeadYaw, maxHeadYaw)
-            : aimYaw;
+            : aimYaw;// si no se limita, la cabeza apunta libremente a la mira (180° = sin límite)
 
-        float pitch = -Mathf.Asin(Mathf.Clamp(dir.y, -1f, 1f)) * Mathf.Rad2Deg;
-        pitch = Mathf.Clamp(pitch, -maxHeadPitch, maxHeadPitch);
+        float pitch = -Mathf.Asin(Mathf.Clamp(dir.y, -1f, 1f)) * Mathf.Rad2Deg;// el ángulo de la dirección de mira en el plano vertical (pitch) en grados
+        pitch = Mathf.Clamp(pitch, -maxHeadPitch, maxHeadPitch);// limita el pitch de la cabeza para que no se doble demasiado hacia arriba o hacia abajo
 
-        Quaternion target = Quaternion.Euler(pitch, clampedYaw, 0f);
+        Quaternion target = Quaternion.Euler(pitch, clampedYaw, 0f);// la rotación objetivo de la cabeza (pitch, yaw, roll = 0)
         headObject.rotation = Quaternion.Slerp(headObject.rotation, target, 1f - Mathf.Exp(-aimSmoothing * Time.deltaTime));
+        // suaviza la rotación de la cabeza hacia la rotación objetivo usando Slerp (interpolación esférica) con un factor de suavizado exponencial
     }
 
-    // ---------------------------------------------------------------- Soltar / recoger
+    // Soltar / recoger
 
-    /// <summary>Deja la cabeza en el suelo, delante del jugador, apuntando hacia donde apuntaba. Sigue iluminando.</summary>
+    //Deja la cabeza en el suelo, delante del jugador, apuntando hacia donde apuntaba. Sigue iluminando.
     public void DropHead()
     {
         if (!IsHeadAttached || IsHeadInTransit || headObject == null) return;
@@ -430,7 +440,7 @@ public class PlayerLightController : MonoBehaviour
         // SEGURO: sin suelo (o en una superficie demasiado inclinada) la cabeza NO se suelta.
         if (requireGroundToDrop && (!foundGround || Vector3.Angle(hit.normal, Vector3.up) > maxDropSlope))
         {
-            if (UIManager.Instance != null) UIManager.Instance.ShowMessage(noGroundMessage);
+            if (UIManager.Instance != null) UIManager.Instance.ShowMessage(noGroundMessage);// avisa al jugador que no hay dónde apoyar la cabeza
             return;
         }
 
@@ -443,20 +453,21 @@ public class PlayerLightController : MonoBehaviour
         ComputeDropAim(targetPos, out Vector3 lookPoint, out _);
         Vector3 lookDir = lookPoint - targetPos;
         Quaternion targetRot;
-        if (lookDir.sqrMagnitude > 0.0001f)
+        if (lookDir.sqrMagnitude > 0.0001f)// si la dirección de mira es casi cero, no hace nada (evita errores de normalización)
         {
-            Quaternion look = Quaternion.LookRotation(lookDir.normalized);
-            Vector3 le = look.eulerAngles;
+            Quaternion look = Quaternion.LookRotation(lookDir.normalized);// la rotación que apunta hacia el punto de mira
+            Vector3 le = look.eulerAngles;// los ángulos de Euler de la rotación de mira (pitch, yaw, roll)
             targetRot = Quaternion.Euler(Mathf.Clamp(Mathf.DeltaAngle(0f, le.x), -maxHeadPitch, maxHeadPitch), le.y, 0f);
+            // limita el pitch de la cabeza para que no se doble demasiado hacia arriba o hacia abajo, y mantiene el yaw y roll = 0
         }
         else
         {
-            targetRot = headObject.rotation;
+            targetRot = headObject.rotation;// si la dirección de mira es casi cero, mantiene la rotación actual de la cabeza
         }
 
-        if (emitter != null)
+        if (emitter != null)// si hay un LightEmitter, ajusta el enfoque según la configuración de 'Dropped Head Focus'
         {
-            switch (droppedHeadFocus)
+            switch (droppedHeadFocus) 
             {
                 case DroppedHeadFocus.AlwaysFocused: _focus = 1f; break;
                 case DroppedHeadFocus.NeverFocused: _focus = 0f; break;
@@ -466,86 +477,87 @@ public class PlayerLightController : MonoBehaviour
             if (focusCharge != null && focusCharge.DroppedHeadDrainsCharge && !focusCharge.HasCharge) _focus = 0f;
             emitter.SetFocus(_focus);
         }
-        _lostGroundTimer = 0f;
+        _lostGroundTimer = 0f;// resetea el temporizador de suelo perdido (la cabeza acaba de tocar el suelo)
 
-        headObject.SetParent(null, true);
-        IsHeadAttached = false;
+        headObject.SetParent(null, true);// la cabeza se suelta del cuello (sin cambiar su posición ni rotación)
+        IsHeadAttached = false;// la cabeza ya no está puesta
 
-        if (forceLightOnWhenDropped && emitter != null && !emitter.IsOn)
+        if (forceLightOnWhenDropped && emitter != null && !emitter.IsOn)// si se fuerza a encender la luz al soltar la cabeza y el emisor existe y está apagado
         {
-            emitter.SetOn(true);
-            EventBus.RaiseLightToggled(true);
+            emitter.SetOn(true);// enciende la luz de la cabeza suelta
+            EventBus.RaiseLightToggled(true);// avisa al resto del juego que la luz está encendida
         }
 
-        SetHeadlessVisuals(true);
-        if (playerController != null) playerController.PlayDropHeadAnimation();
-        EventBus.RaiseHeadDetached(true);
+        SetHeadlessVisuals(true);// activa los objetos que solo se ven sin cabeza 
+        if (playerController != null) playerController.PlayDropHeadAnimation();// reproduce la animación de soltar la cabeza
+        EventBus.RaiseHeadDetached(true);// avisa al resto del juego que la cabeza se ha soltado
 
-        StartHeadFlight(targetPos, targetRot, attachAtEnd: false);
+        StartHeadFlight(targetPos, targetRot, attachAtEnd: false);// inicia el vuelo de la cabeza hacia el suelo, apuntando al punto de mira
     }
 
-    /// <summary>
-    /// A qué punto del mundo debe mirar la cabeza al quedar en 'headPos'. Devuelve también el Illuminable elegido (o null).
-    /// </summary>
+    
+    // A qué punto del mundo debe mirar la cabeza al quedar en 'headPos'. Devuelve también el Illuminable elegido (o null).
+    
     private void ComputeDropAim(Vector3 headPos, out Vector3 point, out Illuminable target)
+    // calcula el punto del mundo al que debe mirar la cabeza al quedar en 'headPos', según el modo de apuntado al soltar la cabeza
     {
-        target = null;
-        point = _hasAimPoint ? _lastAimPoint : headPos + transform.forward * 5f;
+        target = null;// el Illuminable elegido (si hay alguno) o null
+        point = _hasAimPoint ? _lastAimPoint : headPos + transform.forward * 5f;// el punto de mira por defecto (si no hay un punto de mira válido, apunta 5 metros delante del jugador)
 
-        if (dropAimMode == DropAimMode.KeepAimPoint || CurrentMode == null) return;
+        if (dropAimMode == DropAimMode.KeepAimPoint || CurrentMode == null) return;// si el modo de apuntado es KeepAimPoint o no hay un modo de luz actual, no hace nada más
 
-        float maxDist = emitter != null ? emitter.Range : 20f;
-        Illuminable best = null;
+        float maxDist = emitter != null ? emitter.Range : 20f;// la distancia máxima a la que puede apuntar la cabeza suelta (la misma que el rango del LightEmitter, o 20 metros si no hay emisor)
+        Illuminable best = null;// el Illuminable más cercano o el último iluminado, según el modo de apuntado
 
-        if (dropAimMode == DropAimMode.SnapToLastIlluminated)
+        if (dropAimMode == DropAimMode.SnapToLastIlluminated)// si el modo de apuntado es SnapToLastIlluminated, busca el último Illuminable iluminado por el emisor
         {
-            foreach (var ill in Illuminable.All)
+            foreach (var ill in Illuminable.All)// recorre todos los Illuminable existentes
             {
-                if (ill == null || !ill.Accepts(CurrentMode) || ill.LastLitBy != emitter) continue;
-                if (Time.time - ill.LastLitTime > snapMemorySeconds) continue;
+                if (ill == null || !ill.Accepts(CurrentMode) || ill.LastLitBy != emitter) continue;// si el Illuminable es nulo, no acepta el modo de luz actual o no fue iluminado por el emisor actual, lo ignora
+                if (Time.time - ill.LastLitTime > snapMemorySeconds) continue;// si ha pasado demasiado tiempo desde que fue iluminado, lo ignora
                 if (Vector3.Distance(ill.LitCenter, headPos) > maxDist) continue; // desde el suelo no lo alcanzaría
-                if (best == null || ill.LastLitTime > best.LastLitTime) best = ill;
+                if (best == null || ill.LastLitTime > best.LastLitTime) best = ill;// si es el primero o el más reciente, lo guarda como el mejor
             }
         }
         else // SnapToNearestIlluminable
         {
-            float bestDist = maxDist;
-            foreach (var ill in Illuminable.All)
+            float bestDist = maxDist;// la distancia al Illuminable más cercano (inicialmente el máximo permitido)
+            foreach (var ill in Illuminable.All)// recorre todos los Illuminable existentes
             {
-                if (ill == null || !ill.Accepts(CurrentMode)) continue;
-                float d = Vector3.Distance(ill.LitCenter, headPos);
-                if (d <= bestDist) { bestDist = d; best = ill; }
+                if (ill == null || !ill.Accepts(CurrentMode)) continue;// si el Illuminable es nulo o no acepta el modo de luz actual, lo ignora
+                float d = Vector3.Distance(ill.LitCenter, headPos);// calcula la distancia al Illuminable desde la posición de la cabeza
+                if (d <= bestDist) { bestDist = d; best = ill; }// si está más cerca que el mejor hasta ahora, lo guarda como el mejor
             }
         }
 
-        if (best != null)
+        if (best != null)// si encontró un Illuminable válido, apunta hacia su centro iluminado
         {
-            target = best;
-            point = best.LitCenter;
+            target = best;//    asigna el Illuminable elegido
+            point = best.LitCenter;//    asigna el punto del mundo al que debe mirar la cabeza
         }
     }
 
-    /// <summary>
-    /// Hace volver la cabeza al cuello SIN importar la distancia (el seguro). También sirve para llamarla desde otros scripts
-    /// (un botón de "recuperar cabeza", una trampa, un reinicio...).
-    /// </summary>
+    
+    // Hace volver la cabeza al cuello SIN importar la distancia (el seguro). También sirve para llamarla desde otros scripts
+    // (un botón de "recuperar cabeza", una trampa, un reinicio...)
     public void RecallHead(bool showMessage = true)
     {
-        if (IsHeadAttached || _returning || headObject == null || headSocket == null) return;
+        if (IsHeadAttached || _returning || headObject == null || headSocket == null) return;// si la cabeza ya está unida, está regresando o no hay objetos válidos, no hace nada
 
-        if (showMessage && UIManager.Instance != null) UIManager.Instance.ShowMessage(recalledMessage);
-        if (playerController != null) playerController.PlayAttachHeadAnimation();
-        StartHeadFlight(headSocket.position, headSocket.rotation, attachAtEnd: true);
+        if (showMessage && UIManager.Instance != null) UIManager.Instance.ShowMessage(recalledMessage);// avisa al jugador que la cabeza volvió al cuello
+        if (playerController != null) playerController.PlayAttachHeadAnimation();// reproduce la animación de recoger la cabeza
+        StartHeadFlight(headSocket.position, headSocket.rotation, attachAtEnd: true);// inicia el vuelo de la cabeza hacia el cuello, apuntando a la posición y rotación del socket
     }
 
     // Vigila a la cabeza suelta: si cae al vacío, se queda sin suelo o se aleja demasiado, vuelve sola.
     private void UpdateHeadSafety()
     {
         if (!autoRecallLostHead || IsHeadAttached || IsHeadInTransit || headObject == null) return;
+        // si no se debe vigilar la cabeza suelta, o está puesta, en vuelo o no hay objeto válido, no hace nada
 
-        Vector3 hp = headObject.position;
+        Vector3 hp = headObject.position;// la posición de la cabeza suelta
 
-        if (Vector3.Distance(hp, transform.position) > maxHeadDistance ||
+        if (Vector3.Distance(hp, transform.position) > maxHeadDistance ||// si la cabeza suelta está demasiado lejos del jugador
             hp.y < transform.position.y - voidDepth)
         {
             RecallHead();
@@ -554,22 +566,26 @@ public class PlayerLightController : MonoBehaviour
 
         // Comprobación de suelo bajo la cabeza, no cada frame (barato).
         _safetyTimer += Time.deltaTime;
-        if (_safetyTimer < 0.25f) return;
-        float dt = _safetyTimer;
-        _safetyTimer = 0f;
+        if (_safetyTimer < 0.25f) return;// comprueba el suelo cada 0.25 segundos
+        float dt = _safetyTimer;// guarda el tiempo transcurrido desde la última comprobación
+        _safetyTimer = 0f;// resetea el temporizador de seguridad
 
         bool supported = Physics.Raycast(hp + Vector3.up * 0.2f, Vector3.down,
-            headGroundCheckDistance + 0.2f + headGroundOffset, groundMask, QueryTriggerInteraction.Ignore);
+            headGroundCheckDistance + 0.2f + headGroundOffset, groundMask, QueryTriggerInteraction.Ignore);// comprueba si hay suelo bajo la cabeza suelta
+                                                                                                           // (un poco por encima de ella,
+                                                                                                           // para evitar que se quede colgando en el aire)
 
-        _lostGroundTimer = supported ? 0f : _lostGroundTimer + dt;
-        if (_lostGroundTimer >= lostGroundSeconds)
+        _lostGroundTimer = supported ? 0f : _lostGroundTimer + dt;// si hay suelo, resetea el temporizador de suelo perdido
+                                                                  // si no, lo incrementa con el tiempo transcurrido
+
+        if (_lostGroundTimer >= lostGroundSeconds)// si la cabeza suelta lleva demasiado tiempo sin suelo, la devuelve al cuello
         {
             _lostGroundTimer = 0f;
             RecallHead();
         }
     }
 
-    /// <summary>Recoge la cabeza si está a menos de headPickupRange.</summary>
+    //Recoge la cabeza si está a menos de headPickupRange
     public void PickUpHead()
     {
         if (IsHeadAttached || IsHeadInTransit || headObject == null || headSocket == null) return;
@@ -578,42 +594,48 @@ public class PlayerLightController : MonoBehaviour
         // Opcional: recoger la cabeza gasta carga (nunca bloquea la recogida; el seguro RecallHead() tampoco cobra).
         if (focusCharge != null) focusCharge.ChargeHeadPickup();
 
-        if (playerController != null) playerController.PlayAttachHeadAnimation();
+        if (playerController != null) playerController.PlayAttachHeadAnimation();// reproduce la animación de recoger la cabeza
         StartHeadFlight(headSocket.position, headSocket.rotation, attachAtEnd: true);
+        // inicia el vuelo de la cabeza hacia el cuello, apuntando a la posición y rotación del socket
     }
 
     private void StartHeadFlight(Vector3 toPos, Quaternion toRot, bool attachAtEnd)
     {
-        _returning = attachAtEnd;
-        if (_flightRoutine != null) StopCoroutine(_flightRoutine);
+        _returning = attachAtEnd;// si se va a volver al cuello, se marca como "regresando"
+        if (_flightRoutine != null) StopCoroutine(_flightRoutine);// si ya hay un vuelo en curso, se detiene
         _flightRoutine = StartCoroutine(HeadFlightRoutine(toPos, toRot, attachAtEnd));
+        // inicia la rutina de vuelo de la cabeza hacia la posición y rotación deseadas, y si se debe adjuntar al final
     }
 
     private IEnumerator HeadFlightRoutine(Vector3 toPos, Quaternion toRot, bool attachAtEnd)
     {
         IsHeadInTransit = true;
 
-        Vector3 fromPos = headObject.position;
-        Quaternion fromRot = headObject.rotation;
-        float t = 0f;
-        float duration = Mathf.Max(0.01f, headFlightDuration);
+        Vector3 fromPos = headObject.position;// posición inicial de la cabeza
+        Quaternion fromRot = headObject.rotation;// rotación inicial de la cabeza
+        float t = 0f;// tiempo normalizado de 0 a 1 para la interpolación del vuelo
+        float duration = Mathf.Max(0.01f, headFlightDuration);// duración del vuelo (no puede ser cero para evitar división por cero)
 
-        while (t < 1f)
+        while (t < 1f)// mientras el tiempo normalizado sea menor que 1, se actualiza la posición y rotación de la cabeza
         {
-            t += Time.deltaTime / duration;
-            float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t));
+            t += Time.deltaTime / duration;// incrementa el tiempo normalizado según el tiempo transcurrido y la duración del vuelo
+            float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t));// suaviza la interpolación del vuelo con SmoothStep
+                                                                 // (acelera al inicio y desacelera al final)
 
             // En la vuelta al cuello el destino se mueve con el jugador: se vuelve a leer cada frame.
             Vector3 endPos = attachAtEnd ? headSocket.position : toPos;
-            Quaternion endRot = attachAtEnd ? headSocket.rotation : toRot;
+            Quaternion endRot = attachAtEnd ? headSocket.rotation : toRot;// en la vuelta al cuello el destino se mueve con el jugador:
+                                                                          // se vuelve a leer cada frame.
 
-            Vector3 p = Vector3.Lerp(fromPos, endPos, k);
-            p.y += Mathf.Sin(k * Mathf.PI) * headFlightArcHeight;
-            headObject.SetPositionAndRotation(p, Quaternion.Slerp(fromRot, endRot, k));
-            yield return null;
+            Vector3 p = Vector3.Lerp(fromPos, endPos, k);// interpola linealmente la posición de la cabeza entre la posición inicial y final según el tiempo normalizado
+            p.y += Mathf.Sin(k * Mathf.PI) * headFlightArcHeight;// añade un arco vertical a la trayectoria de la cabeza para que suba y baje suavemente
+                                                                 // (seno de 0 a π)
+            headObject.SetPositionAndRotation(p, Quaternion.Slerp(fromRot, endRot, k));// interpola suavemente la rotación de la cabeza entre la rotación inicial y final
+                                                                                       // según el tiempo normalizado
+            yield return null;// espera al siguiente frame para continuar la rutina
         }
 
-        if (attachAtEnd)
+        if (attachAtEnd)// si se debe adjuntar la cabeza al final del vuelo (al cuello), se hace y se actualiza el estado
         {
             headObject.SetParent(headSocket, false);
             headObject.localPosition = Vector3.zero;
@@ -624,7 +646,8 @@ public class PlayerLightController : MonoBehaviour
         }
         else
         {
-            headObject.SetPositionAndRotation(toPos, toRot);
+            headObject.SetPositionAndRotation(toPos, toRot);// asegura que la cabeza quede exactamente en la posición
+                                                            // y rotación final si no se adjunta al cuello
         }
 
         IsHeadInTransit = false;
@@ -632,15 +655,16 @@ public class PlayerLightController : MonoBehaviour
         _flightRoutine = null;
     }
 
-    /// <summary>Al reiniciar el intento la cabeza vuelve al cuello al instante.</summary>
+    //Al reiniciar el intento la cabeza vuelve al cuello al instante
     private void HandleLevelRestarted()
     {
-        if (_flightRoutine != null) StopCoroutine(_flightRoutine);
-        _flightRoutine = null;
-        IsHeadInTransit = false;
-        _returning = false;
+        if (_flightRoutine != null) StopCoroutine(_flightRoutine);// si hay un vuelo en curso, se detiene
+        _flightRoutine = null;// se resetea la referencia a la rutina de vuelo
+        IsHeadInTransit = false;// se indica que la cabeza ya no está en vuelo
+        _returning = false;// se indica que la cabeza ya no está regresando al cuello
 
         if (!IsHeadAttached && headObject != null && headSocket != null)
+        // si la cabeza no está puesta y hay objetos válidos, se vuelve a colocar al cuello
         {
             headObject.SetParent(headSocket, false);
             headObject.localPosition = Vector3.zero;
@@ -651,31 +675,31 @@ public class PlayerLightController : MonoBehaviour
         }
     }
 
-    private void SetHeadlessVisuals(bool headless)
+    private void SetHeadlessVisuals(bool headless)// activa o desactiva los objetos que solo se ven sin cabeza 
     {
-        if (activeWhileHeadless == null) return;
+        if (activeWhileHeadless == null) return;// si no hay objetos asignados, no hace nada
         foreach (var go in activeWhileHeadless)
-            if (go != null) go.SetActive(headless);
+            if (go != null) go.SetActive(headless);// activa o desactiva cada objeto según el estado de headless
     }
 
-    // ---------------------------------------------------------------- Pista en pantalla
+    // Pista en pantalla
 
-    private void UpdateHint()
+    private void UpdateHint()// actualiza la pista en pantalla según el estado de la cabeza y la entrada del jugador
     {
-        bool shouldShow = CanPickUpHead && !GameplayInput.IsBlocked;
-        if (shouldShow == _hintVisible) return;
+        bool shouldShow = CanPickUpHead && !GameplayInput.IsBlocked;// si se puede recoger la cabeza y la entrada no está bloqueada, se debe mostrar la pista
+        if (shouldShow == _hintVisible) return;// si el estado de la pista no ha cambiado, no hace nada
         _hintVisible = shouldShow;
 
-        if (UIManager.Instance == null) return;
-        if (shouldShow) UIManager.Instance.ShowHint($"[{dropOrPickUpHeadKey}] Recoger cabeza");
-        else UIManager.Instance.HideHint();
+        if (UIManager.Instance == null) return;// si no hay un UIManager, no hace nada
+        if (shouldShow) UIManager.Instance.ShowHint($"[{dropOrPickUpHeadKey}] Recoger cabeza");// si se debe mostrar la pista, se muestra con el texto correspondiente
+        else UIManager.Instance.HideHint();// si no se debe mostrar la pista, se oculta
     }
 
     private void HideHint()
     {
-        if (!_hintVisible) return;
-        _hintVisible = false;
-        if (UIManager.Instance != null) UIManager.Instance.HideHint();
+        if (!_hintVisible) return;// si la pista ya está oculta, no hace nada
+        _hintVisible = false;// se marca la pista como oculta
+        if (UIManager.Instance != null) UIManager.Instance.HideHint();// si hay un UIManager, se oculta la pista
     }
 
     private void OnDrawGizmos()

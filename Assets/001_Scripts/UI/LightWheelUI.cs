@@ -4,26 +4,26 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// RUEDA de tipos de luz (antes: TowerActionMenuUI, el menú Mejorar/Vender/Reparar de las torres).
-///
-/// Mismo principio que el menú de torres: botones de UI normales (Canvas + Button) — no objetos 3D —
-/// así heredas gratis Navigation, sonidos, Raycast Target, etc. La diferencia: los botones se reparten
-/// en CÍRCULO (uno por LightModeSO + uno para soltar/recoger la cabeza) y, mientras la rueda está
-/// abierta, el TIEMPO SE DETIENE (Time.timeScale = 0) y se libera el cursor.
-///
-/// La abre/cierra UIManager con su tecla (Q por defecto). También cierra con Escape y con el botón central.
-/// Todo lo animado usa tiempo real (unscaled), porque timeScale vale 0 mientras está abierta.
-///
-/// SETUP DE LA JERARQUÍA (Canvas en modo Screen Space - Overlay):
-///   LightWheel                 (este script; siempre activo)
-///    └─ Panel                  (RectTransform -> campo 'panel'; se activa/desactiva. Opcional: CanvasGroup para el fade)
-///        ├─ SlotsRoot          (RectTransform vacío en el centro -> 'slotsRoot')
-///        ├─ CenterTitle        (TMP_Text -> nombre de la luz señalada)
-///        ├─ CenterDescription  (TMP_Text -> su descripción)
-///        └─ CancelButton       (Button pequeño en el centro)
-///   + un prefab 'slotPrefab': Button + Image(fondo) + hijo Image "Icon" + hijo TMP_Text "Label" + LightWheelSlot.
-/// </summary>
+
+// RUEDA de tipos de luz (antes: TowerActionMenuUI, el menú Mejorar/Vender/Reparar de las torres).
+
+// Mismo principio que el menú de torres: botones de UI normales (Canvas + Button) — no objetos 3D —
+// así heredas gratis Navigation, sonidos, Raycast Target, etc. La diferencia: los botones se reparten
+// en CÍRCULO (uno por LightModeSO + uno para soltar/recoger la cabeza) y, mientras la rueda está
+// abierta, el TIEMPO SE DETIENE (Time.timeScale = 0) y se libera el cursor.
+
+// La abre/cierra UIManager con su tecla (Q por defecto). También cierra con Escape y con el botón central.
+// Todo lo animado usa tiempo real (unscaled), porque timeScale vale 0 mientras está abierta.
+
+// SETUP DE LA JERARQUÍA (Canvas en modo Screen Space - Overlay):
+//   LightWheel                 (este script; siempre activo)
+//    └─ Panel                  (RectTransform -> campo 'panel'; se activa/desactiva. Opcional: CanvasGroup para el fade)
+//        ├─ SlotsRoot          (RectTransform vacío en el centro -> 'slotsRoot')
+//        ├─ CenterTitle        (TMP_Text -> nombre de la luz señalada)
+//        ├─ CenterDescription  (TMP_Text -> su descripción)
+//        └─ CancelButton       (Button pequeño en el centro)
+//   + un prefab 'slotPrefab': Button + Image(fondo) + hijo Image "Icon" + hijo TMP_Text "Label" + LightWheelSlot.
+
 public class LightWheelUI : MonoBehaviour
 {
     [Header("Referencias")]
@@ -105,7 +105,7 @@ public class LightWheelUI : MonoBehaviour
         if (IsOpen && Input.GetKeyDown(closeKey)) Close();
     }
 
-    // ------------------------------------------------------------------ Abrir / cerrar
+    // Abrir / cerrar
 
     public void Toggle()
     {
@@ -151,9 +151,9 @@ public class LightWheelUI : MonoBehaviour
         EventBus.RaiseLightWheelToggled(false);
     }
 
-    // ------------------------------------------------------------------ Construcción de la rueda
+    // Construcción de la rueda
 
-    /// <summary>Vuelve a crear los botones según los tipos de luz y el estado actual de la cabeza.</summary>
+    //Vuelve a crear los botones según los tipos de luz y el estado actual de la cabeza
     private void Rebuild()
     {
         foreach (var s in _slots)
@@ -243,7 +243,7 @@ public class LightWheelUI : MonoBehaviour
         panel.position = pos;
     }
 
-    // ------------------------------------------------------------------ Elecciones
+    // Elecciones
 
     private void OnModeChosen(LightModeSO mode)
     {
@@ -259,7 +259,7 @@ public class LightWheelUI : MonoBehaviour
         else playerLight.PickUpHead();
     }
 
-    // ------------------------------------------------------------------ Texto central
+    // Texto central
 
     private void OnSlotHover(LightWheelSlot slot)
     {
@@ -276,7 +276,7 @@ public class LightWheelUI : MonoBehaviour
         if (centerDescription != null) centerDescription.text = defaultCenterDescription;
     }
 
-    // ------------------------------------------------------------------ Animación (tiempo real)
+    // Animación (tiempo real)
 
     private IEnumerator PopIn()
     {

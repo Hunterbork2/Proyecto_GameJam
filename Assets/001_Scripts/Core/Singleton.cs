@@ -1,10 +1,10 @@
 using UnityEngine;
 
-/// <summary>
-/// Singleton genérico persistente entre escenas.
-/// Si ya tienes tu propia clase Singleton<T> del RPG, usa esa y borra este archivo.
-/// </summary>
-public abstract class Singleton<T> : MonoBehaviour where T : Component
+
+// Singleton genérico persistente entre escenas.
+// Si ya tienes tu propia clase Singleton<T> del RPG, usa esa y borra este archivo.
+
+public abstract class Singleton<T> : MonoBehaviour where T : Component 
 {
     private static T _instance;
     public static T Instance
@@ -35,7 +35,7 @@ public abstract class Singleton<T> : MonoBehaviour where T : Component
             // esto lo desancla automáticamente para evitar el error.
             if (transform.parent != null)
             {
-                transform.SetParent(null);
+                transform.SetParent(null);// desancla del padre para que DontDestroyOnLoad funcione
             }
 
             DontDestroyOnLoad(gameObject);

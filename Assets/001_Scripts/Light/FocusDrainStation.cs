@@ -1,22 +1,22 @@
 using UnityEngine;
 using UnityEngine.Events;
 
-/// <summary>
-/// Lo INVERSO de FocusRechargeStation: un punto estático donde el jugador PIERDE carga del haz concentrado
-/// al entrar en su zona: un campo que absorbe energía, una trampa, un cable sobrecargado, una zona de interferencia...
-///
-/// Dos modos:
-///   OverTime — mientras estás dentro del rango se va vaciando poco a poco ('Bars Per Second'). Con 'Require Interact Key'
-///              hay que MANTENER la tecla para descargar; sin ella es automático (una zona hostil).
-///   Instant  — quita 'Bars Per Use' de golpe (o vacía todo). Con tecla: al pulsarla; sin tecla: al entrar al rango.
-///
-/// 'Capacity Bars' limita cuánta energía puede absorber la estación en total (se "satura" y deja de funcionar). -1 = infinita.
-/// 'Required Illumination' (opcional): solo funciona mientras un Illuminable está activado.
-/// El rango es ajustable y se dibuja como una esfera en la vista de Escena (roja, para distinguirla de la de recarga).
-///
-/// Va en un objeto estático de la escena. Usa el mismo FocusCharge del jugador que FocusRechargeStation.
-/// Ojo: si una estación de recarga y una de descarga se solapan, se anulan entre sí.
-/// </summary>
+
+// Lo INVERSO de FocusRechargeStation: un punto estático donde el jugador PIERDE carga del haz concentrado
+// al entrar en su zona: un campo que absorbe energía, una trampa, un cable sobrecargado, una zona de interferencia...
+
+// Dos modos:
+//   OverTime — mientras estás dentro del rango se va vaciando poco a poco ('Bars Per Second'). Con 'Require Interact Key'
+//              hay que MANTENER la tecla para descargar; sin ella es automático (una zona hostil).
+//   Instant  — quita 'Bars Per Use' de golpe (o vacía todo). Con tecla: al pulsarla; sin tecla: al entrar al rango.
+//
+// 'Capacity Bars' limita cuánta energía puede absorber la estación en total (se "satura" y deja de funcionar). -1 = infinita.
+// 'Required Illumination' (opcional): solo funciona mientras un Illuminable está activado.
+// El rango es ajustable y se dibuja como una esfera en la vista de Escena (roja, para distinguirla de la de recarga).
+
+// Va en un objeto estático de la escena. Usa el mismo FocusCharge del jugador que FocusRechargeStation.
+// Ojo: si una estación de recarga y una de descarga se solapan, se anulan entre sí.
+
 public class FocusDrainStation : MonoBehaviour
 {
     public enum DrainMode { OverTime, Instant }
@@ -65,7 +65,7 @@ public class FocusDrainStation : MonoBehaviour
     private float _cooldown;
     private bool _wasDraining;
 
-    /// <summary>True cuando ya absorbió toda su capacidad y no hace nada más.</summary>
+    //True cuando ya absorbió toda su capacidad y no hace nada más
     public bool IsSaturated => capacityBars == 0f;
 
     private void Awake()

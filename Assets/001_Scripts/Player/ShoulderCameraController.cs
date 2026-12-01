@@ -1,34 +1,33 @@
 using UnityEngine;
 
-/// <summary>Los dos modos de vista de la ÚNICA cámara del juego.</summary>
+//Los dos modos de vista de la ÚNICA cámara del juego
 public enum CameraViewMode
 {
-    /// <summary>Vista isométrica fija desde arriba; el cursor está libre y la cabeza apunta hacia el mouse.</summary>
+    //Vista isométrica fija desde arriba; el cursor está libre y la cabeza apunta hacia el mouse
     Isometric,
-    /// <summary>Tercera persona al hombro; el cursor se captura y la cabeza apunta a la cruz del centro.</summary>
+    //Tercera persona al hombro; el cursor se captura y la cabeza apunta a la cruz del centro
     Shoulder,
 }
 
-/// <summary>
-/// UNA sola cámara con dos perfiles (isométrico y al hombro) y una mezcla suave entre ellos (no hay cortes).
-///
-/// Por qué una cámara y no dos: con dos habría que cambiar el tag MainCamera y el AudioListener en cada cambio,
-/// y todo lo que usa Camera.main (movimiento, apuntado de la cabeza, rueda, carteles) podría apuntar a la cámara
-/// equivocada. Aquí se interpolan posición, rotación y FOV de la misma cámara, así que la transición es continua.
-///
-/// ISOMÉTRICO: ángulo fijo (Iso Yaw / Iso Pitch), seguimiento suave y ALTURA ajustable con la rueda del mouse
-/// (entre Iso Min Height e Iso Max Height). Sube o baja la cámara manteniendo el ángulo.
-/// Para el aspecto isométrico se usa perspectiva con FOV estrecho (la proyección ortográfica no se puede mezclar
-/// con la de perspectiva sin un salto). Un FOV de 20–30 se ve casi plano.
-///
-/// AL HOMBRO: el mouse gira la cámara; está desplazada hacia un hombro (X cambia de hombro) y se acerca si hay una pared.
-///
-/// SETUP: este script en el objeto Camera (NO hijo del jugador); arrastra al jugador a 'Target'.
-/// El componente Camera debe estar en Projection = Perspective (el script lo fuerza al iniciar).
-///
-/// Cursor: libre (visible) en isométrico, capturado al hombro, y siempre libre mientras GameplayInput.IsBlocked.
-/// Corre antes que PlayerLightController ([DefaultExecutionOrder]) para que la cabeza apunte con la cámara ya actualizada.
-/// </summary>
+
+// UNA sola cámara con dos perfiles (isométrico y al hombro) y una mezcla suave entre ellos (no hay cortes).
+
+// Por qué una cámara y no dos: con dos habría que cambiar el tag MainCamera y el AudioListener en cada cambio,
+// y todo lo que usa Camera.main (movimiento, apuntado de la cabeza, rueda, carteles) podría apuntar a la cámara
+// equivocada. Aquí se interpolan posición, rotación y FOV de la misma cámara, así que la transición es continua.
+
+// ISOMÉTRICO: ángulo fijo (Iso Yaw / Iso Pitch), seguimiento suave y ALTURA ajustable con la rueda del mouse
+// (entre Iso Min Height e Iso Max Height). Sube o baja la cámara manteniendo el ángulo.
+// Para el aspecto isométrico se usa perspectiva con FOV estrecho (la proyección ortográfica no se puede mezclar
+// con la de perspectiva sin un salto). Un FOV de 20–30 se ve casi plano.
+
+// AL HOMBRO: el mouse gira la cámara; está desplazada hacia un hombro (X cambia de hombro) y se acerca si hay una pared.
+
+// SETUP: este script en el objeto Camera (NO hijo del jugador); arrastra al jugador a 'Target'.
+// El componente Camera debe estar en Projection = Perspective (el script lo fuerza al iniciar).
+
+// Cursor: libre (visible) en isométrico, capturado al hombro, y siempre libre mientras GameplayInput.IsBlocked.
+// Corre antes que PlayerLightController ([DefaultExecutionOrder]) para que la cabeza apunte con la cámara ya actualizada.
 [RequireComponent(typeof(Camera))]
 [DefaultExecutionOrder(50)]
 public class ShoulderCameraController : MonoBehaviour
@@ -116,15 +115,15 @@ public class ShoulderCameraController : MonoBehaviour
     private float _lastYaw;
     private float _lastPitch;
 
-    /// <summary>Vista a la que se está yendo (o en la que está).</summary>
+    //Vista a la que se está yendo (o en la que está)
     public CameraViewMode Mode => _targetMode;
     public bool IsTransitioning => !Mathf.Approximately(_blend, _targetMode == CameraViewMode.Shoulder ? 1f : 0f);
-    /// <summary>Giro horizontal actual de la cámara (grados).</summary>
+    //Giro horizontal actual de la cámara (grados)
     public float Yaw => _lastYaw;
     public float Pitch => _lastPitch;
-    /// <summary>true en isométrico: la cabeza apunta hacia el cursor en vez de a la cruz del centro.</summary>
+    //true en isométrico: la cabeza apunta hacia el cursor en vez de a la cruz del centro
     public bool IsAimingWithMouse => _targetMode == CameraViewMode.Isometric;
-    /// <summary>true cuando la rueda del mouse la está usando la cámara (altura isométrica), para que no cambie también de luz.</summary>
+    //true cuando la rueda del mouse la está usando la cámara (altura isométrica), para que no cambie también de luz
     public bool UsesScrollWheel => _targetMode == CameraViewMode.Isometric && isoScrollAdjustsHeight;
 
     private void Awake()
@@ -194,7 +193,7 @@ public class ShoulderCameraController : MonoBehaviour
             }
         }
 
-        // --- mezcla entre vistas ---
+        // mezcla entre vistas 
         float blendGoal = _targetMode == CameraViewMode.Shoulder ? 1f : 0f;
         _blend = Mathf.MoveTowards(_blend, blendGoal, dt / transitionDuration);
         float t = Mathf.SmoothStep(0f, 1f, _blend);
@@ -282,7 +281,7 @@ public class ShoulderCameraController : MonoBehaviour
         Cursor.visible = true;
     }
 
-    /// <summary>Recoloca la cámara detrás del jugador (ej: tras un respawn o una cinemática).</summary>
+    //Recoloca la cámara detrás del jugador (ej: tras un respawn o una cinemática)
     public void SnapBehindTarget()
     {
         if (target == null) return;
@@ -301,7 +300,7 @@ public class ShoulderCameraController : MonoBehaviour
         Gizmos.DrawWireSphere(pivot, 0.12f);
         GizmoDraw.Label(pivot + Vector3.up * 0.2f, "Pivote cámara", Color.yellow);
 
-        // --- Isométrico (naranja): posición con la altura actual y los límites min/max ---
+        //  Isométrico (naranja): posición con la altura actual y los límites min/max 
         Quaternion isoRot = Quaternion.Euler(isoPitch, isoYaw, 0f);
         Vector3 isoBack = isoRot * Vector3.back;
         float sin = Mathf.Max(0.05f, Mathf.Sin(isoPitch * Mathf.Deg2Rad));
@@ -314,7 +313,7 @@ public class ShoulderCameraController : MonoBehaviour
         Gizmos.DrawLine(pivot + isoBack * (isoMinHeight / sin), pivot + isoBack * (isoMaxHeight / sin));
         GizmoDraw.Label(isoPos + Vector3.up * 0.4f, $"Isométrica: altura {h:0.#} m ({isoMinHeight:0.#}–{isoMaxHeight:0.#})", orange);
 
-        // --- Al hombro (blanco / cian / rojo) ---
+        //  Al hombro (blanco / cian / rojo)
         float yaw = Application.isPlaying ? _yaw : target.eulerAngles.y;
         float pitch = Application.isPlaying ? _pitch : shoulderStartPitch;
         float shoulder = Application.isPlaying ? _currentShoulder : shoulderOffset;

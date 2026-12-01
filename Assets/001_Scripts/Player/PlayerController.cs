@@ -3,30 +3,30 @@ using UnityEngine;
 
 public enum PlayerMoveState { Idle, Walk, Crouch, CrouchWalk, Run }
 
-/// <summary>
-/// Controlador de movimiento en tercera persona (cámara al hombro). Conecta input ->
-/// CharacterController y -> Animator.
-///
-/// Movimiento: WASD RELATIVO A LA CÁMARA (W = hacia donde mira la cámara en el plano del suelo).
-/// El personaje rota visualmente hacia donde camina. La CABEZA linterna apunta aparte, a donde
-/// mira la mira de la cámara (ver PlayerLightController), así puedes caminar en una dirección
-/// e iluminar otra.
-///
-/// PARÁMETROS DEL ANIMATOR (todos opcionales: si no existen, simplemente se ignoran):
-///   Bool  "IsMoving"            true mientras se desplaza
-///   Bool  "IsCrouching"         true mientras se mantiene la tecla de agachado
-///   Float "Speed"               0 / 0.5 / 1 (para un Blend Tree)
-///   Float "MoveSpeedMultiplier" 1 normal, sube al correr (conéctalo al 'Speed' del estado Walk)
-///   Trigger "PickUpObject"      lo dispara WorldItemPickup.Collect()
-///   Trigger "DropHead"          lo dispara PlayerLightController al soltar la cabeza
-///   Trigger "AttachHead"        lo dispara PlayerLightController al recogerla
-/// </summary>
-/// <summary>Hacia dónde mira el CUERPO del personaje.</summary>
+
+// Controlador de movimiento en tercera persona (cámara al hombro). Conecta input ->
+// CharacterController y -> Animator.
+
+// Movimiento: WASD RELATIVO A LA CÁMARA (W = hacia donde mira la cámara en el plano del suelo).
+// El personaje rota visualmente hacia donde camina. La CABEZA linterna apunta aparte, a donde
+// mira la mira de la cámara (ver PlayerLightController), así puedes caminar en una dirección
+// e iluminar otra.
+
+// PARÁMETROS DEL ANIMATOR (todos opcionales: si no existen, simplemente se ignoran):
+//   Bool  "IsMoving"            true mientras se desplaza
+//   Bool  "IsCrouching"         true mientras se mantiene la tecla de agachado
+//   Float "Speed"               0 / 0.5 / 1 (para un Blend Tree)
+//   Float "MoveSpeedMultiplier" 1 normal, sube al correr (conéctalo al 'Speed' del estado Walk)
+//   Trigger "PickUpObject"      lo dispara WorldItemPickup.Collect()
+//   Trigger "DropHead"          lo dispara PlayerLightController al soltar la cabeza
+//   Trigger "AttachHead"        lo dispara PlayerLightController al recogerla
+
+//Hacia dónde mira el CUERPO del personaje
 public enum BodyFacing
 {
-    /// <summary>Gira hacia donde camina (clásico de exploración; con tu clip de Walk hacia adelante se ve natural).</summary>
+    //Gira hacia donde camina (clásico de exploración; con tu clip de Walk hacia adelante se ve natural)
     MovementDirection,
-    /// <summary>Siempre mira hacia donde mira la cámara (estilo shooter al hombro). Caminar de lado/atrás es "strafe": necesita clips de strafe para verse bien.</summary>
+    //Siempre mira hacia donde mira la cámara (estilo shooter al hombro). Caminar de lado/atrás es "strafe": necesita clips de strafe para verse bien
     CameraDirection,
 }
 
@@ -92,7 +92,7 @@ public class PlayerController : MonoBehaviour
 
     public bool IsGrounded => _controller != null && _controller.isGrounded;
 
-    /// <summary>True si el cuerpo siempre mira hacia donde mira la cámara (ver BodyFacing).</summary>
+    //True si el cuerpo siempre mira hacia donde mira la cámara (ver BodyFacing)
     public bool FacesCamera => bodyFacing == BodyFacing.CameraDirection;
 
     private void Awake()
@@ -149,36 +149,36 @@ public class PlayerController : MonoBehaviour
 
     private void HandleMovement()
     {
-        ResolveCamera();
-        bool blocked = GameplayInput.IsBlocked;
-        float h = blocked ? 0f : Input.GetAxisRaw("Horizontal");
-        float v = blocked ? 0f : Input.GetAxisRaw("Vertical");
-        Vector3 inputDir = new Vector3(h, 0f, v);
-        inputDir = Vector3.ClampMagnitude(inputDir, 1f);
+        ResolveCamera();// reintenta si la cámara no estaba lista en Awake
+        bool blocked = GameplayInput.IsBlocked;// bloquea todo el movimiento y salto si un diálogo/menú está activo
+        float h = blocked ? 0f : Input.GetAxisRaw("Horizontal");// -1 = izquierda, 1 = derecha
+        float v = blocked ? 0f : Input.GetAxisRaw("Vertical");// -1 = atrás, 1 = adelante
+        Vector3 inputDir = new Vector3(h, 0f, v);// sin normalizar: permite detectar si el jugador está pulsando una dirección aunque no se mueva (ej: pared delante)
+        inputDir = Vector3.ClampMagnitude(inputDir, 1f);// evita que diagonal sea más rápido que recto
 
-        bool isMoving = inputDir.sqrMagnitude > 0.01f;
+        bool isMoving = inputDir.sqrMagnitude > 0.01f;// si el jugador está pulsando alguna dirección (aunque no se mueva por un obstáculo)
 
         // Determinar estado de movimiento actual
         if (!isMoving)
         {
-            _currentState = _isCrouching ? PlayerMoveState.Crouch : PlayerMoveState.Idle;
+            _currentState = _isCrouching ? PlayerMoveState.Crouch : PlayerMoveState.Idle;// si no se mueve, el estado es Idle o Crouch según la tecla de agachado
         }
         else if (_isCrouching)
         {
-            _currentState = PlayerMoveState.CrouchWalk;
+            _currentState = PlayerMoveState.CrouchWalk;// si se mueve y está agachado, el estado es CrouchWalk
         }
         else if (_isRunning)
         {
-            _currentState = PlayerMoveState.Run;
+            _currentState = PlayerMoveState.Run;// si se mueve y está corriendo, el estado es Run
         }
         else
         {
-            _currentState = PlayerMoveState.Walk;
+            _currentState = PlayerMoveState.Walk;// si se mueve y no está corriendo ni agachado, el estado es Walk
         }
 
-        float currentSpeed = _currentState switch
+        float currentSpeed = _currentState switch// velocidad según el estado de movimiento
         {
-            PlayerMoveState.CrouchWalk => crouchSpeed,
+            PlayerMoveState.CrouchWalk => crouchSpeed,// agachado caminando
             PlayerMoveState.Run => runSpeed,
             PlayerMoveState.Walk => walkSpeed,
             _ => 0f,
@@ -186,22 +186,22 @@ public class PlayerController : MonoBehaviour
 
         // WASD relativo a la cámara: W = hacia donde mira la cámara (proyectado al suelo).
         Vector3 moveDirection;
-        if (cameraTransform != null)
+        if (cameraTransform != null)// si hay cámara, proyecta el input a los ejes de la cámara
         {
-            Vector3 camForward = Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up).normalized;
+            Vector3 camForward = Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up).normalized;// proyección al plano horizontal
             Vector3 camRight = Vector3.ProjectOnPlane(cameraTransform.right, Vector3.up).normalized;
-            moveDirection = camRight * inputDir.x + camForward * inputDir.z;
+            moveDirection = camRight * inputDir.x + camForward * inputDir.z;// ejes de la cámara
         }
         else
         {
             moveDirection = new Vector3(inputDir.x, 0f, inputDir.z); // sin cámara: ejes de mundo
         }
 
-        bool grounded = _controller.isGrounded;
-        float horizontalScale = grounded ? 1f : airControl;
-        _controller.Move(moveDirection.normalized * currentSpeed * horizontalScale * Time.deltaTime);
+        bool grounded = _controller.isGrounded;// true si el CharacterController está tocando el suelo
+        float horizontalScale = grounded ? 1f : airControl;// escala de velocidad horizontal en el aire (0 = sin control, 1 = igual que en el suelo)
+        _controller.Move(moveDirection.normalized * currentSpeed * horizontalScale * Time.deltaTime);// mueve el CharacterController según la dirección y velocidad calculadas
 
-        // --- Salto: con "coyote time" (margen tras salir de un borde) y "jump buffer" (pulsar justo antes de aterrizar) ---
+        //Salto: con "coyote time" (margen tras salir de un borde) y "jump buffer" (pulsar justo antes de aterrizar)
         _coyoteTimer = grounded ? coyoteTime : _coyoteTimer - Time.deltaTime;
         if (!blocked && Input.GetKeyDown(jumpKey)) _jumpBufferTimer = jumpBufferTime;
         else _jumpBufferTimer -= Time.deltaTime;
@@ -215,7 +215,7 @@ public class PlayerController : MonoBehaviour
             _velocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity); // v = sqrt(2·g·h): llega justo a 'jumpHeight'
             _jumpBufferTimer = 0f;
             _coyoteTimer = 0f;
-            if (animator != null && HasParam(JumpTrigger)) animator.SetTrigger(JumpTrigger);
+            if (animator != null && HasParam(JumpTrigger)) animator.SetTrigger(JumpTrigger);// activa el trigger Jump del Animator
         }
 
         _velocity.y += gravity * Time.deltaTime;
@@ -223,14 +223,14 @@ public class PlayerController : MonoBehaviour
 
         // Orientación del cuerpo
         Vector3 facingDir = Vector3.zero;
-        if (bodyFacing == BodyFacing.CameraDirection)
+        if (bodyFacing == BodyFacing.CameraDirection)// si el cuerpo siempre mira hacia donde mira la cámara
         {
             if (cameraTransform != null && !blocked)
-                facingDir = Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up);
+                facingDir = Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up);// proyección al plano horizontal
         }
-        else if (isMoving)
+        else if (isMoving)// si se está moviendo, el cuerpo mira en la dirección del movimiento
         {
-            facingDir = moveDirection;
+            facingDir = moveDirection;// no normalizado: permite detectar si el jugador está pulsando una dirección aunque no se mueva 
         }
 
         if (facingDir.sqrMagnitude > 0.0001f)
@@ -245,7 +245,7 @@ public class PlayerController : MonoBehaviour
     {
         if (animator == null) return;
 
-        bool isMoving = _currentState == PlayerMoveState.Walk
+        bool isMoving = _currentState == PlayerMoveState.Walk // true si el personaje se está moviendo (para el parámetro IsMoving del Animator)
                      || _currentState == PlayerMoveState.CrouchWalk
                      || _currentState == PlayerMoveState.Run;
 
@@ -259,33 +259,32 @@ public class PlayerController : MonoBehaviour
             _ => 0f,
         };
 
-        // Solo tiene efecto si conectaste 'MoveSpeedMultiplier' como el 'Speed' del
-        // estado 'Walk' en el Animator (ver comentario de la clase) — así reusás el
-        // mismo clip para Run sin necesitar uno dedicado.
+        
         float runMultiplier = _currentState == PlayerMoveState.Run ? runAnimSpeedMultiplier : 1f;
+        // multiplicador de velocidad de animación al correr (para el parámetro MoveSpeedMultiplier del Animator)
 
-        if (HasParam(SpeedParam)) animator.SetFloat(SpeedParam, speedValue, 0.1f, Time.deltaTime); // damped para transición suave
-        if (HasParam(IsMovingParam)) animator.SetBool(IsMovingParam, isMoving);
-        if (HasParam(IsCrouchingParam)) animator.SetBool(IsCrouchingParam, _isCrouching);
-        if (HasParam(IsGroundedParam)) animator.SetBool(IsGroundedParam, _controller.isGrounded);
-        if (HasParam(MoveSpeedMultiplierParam)) animator.SetFloat(MoveSpeedMultiplierParam, runMultiplier);
+        if (HasParam(SpeedParam)) animator.SetFloat(SpeedParam, speedValue, 0.1f, Time.deltaTime); // suaviza la transición del parámetro Speed del Animator
+        if (HasParam(IsMovingParam)) animator.SetBool(IsMovingParam, isMoving);// actualiza el parámetro IsMoving del Animator
+        if (HasParam(IsCrouchingParam)) animator.SetBool(IsCrouchingParam, _isCrouching);// actualiza el parámetro IsCrouching del Animator
+        if (HasParam(IsGroundedParam)) animator.SetBool(IsGroundedParam, _controller.isGrounded);// actualiza el parámetro IsGrounded del Animator
+        if (HasParam(MoveSpeedMultiplierParam)) animator.SetFloat(MoveSpeedMultiplierParam, runMultiplier);// actualiza el parámetro MoveSpeedMultiplier del Animator
     }
 
     public PlayerMoveState CurrentState => _currentState;
 
-    /// <summary>Llamado por WorldItemPickup.Collect() al recoger un item.</summary>
+    //Llamado por WorldItemPickup.Collect() al recoger un item
     public void PlayPickUpAnimation()
     {
         if (animator != null && HasParam(PickUpObjectTrigger)) animator.SetTrigger(PickUpObjectTrigger);
     }
 
-    /// <summary>Llamado por PlayerLightController al soltar la cabeza.</summary>
+    //Llamado por PlayerLightController al soltar la cabeza
     public void PlayDropHeadAnimation()
     {
         if (animator != null && HasParam(DropHeadTrigger)) animator.SetTrigger(DropHeadTrigger);
     }
 
-    /// <summary>Llamado por PlayerLightController al recoger la cabeza.</summary>
+    //Llamado por PlayerLightController al recoger la cabeza
     public void PlayAttachHeadAnimation()
     {
         if (animator != null && HasParam(AttachHeadTrigger)) animator.SetTrigger(AttachHeadTrigger);
