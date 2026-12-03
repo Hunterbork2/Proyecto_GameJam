@@ -23,6 +23,8 @@ public class WallFadeSystem : MonoBehaviour
     [SerializeField] private float fadedAlpha = 0.25f;
     [SerializeField] private float fadeSpeed = 6f;
 
+    [SerializeField] private float alphaTarget =1f;
+
     private Dictionary<Renderer, Material[]> _originalMaterialsCache = new Dictionary<Renderer, Material[]>();
     private HashSet<Renderer> _currentlyFaded = new HashSet<Renderer>();
     private HashSet<Renderer> _hitThisFrame = new HashSet<Renderer>();
@@ -96,7 +98,7 @@ public class WallFadeSystem : MonoBehaviour
         {
             if (_currentlyFaded.Contains(rend)) continue;
 
-            bool fullyRestored = SetAlpha(rend, 1f, fadeSpeed * Time.deltaTime);
+            bool fullyRestored = SetAlpha(rend, alphaTarget, fadeSpeed * Time.deltaTime);
             if (fullyRestored)
             {
                 _originalMaterialsCache.Remove(rend);

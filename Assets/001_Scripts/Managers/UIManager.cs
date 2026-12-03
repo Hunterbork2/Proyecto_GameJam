@@ -53,6 +53,7 @@ public class UIManager : SceneSingleton<UIManager>
     private bool _lightOn = true;
     private Color _indicatorRgb = Color.white;
     private Coroutine _messageRoutine;
+    private WaitForSecondsRealtime MessageWait;
 
     protected override void Awake()
     {
