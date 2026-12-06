@@ -26,8 +26,11 @@ Shader "Hidden/Investigator/LightRevealAccumulate"
             #include "LightRevealCommon.hlsl"
 
             sampler2D _MainTex;
-            float4 _LRG_MapRect;   // xy = esquina mínima (X,Z) del mapa en el mundo, zw = tamaño (metros)
-            float _LRG_MapY;       // altura del plano del suelo (las distancias al haz se miden a esta altura)
+            // El mapa es un RECTÁNGULO en el espacio, de orientación cualquiera: punto del texel = origen + derecha·u + arriba·v.
+            // Para el suelo: origen = esquina (X, Y del suelo, Z), derecha = (tamaño,0,0), arriba = (0,0,tamaño). Para una pared: sus propios ejes.
+            float4 _AccOrigin;
+            float4 _AccRight;
+            float4 _AccUp;
 
             float _AccDt;          // segundos de este frame
             float _FadeIn;
@@ -53,11 +56,10 @@ Shader "Hidden/Investigator/LightRevealAccumulate"
             {
                 float4 prev = tex2D(_MainTex, i.uv);
 
-                float3 wp = float3(_LRG_MapRect.x + i.uv.x * _LRG_MapRect.z,
-                                   _LRG_MapY,
-                                   _LRG_MapRect.y + i.uv.y * _LRG_MapRect.w);
+                float3 wp = _AccOrigin.xyz + _AccRight.xyz * i.uv.x + _AccUp.xyz * i.uv.y;
 
-                float noise = (LRG_ValueNoise(wp.xz * _NoiseScale) - 0.5) * _NoiseStrength;
+                // Ruido con las tres coordenadas: una pared (X o Z constante) también tiene el borde irregular.
+                float noise = (LRG_ValueNoise(wp.xz * _NoiseScale + wp.yy * (_NoiseScale * 0.71)) - 0.5) * _NoiseStrength;
 
                 float mask = 0.0;
                 float best = 0.0;

@@ -2630,8 +2630,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LightRevealSurfaceMap
   size: {x: 4, y: 3}
-  targets:
-  - {fileID: 306964600}
+  targets: []
   resolution: 512
   fadeInSeconds: 0.35
   holdSeconds: 3
