@@ -10,11 +10,17 @@ Shader "Investigator/LightRevealGround"
     // zona sube mientras la toca el haz y baja sola después. Los tiempos y el tamaño del mapa se ajustan en el
     // LightRevealDriver, no aquí. Sin driver (o con 'Use Ground Memory' apagado) cae a un modo directo, sin memoria.
     //
+    // SUELO O PARED: el selector "Origen de la luz" (_RevealSource) decide cómo se mide la luz sobre ESTA superficie:
+    //   Suelo con mapa     -> lee el mapa visto desde arriba del LightRevealDriver (gradual, con memoria). SOLO sirve para suelos horizontales.
+    //   Directo 3D         -> mide el haz en el punto REAL de cada píxel: funciona en paredes, techos y cualquier ángulo (instantáneo, sin memoria).
+    //   Mapa propio        -> como el anterior pero con memoria gradual, usando un LightRevealSurfaceMap colocado sobre la pared.
+    //
     // Limitación: el shader NO sabe de paredes (mide cono + distancia sobre un plano). La oclusión real
     // (¿hay una pared en medio?) la resuelve LightEmitter para la lógica de Illuminable.
 
     Properties
     {
+        [Enum(Suelo con mapa,0,Directo 3D,1,Mapa propio,2)] _RevealSource ("Origen de la luz: suelo, cualquier superficie o pared con memoria", Float) = 0
         _BaseMap ("Textura base", 2D) = "white" {}
         _UnlitColor ("Tinte de las zonas sin luz", Color) = (0.55, 0.6, 0.7, 1)
         _UnlitBrightness ("Brillo de las zonas sin luz", Range(0, 1)) = 0.2
@@ -32,7 +38,9 @@ Shader "Investigator/LightRevealGround"
         [Header(Tinta oculta)]
         _HiddenMap ("Mapa de tinta oculta (canal R = mascara)", 2D) = "black" {}
         _HiddenMapModeId ("ID del tipo de luz que la revela (LightModeSO.shaderId)", Float) = 1
-        _HiddenColor ("Color de la tinta oculta", Color) = (0.65, 0.3, 1, 1)
+        _HiddenColor ("Color de la tinta oculta (su Alpha = opacidad de la tinta)", Color) = (0.65, 0.3, 1, 1)
+        [Enum(Aditiva,0,Mezcla,1)] _HiddenBlendMode ("Como se aplica la tinta", Float) = 0
+        [Toggle] _HiddenIndependentAlpha ("La tinta se ve aunque el suelo sea translucido", Float) = 1
         _HiddenIntensity ("Intensidad de la tinta oculta", Range(0, 4)) = 2
 
         [Header(Solo modo directo sin memoria)]
@@ -40,6 +48,13 @@ Shader "Investigator/LightRevealGround"
         _DirectNoiseScale ("Escala del ruido", Float) = 3.0
         _DirectNoiseStrength ("Fuerza del ruido", Range(0, 1)) = 0.35
         _DirectNearGlowRadius ("Halo alrededor de la fuente (m)", Float) = 1.5
+
+        // Los pone LightRevealSurfaceMap por script (modo "Mapa propio"). No tocar.
+        [HideInInspector] _SurfMap ("", 2D) = "black" {}
+        [HideInInspector] _SurfOrigin ("", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _SurfRight ("", Vector) = (1, 0, 0, 0)
+        [HideInInspector] _SurfUp ("", Vector) = (0, 1, 0, 0)
+        [HideInInspector] _SurfMapEnabled ("", Float) = 0
 
         [Header(Transparencia)]
         _Alpha ("Opacidad global", Range(0, 1)) = 1.0
@@ -94,6 +109,10 @@ Shader "Investigator/LightRevealGround"
             // Mapa de memoria (global, lo asigna LightRevealDriver)
             TEXTURE2D(_LRG_Map);
             SAMPLER(sampler_LRG_Map);
+
+            // Mapa propio de esta pared (por renderer, lo asigna LightRevealSurfaceMap)
+            TEXTURE2D(_SurfMap);
+            SAMPLER(sampler_SurfMap);
             float4 _LRG_MapRect;
             float _LRG_MapEnabled;
 
@@ -106,10 +125,17 @@ Shader "Investigator/LightRevealGround"
                 float _LitTintMode;
                 float4 _LitCustomColor;
                 float _LitAlpha;
+                float _RevealSource;
+                float4 _SurfOrigin;
+                float4 _SurfRight;
+                float4 _SurfUp;
+                float _SurfMapEnabled;
                 float _RimWidth;
                 float _RimIntensity;
                 float _HiddenMapModeId;
                 float4 _HiddenColor;
+                float _HiddenBlendMode;
+                float _HiddenIndependentAlpha;
                 float _HiddenIntensity;
                 float _DirectEdgeFeather;
                 float _DirectNoiseScale;
@@ -141,13 +167,34 @@ Shader "Investigator/LightRevealGround"
                 float hiddenReveal = 0.0;
                 half3 tint = half3(1, 1, 1);
 
-                if (_LRG_MapEnabled > 0.5)
+                // De dónde sale la luz de ESTA superficie (ver la cabecera del shader).
+                bool useGroundMap = _RevealSource < 0.5 && _LRG_MapEnabled > 0.5;
+                bool useSurfMap = _RevealSource > 1.5 && _SurfMapEnabled > 0.5;
+
+                float4 state = float4(0, 0, 0, 0);
+                bool hasState = false;
+
+                if (useGroundMap)
                 {
-                    // --- Con memoria: se lee el mapa visto desde arriba ---
+                    // --- Suelo con memoria: se lee el mapa visto desde arriba (plano horizontal) ---
                     float2 mapUV = (IN.worldPos.xz - _LRG_MapRect.xy) / max(_LRG_MapRect.zw, 0.0001);
                     float inside = step(0.0, mapUV.x) * step(mapUV.x, 1.0) * step(0.0, mapUV.y) * step(mapUV.y, 1.0);
-                    float4 state = SAMPLE_TEXTURE2D_LOD(_LRG_Map, sampler_LRG_Map, saturate(mapUV), 0) * inside;
+                    state = SAMPLE_TEXTURE2D_LOD(_LRG_Map, sampler_LRG_Map, saturate(mapUV), 0) * inside;
+                    hasState = true;
+                }
+                else if (useSurfMap)
+                {
+                    // --- Pared con memoria: el mapa propio está orientado sobre la pared (plano arbitrario) ---
+                    float3 d = IN.worldPos - _SurfOrigin.xyz;
+                    float2 mapUV = float2(dot(d, _SurfRight.xyz) / max(dot(_SurfRight.xyz, _SurfRight.xyz), 0.0001),
+                                          dot(d, _SurfUp.xyz) / max(dot(_SurfUp.xyz, _SurfUp.xyz), 0.0001));
+                    float inside = step(0.0, mapUV.x) * step(mapUV.x, 1.0) * step(0.0, mapUV.y) * step(mapUV.y, 1.0);
+                    state = SAMPLE_TEXTURE2D_LOD(_SurfMap, sampler_SurfMap, saturate(mapUV), 0) * inside;
+                    hasState = true;
+                }
 
+                if (hasState)
+                {
                     reveal = saturate(state.r);
                     int modeIndex = (int)clamp(round(state.b), 0.0, (float)(MAX_LIGHTS - 1));
                     tint = _LRG_ModeColors[modeIndex].rgb;
@@ -155,8 +202,8 @@ Shader "Investigator/LightRevealGround"
                 }
                 else
                 {
-                    // --- Sin memoria: se evalúan los haces directamente (reacción instantánea) ---
-                    float noise = (LRG_ValueNoise(IN.worldPos.xz * _DirectNoiseScale) - 0.5) * _DirectNoiseStrength;
+                    // --- Directo 3D (o sin mapa): se mide el haz en el PUNTO REAL del píxel: sirve en suelo, pared o techo ---
+                    float noise = (LRG_ValueNoise(IN.worldPos.xz * _DirectNoiseScale + IN.worldPos.yy * (_DirectNoiseScale * 0.71)) - 0.5) * _DirectNoiseStrength;
                     half3 tintSum = half3(0, 0, 0);
                     float weightSum = 0.0;
 
@@ -192,10 +239,17 @@ Shader "Investigator/LightRevealGround"
 
                 // Tinta oculta: solo asoma bajo el tipo de luz correcto.
                 float ink = SAMPLE_TEXTURE2D(_HiddenMap, sampler_HiddenMap, IN.uvHidden).r * hiddenReveal;
-                finalColor += _HiddenColor.rgb * _HiddenIntensity * saturate(ink);
+                // La OPACIDAD de la tinta es el Alpha de _HiddenColor, independiente de la opacidad de las zonas con y sin luz.
+                float inkAmount = saturate(ink) * _HiddenColor.a;
+                half3 inkColor = _HiddenColor.rgb * _HiddenIntensity;
+                if (_HiddenBlendMode > 0.5) finalColor = lerp(finalColor, inkColor, inkAmount); // Mezcla: pintada encima del suelo
+                else finalColor += inkColor * inkAmount;                                        // Aditiva: brilla (como antes)
 
                 // Opacidad: la de la zona sin luz se mezcla con la de la zona con luz según cuánto esté revelada.
                 float alpha = _Alpha * baseTex.a * lerp(_UnlitColor.a, _LitAlpha, reveal);
+
+                // Con 'translucido' el suelo puede ser casi transparente y la tinta aun asi se ve con SU opacidad: nunca queda más tenue que ella.
+                if (_HiddenIndependentAlpha > 0.5) alpha = max(alpha, inkAmount * _Alpha);
                 return half4(finalColor, alpha);
             }
             ENDHLSL
