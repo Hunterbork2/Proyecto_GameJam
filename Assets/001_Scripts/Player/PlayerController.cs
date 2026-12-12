@@ -21,6 +21,9 @@ public enum PlayerMoveState { Idle, Walk, Crouch, CrouchWalk, Run }
 //   Trigger "DropHead"          lo dispara PlayerLightController al soltar la cabeza
 //   Trigger "AttachHead"        lo dispara PlayerLightController al recogerla
 
+// VISTA ISOMÉTRICA: con 'Face Aim In Isometric' el personaje gira hacia donde apunta la luz (el cursor del mouse), sea cual sea su dirección de
+// movimiento. Solo en isométrica: en la vista al hombro sigue mandando 'Body Facing'. Gira el objeto raíz (no solo el modelo).
+
 //Hacia dónde mira el CUERPO del personaje
 public enum BodyFacing
 {
@@ -62,6 +65,16 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private BodyFacing bodyFacing = BodyFacing.MovementDirection;
     [SerializeField] private float rotationSmoothing = 12f;
 
+    [Header("Rotación en vista isométrica")]
+    [Tooltip("SOLO en la vista isométrica: el personaje gira hacia donde apunta la luz (el cursor), aunque camine en otra dirección. En la vista al hombro no cambia nada (sigue 'Body Facing').")]
+    [SerializeField] private bool faceAimInIsometric = true;
+    [Tooltip("Qué tan rápido gira hacia el cursor (más alto = más pegado al mouse).")]
+    [SerializeField, Min(0.1f)] private float isoFacingSmoothing = 15f;
+    [Tooltip("Altura sobre los pies del plano con el que se cruza el rayo del mouse. Pon el MISMO valor que 'Iso Aim Height' del PlayerLightController para que el cuerpo y la luz apunten exactamente al mismo punto.")]
+    [SerializeField, Min(0f)] private float isoAimHeight = 1f;
+    [Tooltip("Si el cursor está a menos de esta distancia (metros) del personaje, no gira (evita que se voltee de golpe al pasar el mouse por encima de él).")]
+    [SerializeField, Min(0f)] private float isoAimDeadZone = 0.3f;
+
     [Header("Input")]
     [SerializeField] private KeyCode crouchKey = KeyCode.LeftControl;
     [SerializeField] private KeyCode runKey = KeyCode.LeftShift;
@@ -70,6 +83,8 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private Animator animator;
     [Tooltip("Transform de la cámara que define 'adelante'. Si lo dejas vacío usa Camera.main.")]
     [SerializeField] private Transform cameraTransform;
+    [Tooltip("La cámara de dos vistas (para saber si estamos en isométrica). Si lo dejas vacío se busca en la cámara.")]
+    [SerializeField] private ShoulderCameraController cameraController;
 
     private CharacterController _controller;
     private PlayerMoveState _currentState = PlayerMoveState.Idle;
@@ -79,6 +94,7 @@ public class PlayerController : MonoBehaviour
     private float _coyoteTimer;
     private float _jumpBufferTimer;
     private HashSet<int> _animatorParamHashes;
+    private Camera _camera;
 
     private static readonly int SpeedParam = Animator.StringToHash("Speed");
     private static readonly int IsMovingParam = Animator.StringToHash("IsMoving");
@@ -107,6 +123,12 @@ public class PlayerController : MonoBehaviour
     private void ResolveCamera()
     {
         if (cameraTransform == null && Camera.main != null) cameraTransform = Camera.main.transform;
+
+        if (cameraTransform != null)
+        {
+            if (_camera == null) _camera = cameraTransform.GetComponent<Camera>();
+            if (cameraController == null) cameraController = cameraTransform.GetComponent<ShoulderCameraController>();
+        }
     }
 
     // Unity tira una excepción (no solo un warning) si le mandás SetFloat/SetBool/
@@ -223,7 +245,16 @@ public class PlayerController : MonoBehaviour
 
         // Orientación del cuerpo
         Vector3 facingDir = Vector3.zero;
-        if (bodyFacing == BodyFacing.CameraDirection)// si el cuerpo siempre mira hacia donde mira la cámara
+        float facingSmoothing = rotationSmoothing;
+
+        // Vista isométrica: el cuerpo mira hacia donde apunta la luz (el cursor), con independencia de hacia dónde camine.
+        bool aimFacing = faceAimInIsometric && cameraController != null && cameraController.Mode == CameraViewMode.Isometric;
+        if (aimFacing)
+        {
+            facingSmoothing = isoFacingSmoothing;
+            if (!blocked && TryGetIsoAimDirection(out Vector3 aimDir)) facingDir = aimDir;
+        }
+        else if (bodyFacing == BodyFacing.CameraDirection)// si el cuerpo siempre mira hacia donde mira la cámara
         {
             if (cameraTransform != null && !blocked)
                 facingDir = Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up);// proyección al plano horizontal
@@ -237,8 +268,27 @@ public class PlayerController : MonoBehaviour
         {
             Quaternion targetRotation = Quaternion.LookRotation(facingDir.normalized);
             transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation,
-                1f - Mathf.Exp(-rotationSmoothing * Time.deltaTime));
+                1f - Mathf.Exp(-facingSmoothing * Time.deltaTime));
         }
+    }
+
+    // Dirección horizontal desde el personaje hasta el punto del mundo al que apunta el cursor (el mismo cálculo que usa la luz en isométrica:
+    // el rayo del mouse se cruza con un plano horizontal a la altura del torso). Devuelve false si no hay un punto fiable.
+    private bool TryGetIsoAimDirection(out Vector3 direction)
+    {
+        direction = Vector3.zero;
+        if (_camera == null) return false;
+
+        Ray ray = _camera.ScreenPointToRay(Input.mousePosition);
+        var plane = new Plane(Vector3.up, new Vector3(0f, transform.position.y + isoAimHeight, 0f));
+        if (!plane.Raycast(ray, out float enter)) return false; // el cursor mira por encima del horizonte
+
+        Vector3 flat = ray.GetPoint(enter) - transform.position;
+        flat.y = 0f;
+        if (flat.sqrMagnitude < isoAimDeadZone * isoAimDeadZone) return false;
+
+        direction = flat;
+        return true;
     }
 
     private void UpdateAnimator()
