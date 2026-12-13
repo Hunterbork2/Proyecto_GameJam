@@ -62,7 +62,8 @@ public class LowChargeFlicker : MonoBehaviour
         // El parpadeo por defecto es sobre el componente Light del LightEmitter: si no tiene uno asignado no habría nada que parpadear.
         if (playerLight != null && playerLight.Emitter != null && !playerLight.Emitter.HasUnityLight)
         {
-            Debug.LogWarning("[LowChargeFlicker] El LightEmitter no tiene un 'Unity Light' asignado, así que no hay intensidad que bajar y el parpadeo no se verá. " +
+            Debug.LogWarning("[LowChargeFlicker] El LightEmitter no tiene un 'Unity Light' asignado, así que la luz real no parpadeará " +
+                             "(el cono de SpotlightConeVisual sí, si lo usas). " +
                              "Arrastra el Light (Spot) al campo 'Unity Light' del LightEmitter.", this);
         }
     }
