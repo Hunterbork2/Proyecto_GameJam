@@ -1,29 +1,28 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Una fuente de luz "lógica": un cono con rango, ángulo y TIPO (LightModeSO).
-/// Va en la cabeza linterna, tanto puesta en el personaje como suelta en el suelo —
-/// es el mismo componente, así que la cabeza dejada en un rincón sigue iluminando.
-///
-/// No dibuja nada por sí sola: opcionalmente sincroniza un Light (Spot) de Unity para
-/// que se vea, y LightRevealDriver empuja sus datos al shader del suelo. Lo que sí hace
-/// es responder a la pregunta que les importa a los Illuminable: "¿me estás iluminando?".
-/// </summary>
-/// <summary>De dónde sale la intensidad del Light de Unity del emisor.</summary>
+// Una fuente de luz "lógica": un cono con rango, ángulo y TIPO (LightModeSO).
+// Va en la cabeza linterna, tanto puesta en el personaje como suelta en el suelo —
+// es el mismo componente, así que la cabeza dejada en un rincón sigue iluminando.
+
+// No dibuja nada por sí sola: opcionalmente sincroniza un Light (Spot) de Unity para
+// que se vea, y LightRevealDriver empuja sus datos al shader del suelo. Lo que sí hace
+// es responder a la pregunta que les importa a los Illuminable: "¿me estás iluminando?".
+
+//De dónde sale la intensidad del Light de Unity del emisor
 public enum LightIntensitySource
 {
-    /// <summary>La del LightModeSO activo (cada tipo de luz con su intensidad).</summary>
+    //La del LightModeSO activo (cada tipo de luz con su intensidad)
     FromLightMode,
-    /// <summary>La que escribas en 'Custom Intensity' (la misma para todos los tipos de luz).</summary>
+    //La que escribas en 'Custom Intensity' (la misma para todos los tipos de luz)
     Custom,
-    /// <summary>NO se sobrescribe: se respeta la intensidad que ya tenga el Light en tu escena. (El enfoque sí la multiplica.)</summary>
+    //NO se sobrescribe: se respeta la intensidad que ya tenga el Light en tu escena. (El enfoque sí la multiplica.)</summary>
     DontTouch,
 }
 
 public class LightEmitter : MonoBehaviour
 {
-    /// <summary>Emisores encendidos ahora mismo. Illuminable y LightRevealDriver los recorren.</summary>
+    //Emisores encendidos ahora mismo. Illuminable y LightRevealDriver los recorren
     public static readonly List<LightEmitter> Active = new List<LightEmitter>();
 
     [Header("Estado inicial")]
@@ -64,20 +63,20 @@ public class LightEmitter : MonoBehaviour
     public LightModeSO Mode { get; private set; }
     public bool IsOn { get; private set; }
 
-    /// <summary>0 = haz normal, 1 = enfoque máximo. Lo mueve PlayerLightController con suavizado.</summary>
+    //0 = haz normal, 1 = enfoque máximo. Lo mueve PlayerLightController con suavizado
     public float Focus { get; private set; }
 
-    /// <summary>true si el emisor tiene un Light de Unity asignado (sin él no hay componente Light que parpadear).</summary>
+    //true si el emisor tiene un Light de Unity asignado (sin él no hay componente Light que parpadear)
     public bool HasUnityLight => unityLight != null;
 
-    /// <summary>Rango efectivo en metros (con el enfoque aplicado).</summary>
+    //Rango efectivo en metros (con el enfoque aplicado)
     public float Range => RangeOf(Mode) * (1f + FocusRangeBonus(Mode) * Focus);
-    /// <summary>Ángulo exterior efectivo del cono en grados (con el enfoque aplicado).</summary>
+    //Ángulo exterior efectivo del cono en grados (con el enfoque aplicado)
     public float SpotAngle => Mathf.Max(5f, AngleOf(Mode) * (1f - FocusAngleReduction(Mode) * Focus));
-    /// <summary>
-    /// Ángulo con el que se DETECTAN los objetos (lógica de Illuminable). Igual al normal salvo que el modo tenga
-    /// 'Focus Narrows Detection': así concentrar la luz no hace que pierdas un objeto que ya estabas iluminando.
-    /// </summary>
+    
+    // Ángulo con el que se DETECTAN los objetos (lógica de Illuminable). Igual al normal salvo que el modo tenga
+    // 'Focus Narrows Detection': así concentrar la luz no hace que pierdas un objeto que ya estabas iluminando.
+    
     public float DetectionAngle
     {
         get
@@ -86,14 +85,14 @@ public class LightEmitter : MonoBehaviour
             return SpotAngle;
         }
     }
-    /// <summary>Ángulo interior efectivo (% del exterior que define el modo).</summary>
+    //Ángulo interior efectivo (% del exterior que define el modo)
     public float InnerSpotAngle => Mode != null ? SpotAngle * Mode.innerSpotAnglePercent * 0.01f : 0f;
-    /// <summary>
-    /// Fracción de intensidad que quita AHORA el parpadeo de poca carga (LowChargeFlicker): 0 = nada, 1 = apagado del todo.
-    /// Lo lee SpotlightConeVisual para que el cono visible parpadee junto con el Light de Unity.
-    /// </summary>
+    //
+    // Fracción de intensidad que quita AHORA el parpadeo de poca carga (LowChargeFlicker): 0 = nada, 1 = apagado del todo.
+    // Lo lee SpotlightConeVisual para que el cono visible parpadee junto con el Light de Unity.
+    
     public float FlickerDim => _flickerDim;
-    /// <summary>Intensidad que se está aplicando al Light de Unity.</summary>
+    //Intensidad que se está aplicando al Light de Unity
     public float CurrentIntensity => BaseIntensity(Mode) * (1f + FocusIntensityBonus(Mode) * Focus) * (1f - _flickerDim);
 
     private float FocusRangeBonus(LightModeSO m) => m != null ? m.focusRangeBonusPercent * 0.01f : 0f;
@@ -122,10 +121,10 @@ public class LightEmitter : MonoBehaviour
     private float _flickerDim;       // 0..1: fracción de intensidad que quita el parpadeo (0 = nada, 1 = apagado del todo)
     private bool _logicSuppressed;   // solo si el parpadeo apaga del todo (dim = 1) y se pidió afectar a la lógica
 
-    /// <summary>
+    //
     /// Un segundo objeto cuyos colliders nunca bloquean este haz. PlayerLightController lo usa para que,
     /// con la cabeza suelta en el suelo, el cuerpo del jugador no tape su propia luz al pasar por delante.
-    /// </summary>
+    
     public void SetExtraIgnoreRoot(Transform root) => _extraIgnoreRoot = root;
 
     private void Awake()
@@ -148,11 +147,11 @@ public class LightEmitter : MonoBehaviour
         UpdateRegistration();
     }
 
-    /// <summary>
-    /// Atenuación temporal del parpadeo (LowChargeFlicker): quita 'dim01' (0..1) de la intensidad del Light de Unity. La luz sigue
-    /// ENCENDIDA (a menos que dim01 = 1). No cambia 'IsOn' (la voluntad del jugador, la tecla de encender/apagar). Con 'affectLogic'
-    /// y dim01 = 1 (apagado total) el emisor además deja de iluminar de verdad mientras dura.
-    /// </summary>
+    //
+    // Atenuación temporal del parpadeo (LowChargeFlicker): quita 'dim01' (0..1) de la intensidad del Light de Unity. La luz sigue
+    // ENCENDIDA (a menos que dim01 = 1). No cambia 'IsOn' (la voluntad del jugador, la tecla de encender/apagar). Con 'affectLogic'
+    // y dim01 = 1 (apagado total) el emisor además deja de iluminar de verdad mientras dura.
+    
     public void SetFlickerDim(float dim01, bool affectLogic)
     {
         _flickerDim = Mathf.Clamp01(dim01);
@@ -190,7 +189,7 @@ public class LightEmitter : MonoBehaviour
         unityLight.intensity = CurrentIntensity;
     }
 
-    /// <summary>Concentra (1) o relaja (0) el haz. Cambia rango, ángulo e intensidad según los % del LightModeSO.</summary>
+    //Concentra (1) o relaja (0) el haz. Cambia rango, ángulo e intensidad según los % del LightModeSO
     public void SetFocus(float focus01)
     {
         float f = Mathf.Clamp01(focus01);
@@ -199,11 +198,11 @@ public class LightEmitter : MonoBehaviour
         ApplyToUnityLight();
     }
 
-    /// <summary>
-    /// ¿Este haz alcanza 'point'? (dentro del rango, dentro del cono y sin pared en medio).
-    /// 'targetRoot' es el objeto que se está comprobando: sus propios colliders no cuentan como oclusión.
-    /// 'strength' devuelve 0..1 (más cerca del centro del haz y de la fuente = más fuerte).
-    /// </summary>
+    //
+    // ¿Este haz alcanza 'point'? (dentro del rango, dentro del cono y sin pared en medio).
+    // 'targetRoot' es el objeto que se está comprobando: sus propios colliders no cuentan como oclusión.
+    // 'strength' devuelve 0..1 (más cerca del centro del haz y de la fuente = más fuerte).
+    
     public bool Illuminates(Vector3 point, Transform targetRoot, out float strength, float pointRadius = 0f)
     {
         strength = 0f;

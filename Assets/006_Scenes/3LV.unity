@@ -861,7 +861,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &90817646
 Transform:
   m_ObjectHideFlags: 0
@@ -1696,7 +1696,6 @@ GameObject:
   - component: {fileID: 146826151}
   - component: {fileID: 146826150}
   - component: {fileID: 146826149}
-  - component: {fileID: 146826148}
   m_Layer: 0
   m_Name: NewRevealed (11)
   m_TagString: Untagged
@@ -1719,31 +1718,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 79208596}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
---- !u!114 &146826148
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 146826146}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2696cf3b551961e4cb8652be18595d1d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LightRevealSurfaceMap
-  size: {x: 4, y: 3}
-  targets: []
-  resolution: 512
-  fadeInSeconds: 0.35
-  holdSeconds: 3
-  fadeOutSeconds: 2
-  edgeFeather: 0.805
-  nearGlowRadius: 3.56
-  noiseScale: 3
-  noiseStrength: 0.35
-  extraActivationDistance: 2
-  accumulateShader: {fileID: 4800000, guid: 08ac16e817562524bbda1ff84ca0906d, type: 3}
-  drawGizmos: 1
 --- !u!65 &146826149
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3350,6 +3324,10 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 3
       objectReference: {fileID: 0}
+    - target: {fileID: 2409296296761118837, guid: 5fadc58745ca666428e970b224f051f4, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2686371296655153466, guid: 5fadc58745ca666428e970b224f051f4, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.8919661
@@ -3558,6 +3536,14 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 3
       objectReference: {fileID: 0}
+    - target: {fileID: 4968828851599675429, guid: 5fadc58745ca666428e970b224f051f4, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5636081897954241394, guid: 5fadc58745ca666428e970b224f051f4, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5932531579773933679, guid: 5fadc58745ca666428e970b224f051f4, type: 3}
       propertyPath: m_LocalPosition.x
       value: 19.59
@@ -3594,6 +3580,10 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 3
       objectReference: {fileID: 0}
+    - target: {fileID: 6981815692263206242, guid: 5fadc58745ca666428e970b224f051f4, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7010274219887759166, guid: 5fadc58745ca666428e970b224f051f4, type: 3}
       propertyPath: m_LocalScale.y
       value: 126.380005
@@ -3614,6 +3604,10 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 3
       objectReference: {fileID: 0}
+    - target: {fileID: 7329912908313648582, guid: 5fadc58745ca666428e970b224f051f4, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7431249682951034253, guid: 5fadc58745ca666428e970b224f051f4, type: 3}
       propertyPath: m_Enabled
       value: 0
@@ -3621,6 +3615,10 @@ PrefabInstance:
     - target: {fileID: 7509045378035794022, guid: 5fadc58745ca666428e970b224f051f4, type: 3}
       propertyPath: m_Layer
       value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 7509045378035794022, guid: 5fadc58745ca666428e970b224f051f4, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7757947547487612467, guid: 5fadc58745ca666428e970b224f051f4, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -3649,6 +3647,10 @@ PrefabInstance:
     - target: {fileID: 8691357208816717268, guid: 5fadc58745ca666428e970b224f051f4, type: 3}
       propertyPath: m_Layer
       value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8691357208816717268, guid: 5fadc58745ca666428e970b224f051f4, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8825316824169586985, guid: 5fadc58745ca666428e970b224f051f4, type: 3}
       propertyPath: m_LocalPosition.x
@@ -3716,7 +3718,6 @@ GameObject:
   - component: {fileID: 285077570}
   - component: {fileID: 285077569}
   - component: {fileID: 285077568}
-  - component: {fileID: 285077567}
   m_Layer: 0
   m_Name: NewRevealed (5)
   m_TagString: Untagged
@@ -3739,31 +3740,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 79208596}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
---- !u!114 &285077567
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 285077565}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2696cf3b551961e4cb8652be18595d1d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LightRevealSurfaceMap
-  size: {x: 4, y: 3}
-  targets: []
-  resolution: 512
-  fadeInSeconds: 0.35
-  holdSeconds: 3
-  fadeOutSeconds: 2
-  edgeFeather: 0.805
-  nearGlowRadius: 3.56
-  noiseScale: 3
-  noiseStrength: 0.35
-  extraActivationDistance: 2
-  accumulateShader: {fileID: 4800000, guid: 08ac16e817562524bbda1ff84ca0906d, type: 3}
-  drawGizmos: 1
 --- !u!65 &285077568
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3854,7 +3830,6 @@ GameObject:
   - component: {fileID: 307484107}
   - component: {fileID: 307484106}
   - component: {fileID: 307484105}
-  - component: {fileID: 307484104}
   m_Layer: 0
   m_Name: NewRevealed (3)
   m_TagString: Untagged
@@ -3877,31 +3852,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 79208596}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
---- !u!114 &307484104
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 307484102}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2696cf3b551961e4cb8652be18595d1d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LightRevealSurfaceMap
-  size: {x: 4, y: 3}
-  targets: []
-  resolution: 512
-  fadeInSeconds: 0.35
-  holdSeconds: 3
-  fadeOutSeconds: 2
-  edgeFeather: 0.805
-  nearGlowRadius: 3.56
-  noiseScale: 3
-  noiseStrength: 0.35
-  extraActivationDistance: 2
-  accumulateShader: {fileID: 4800000, guid: 08ac16e817562524bbda1ff84ca0906d, type: 3}
-  drawGizmos: 1
 --- !u!65 &307484105
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -5879,7 +5829,6 @@ GameObject:
   - component: {fileID: 437733787}
   - component: {fileID: 437733786}
   - component: {fileID: 437733785}
-  - component: {fileID: 437733784}
   m_Layer: 0
   m_Name: NewRevealed (16)
   m_TagString: Untagged
@@ -5902,31 +5851,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 79208596}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
---- !u!114 &437733784
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 437733782}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2696cf3b551961e4cb8652be18595d1d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LightRevealSurfaceMap
-  size: {x: 4, y: 3}
-  targets: []
-  resolution: 512
-  fadeInSeconds: 0.35
-  holdSeconds: 3
-  fadeOutSeconds: 2
-  edgeFeather: 0.805
-  nearGlowRadius: 3.56
-  noiseScale: 3
-  noiseStrength: 0.35
-  extraActivationDistance: 2
-  accumulateShader: {fileID: 4800000, guid: 08ac16e817562524bbda1ff84ca0906d, type: 3}
-  drawGizmos: 1
 --- !u!65 &437733785
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -7369,7 +7293,6 @@ GameObject:
   - component: {fileID: 526170391}
   - component: {fileID: 526170390}
   - component: {fileID: 526170389}
-  - component: {fileID: 526170388}
   m_Layer: 0
   m_Name: NewRevealed (12)
   m_TagString: Untagged
@@ -7392,31 +7315,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 79208596}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
---- !u!114 &526170388
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 526170386}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2696cf3b551961e4cb8652be18595d1d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LightRevealSurfaceMap
-  size: {x: 4, y: 3}
-  targets: []
-  resolution: 512
-  fadeInSeconds: 0.35
-  holdSeconds: 3
-  fadeOutSeconds: 2
-  edgeFeather: 0.805
-  nearGlowRadius: 3.56
-  noiseScale: 3
-  noiseStrength: 0.35
-  extraActivationDistance: 2
-  accumulateShader: {fileID: 4800000, guid: 08ac16e817562524bbda1ff84ca0906d, type: 3}
-  drawGizmos: 1
 --- !u!65 &526170389
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -7696,7 +7594,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &533586230
 Transform:
   m_ObjectHideFlags: 0
@@ -10062,7 +9960,6 @@ GameObject:
   - component: {fileID: 690269961}
   - component: {fileID: 690269960}
   - component: {fileID: 690269959}
-  - component: {fileID: 690269958}
   m_Layer: 0
   m_Name: NewRevealed (7)
   m_TagString: Untagged
@@ -10085,31 +9982,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 79208596}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
---- !u!114 &690269958
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 690269956}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2696cf3b551961e4cb8652be18595d1d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LightRevealSurfaceMap
-  size: {x: 4, y: 3}
-  targets: []
-  resolution: 512
-  fadeInSeconds: 0.35
-  holdSeconds: 3
-  fadeOutSeconds: 2
-  edgeFeather: 0.805
-  nearGlowRadius: 3.56
-  noiseScale: 3
-  noiseStrength: 0.35
-  extraActivationDistance: 2
-  accumulateShader: {fileID: 4800000, guid: 08ac16e817562524bbda1ff84ca0906d, type: 3}
-  drawGizmos: 1
 --- !u!65 &690269959
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -11238,7 +11110,6 @@ GameObject:
   - component: {fileID: 759254598}
   - component: {fileID: 759254597}
   - component: {fileID: 759254596}
-  - component: {fileID: 759254595}
   m_Layer: 0
   m_Name: NewRevealed (10)
   m_TagString: Untagged
@@ -11261,31 +11132,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 79208596}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 90}
---- !u!114 &759254595
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 759254593}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2696cf3b551961e4cb8652be18595d1d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LightRevealSurfaceMap
-  size: {x: 4, y: 3}
-  targets: []
-  resolution: 512
-  fadeInSeconds: 0.35
-  holdSeconds: 3
-  fadeOutSeconds: 2
-  edgeFeather: 0.805
-  nearGlowRadius: 3.56
-  noiseScale: 3
-  noiseStrength: 0.35
-  extraActivationDistance: 2
-  accumulateShader: {fileID: 4800000, guid: 08ac16e817562524bbda1ff84ca0906d, type: 3}
-  drawGizmos: 1
 --- !u!65 &759254596
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -13814,7 +13660,6 @@ GameObject:
   - component: {fileID: 1021632058}
   - component: {fileID: 1021632057}
   - component: {fileID: 1021632056}
-  - component: {fileID: 1021632055}
   m_Layer: 0
   m_Name: NewRevealed (14)
   m_TagString: Untagged
@@ -13837,31 +13682,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 79208596}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
---- !u!114 &1021632055
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1021632053}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2696cf3b551961e4cb8652be18595d1d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LightRevealSurfaceMap
-  size: {x: 4, y: 3}
-  targets: []
-  resolution: 512
-  fadeInSeconds: 0.35
-  holdSeconds: 3
-  fadeOutSeconds: 2
-  edgeFeather: 0.805
-  nearGlowRadius: 3.56
-  noiseScale: 3
-  noiseStrength: 0.35
-  extraActivationDistance: 2
-  accumulateShader: {fileID: 4800000, guid: 08ac16e817562524bbda1ff84ca0906d, type: 3}
-  drawGizmos: 1
 --- !u!65 &1021632056
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -15269,7 +15089,6 @@ GameObject:
   - component: {fileID: 1157700346}
   - component: {fileID: 1157700345}
   - component: {fileID: 1157700344}
-  - component: {fileID: 1157700343}
   m_Layer: 0
   m_Name: NewRevealed (2)
   m_TagString: Untagged
@@ -15292,31 +15111,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 79208596}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 90}
---- !u!114 &1157700343
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1157700341}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2696cf3b551961e4cb8652be18595d1d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LightRevealSurfaceMap
-  size: {x: 4, y: 3}
-  targets: []
-  resolution: 512
-  fadeInSeconds: 0.35
-  holdSeconds: 3
-  fadeOutSeconds: 2
-  edgeFeather: 0.805
-  nearGlowRadius: 3.56
-  noiseScale: 3
-  noiseStrength: 0.35
-  extraActivationDistance: 2
-  accumulateShader: {fileID: 4800000, guid: 08ac16e817562524bbda1ff84ca0906d, type: 3}
-  drawGizmos: 1
 --- !u!65 &1157700344
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -16586,7 +16380,6 @@ GameObject:
   - component: {fileID: 1238487523}
   - component: {fileID: 1238487522}
   - component: {fileID: 1238487521}
-  - component: {fileID: 1238487520}
   m_Layer: 0
   m_Name: NewRevealed (1)
   m_TagString: Untagged
@@ -16609,31 +16402,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 79208596}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
---- !u!114 &1238487520
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1238487518}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2696cf3b551961e4cb8652be18595d1d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LightRevealSurfaceMap
-  size: {x: 4, y: 3}
-  targets: []
-  resolution: 512
-  fadeInSeconds: 0.35
-  holdSeconds: 3
-  fadeOutSeconds: 2
-  edgeFeather: 0.805
-  nearGlowRadius: 3.56
-  noiseScale: 3
-  noiseStrength: 0.35
-  extraActivationDistance: 2
-  accumulateShader: {fileID: 4800000, guid: 08ac16e817562524bbda1ff84ca0906d, type: 3}
-  drawGizmos: 1
 --- !u!65 &1238487521
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -18923,7 +18691,6 @@ GameObject:
   - component: {fileID: 1358980750}
   - component: {fileID: 1358980749}
   - component: {fileID: 1358980748}
-  - component: {fileID: 1358980747}
   m_Layer: 0
   m_Name: NewRevealed (6)
   m_TagString: Untagged
@@ -18946,31 +18713,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 79208596}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
---- !u!114 &1358980747
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1358980745}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2696cf3b551961e4cb8652be18595d1d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LightRevealSurfaceMap
-  size: {x: 4, y: 3}
-  targets: []
-  resolution: 512
-  fadeInSeconds: 0.35
-  holdSeconds: 3
-  fadeOutSeconds: 2
-  edgeFeather: 0.805
-  nearGlowRadius: 3.56
-  noiseScale: 3
-  noiseStrength: 0.35
-  extraActivationDistance: 2
-  accumulateShader: {fileID: 4800000, guid: 08ac16e817562524bbda1ff84ca0906d, type: 3}
-  drawGizmos: 1
 --- !u!65 &1358980748
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -20185,7 +19927,6 @@ GameObject:
   - component: {fileID: 1445450218}
   - component: {fileID: 1445450217}
   - component: {fileID: 1445450216}
-  - component: {fileID: 1445450215}
   m_Layer: 0
   m_Name: NewRevealed (9)
   m_TagString: Untagged
@@ -20208,31 +19949,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 79208596}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
---- !u!114 &1445450215
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1445450213}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2696cf3b551961e4cb8652be18595d1d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LightRevealSurfaceMap
-  size: {x: 4, y: 3}
-  targets: []
-  resolution: 512
-  fadeInSeconds: 0.35
-  holdSeconds: 3
-  fadeOutSeconds: 2
-  edgeFeather: 0.805
-  nearGlowRadius: 3.56
-  noiseScale: 3
-  noiseStrength: 0.35
-  extraActivationDistance: 2
-  accumulateShader: {fileID: 4800000, guid: 08ac16e817562524bbda1ff84ca0906d, type: 3}
-  drawGizmos: 1
 --- !u!65 &1445450216
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -21133,7 +20849,6 @@ GameObject:
   - component: {fileID: 1491152587}
   - component: {fileID: 1491152586}
   - component: {fileID: 1491152585}
-  - component: {fileID: 1491152584}
   m_Layer: 0
   m_Name: NewRevealed (13)
   m_TagString: Untagged
@@ -21156,31 +20871,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 79208596}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
---- !u!114 &1491152584
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1491152582}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2696cf3b551961e4cb8652be18595d1d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LightRevealSurfaceMap
-  size: {x: 4, y: 3}
-  targets: []
-  resolution: 512
-  fadeInSeconds: 0.35
-  holdSeconds: 3
-  fadeOutSeconds: 2
-  edgeFeather: 0.805
-  nearGlowRadius: 3.56
-  noiseScale: 3
-  noiseStrength: 0.35
-  extraActivationDistance: 2
-  accumulateShader: {fileID: 4800000, guid: 08ac16e817562524bbda1ff84ca0906d, type: 3}
-  drawGizmos: 1
 --- !u!65 &1491152585
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -22131,7 +21821,6 @@ GameObject:
   - component: {fileID: 1576101007}
   - component: {fileID: 1576101006}
   - component: {fileID: 1576101005}
-  - component: {fileID: 1576101004}
   m_Layer: 0
   m_Name: NewRevealed (8)
   m_TagString: Untagged
@@ -22154,31 +21843,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 79208596}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
---- !u!114 &1576101004
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1576101002}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2696cf3b551961e4cb8652be18595d1d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LightRevealSurfaceMap
-  size: {x: 4, y: 3}
-  targets: []
-  resolution: 512
-  fadeInSeconds: 0.35
-  holdSeconds: 3
-  fadeOutSeconds: 2
-  edgeFeather: 0.805
-  nearGlowRadius: 3.56
-  noiseScale: 3
-  noiseStrength: 0.35
-  extraActivationDistance: 2
-  accumulateShader: {fileID: 4800000, guid: 08ac16e817562524bbda1ff84ca0906d, type: 3}
-  drawGizmos: 1
 --- !u!65 &1576101005
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -23075,7 +22739,6 @@ GameObject:
   - component: {fileID: 1651963679}
   - component: {fileID: 1651963678}
   - component: {fileID: 1651963677}
-  - component: {fileID: 1651963676}
   m_Layer: 0
   m_Name: NewRevealed (15)
   m_TagString: Untagged
@@ -23098,31 +22761,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 79208596}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
---- !u!114 &1651963676
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1651963674}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2696cf3b551961e4cb8652be18595d1d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LightRevealSurfaceMap
-  size: {x: 4, y: 3}
-  targets: []
-  resolution: 512
-  fadeInSeconds: 0.35
-  holdSeconds: 3
-  fadeOutSeconds: 2
-  edgeFeather: 0.805
-  nearGlowRadius: 3.56
-  noiseScale: 3
-  noiseStrength: 0.35
-  extraActivationDistance: 2
-  accumulateShader: {fileID: 4800000, guid: 08ac16e817562524bbda1ff84ca0906d, type: 3}
-  drawGizmos: 1
 --- !u!65 &1651963677
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -27230,7 +26868,6 @@ GameObject:
   - component: {fileID: 2076352652}
   - component: {fileID: 2076352651}
   - component: {fileID: 2076352650}
-  - component: {fileID: 2076352649}
   m_Layer: 0
   m_Name: NewRevealed (4)
   m_TagString: Untagged
@@ -27253,31 +26890,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 79208596}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
---- !u!114 &2076352649
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2076352647}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2696cf3b551961e4cb8652be18595d1d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LightRevealSurfaceMap
-  size: {x: 4, y: 3}
-  targets: []
-  resolution: 512
-  fadeInSeconds: 0.35
-  holdSeconds: 3
-  fadeOutSeconds: 2
-  edgeFeather: 0.805
-  nearGlowRadius: 3.56
-  noiseScale: 3
-  noiseStrength: 0.35
-  extraActivationDistance: 2
-  accumulateShader: {fileID: 4800000, guid: 08ac16e817562524bbda1ff84ca0906d, type: 3}
-  drawGizmos: 1
 --- !u!65 &2076352650
 BoxCollider:
   m_ObjectHideFlags: 0

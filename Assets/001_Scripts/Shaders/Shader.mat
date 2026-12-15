@@ -12,7 +12,8 @@ Material:
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
-  m_InvalidKeywords: []
+  m_InvalidKeywords:
+  - _HIDDENINDEPENDENTALPHA_ON
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
@@ -24,31 +25,42 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: 459040ca50c638548ac52b7c1b005845, type: 3}
+        m_Texture: {fileID: 2800000, guid: 5f396ca95f4f5354ab1a132a9da0fb72, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _HiddenMap:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _SurfMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _Alpha: 1
-    - _LitAlpha: 1
-    - _LitTintMode: 0
     - _DirectEdgeFeather: 0.35
     - _DirectNearGlowRadius: 1.5
     - _DirectNoiseScale: 3
     - _DirectNoiseStrength: 0.35
+    - _HiddenBlendMode: 0
+    - _HiddenIndependentAlpha: 1
     - _HiddenIntensity: 2
     - _HiddenMapModeId: 1
+    - _LitAlpha: 1
+    - _LitTintMode: 0
     - _LitTintStrength: 0.5
+    - _RevealSource: 0
     - _RimIntensity: 0.8
     - _RimWidth: 0.25
-    - _UnlitBrightness: 0.2
+    - _SurfMapEnabled: 0
+    - _UnlitBrightness: 0.465
     m_Colors:
     - _HiddenColor: {r: 0.65, g: 0.3, b: 1, a: 1}
     - _LitCustomColor: {r: 1, g: 1, b: 1, a: 1}
+    - _SurfOrigin: {r: 0, g: 0, b: 0, a: 0}
+    - _SurfRight: {r: 1, g: 0, b: 0, a: 0}
+    - _SurfUp: {r: 0, g: 1, b: 0, a: 0}
     - _UnlitColor: {r: 0.55, g: 0.6, b: 0.7, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

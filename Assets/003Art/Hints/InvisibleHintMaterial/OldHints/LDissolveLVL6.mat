@@ -25,7 +25,8 @@ Material:
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
-  m_InvalidKeywords: []
+  m_InvalidKeywords:
+  - _HIDDENINDEPENDENTALPHA_ON
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
@@ -45,6 +46,10 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _SurfMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _Alpha: 1
@@ -56,6 +61,8 @@ Material:
     - _DirectNoiseStrength: 0.35
     - _EdgeIntensity: 2.5
     - _EdgeWidth: 0.12
+    - _HiddenBlendMode: 0
+    - _HiddenIndependentAlpha: 1
     - _HiddenIntensity: 2
     - _HiddenMapModeId: 1
     - _LitAlpha: 1
@@ -65,8 +72,10 @@ Material:
     - _RadialBias: 0.25
     - _RadialSize: 1.5
     - _Reveal: 1
+    - _RevealSource: 2
     - _RimIntensity: 0.8
     - _RimWidth: 0.25
+    - _SurfMapEnabled: 0
     - _UnlitBrightness: 1
     m_Colors:
     - _AmbientColor: {r: 0.5288157, g: 0.5288157, b: 0.688, a: 1}
@@ -74,6 +83,9 @@ Material:
     - _EdgeColor: {r: 0.7, g: 0.39999998, b: 1, a: 1}
     - _HiddenColor: {r: 0.65, g: 0.29999998, b: 1, a: 1}
     - _LitCustomColor: {r: 1, g: 1, b: 1, a: 1}
+    - _SurfOrigin: {r: 0, g: 0, b: 0, a: 0}
+    - _SurfRight: {r: 1, g: 0, b: 0, a: 0}
+    - _SurfUp: {r: 0, g: 1, b: 0, a: 0}
     - _UnlitColor: {r: 0.54999995, g: 0.6, b: 0.7, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
