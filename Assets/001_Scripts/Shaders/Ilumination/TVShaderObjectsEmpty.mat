@@ -7,14 +7,14 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: TVShaderforObjects
+  m_Name: TVShaderObjectsEmpty
   m_Shader: {fileID: 4800000, guid: ddd67b66c47c9e34db096780faa42605, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
   m_InvalidKeywords: []
   m_LightmapFlags: 4
-  m_EnableInstancingVariants: 1
+  m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
   stringTagMap: {}
@@ -25,7 +25,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: 3104f3664444d5949b1655bf4b2ad532, type: 3}
+        m_Texture: {fileID: 2800000, guid: 5f396ca95f4f5354ab1a132a9da0fb72, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _BumpMap:
@@ -90,12 +90,12 @@ Material:
     - _BlendModePreserveSpecular: 1
     - _BumpScale: 1
     - _BurstChance: 0.35
-    - _BurstRate: 1
+    - _BurstRate: 3
     - _ChromaSplit: 0.004
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
     - _Cull: 2
-    - _Cutoff: 0.591
+    - _Cutoff: 0.5
     - _DetailAlbedoMapScale: 1
     - _DetailNormalMapScale: 1
     - _DstBlend: 0
@@ -108,7 +108,7 @@ Material:
     - _HueDriftSpeed: 0.7
     - _HueJitter: 90
     - _HueShift: 0
-    - _IdleAmount: 0.4
+    - _IdleAmount: 0.15
     - _Intensity: 1
     - _Metallic: 0
     - _NoiseStrength: 0.12
@@ -146,7 +146,7 @@ Material:
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
---- !u!114 &6617480349802455052
+--- !u!114 &1971583886381420791
 MonoBehaviour:
   m_ObjectHideFlags: 11
   m_CorrespondingSourceObject: {fileID: 0}
