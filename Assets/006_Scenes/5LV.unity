@@ -174,7 +174,7 @@ PrefabInstance:
       objectReference: {fileID: 1965324386}
     - target: {fileID: 6424343246561331073, guid: 4c2cdf49c0e24bb4e9742bfdd00c0be5, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -69.6
+      value: -75.66
       objectReference: {fileID: 0}
     - target: {fileID: 6424343246561331073, guid: 4c2cdf49c0e24bb4e9742bfdd00c0be5, type: 3}
       propertyPath: m_LocalPosition.y
@@ -182,7 +182,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6424343246561331073, guid: 4c2cdf49c0e24bb4e9742bfdd00c0be5, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 65.2
+      value: 185.54
       objectReference: {fileID: 0}
     - target: {fileID: 6424343246561331073, guid: 4c2cdf49c0e24bb4e9742bfdd00c0be5, type: 3}
       propertyPath: m_LocalRotation.w
@@ -975,13 +975,12 @@ Transform:
   - {fileID: 248563096}
   - {fileID: 784574067}
   - {fileID: 1721217346}
+  - {fileID: 1593196341}
   - {fileID: 39287226}
   - {fileID: 173419363}
   - {fileID: 1080576268}
-  - {fileID: 137366656}
   - {fileID: 935620834}
   - {fileID: 273255299}
-  - {fileID: 1593196341}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &31894826
@@ -1207,6 +1206,7 @@ Transform:
   - {fileID: 651733309}
   - {fileID: 330052301}
   - {fileID: 1272594841}
+  - {fileID: 137366656}
   m_Father: {fileID: 30241198}
   m_LocalEulerAnglesHint: {x: 0, y: -179.364, z: 0}
 --- !u!1001 &40816244
@@ -2166,6 +2166,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 1517014096}
   - {fileID: 1457701008}
   - {fileID: 1659183713}
   m_Father: {fileID: 1593196341}
@@ -3483,7 +3484,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &144707783
 RectTransform:
   m_ObjectHideFlags: 0
@@ -4810,11 +4811,11 @@ MonoBehaviour:
   focusThreshold: 0.9
   focusCostBars: -1
   timeToActivate: 1
-  graceTime: 4
+  graceTime: 8
   checkInterval: 0.08
   stayActivatedForever: 1
   fadeInSeconds: 1.24
-  fadeOutSeconds: 4
+  fadeOutSeconds: 8
   onLit:
     m_PersistentCalls:
       m_Calls: []
@@ -4872,18 +4873,6 @@ MonoBehaviour:
           m_StringArgument: Deactivated
           m_BoolArgument: 1
         m_CallState: 2
-      - m_Target: {fileID: 1721217347}
-        m_TargetAssemblyTypeName: UnityEngine.Animator, UnityEngine
-        m_MethodName: set_enabled
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: Deactivated
-          m_BoolArgument: 1
-        m_CallState: 2
       - m_Target: {fileID: 1353681109}
         m_TargetAssemblyTypeName: UnityEngine.Animator, UnityEngine
         m_MethodName: SetTrigger
@@ -4895,6 +4884,18 @@ MonoBehaviour:
           m_FloatArgument: 0
           m_StringArgument: CameraOn
           m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 1721217347}
+        m_TargetAssemblyTypeName: UnityEngine.Animator, UnityEngine
+        m_MethodName: SetTrigger
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: Directional
+          m_BoolArgument: 1
         m_CallState: 2
   onDeactivated:
     m_PersistentCalls:
@@ -5089,7 +5090,7 @@ GameObject:
   - component: {fileID: 229929170}
   - component: {fileID: 229929169}
   m_Layer: 0
-  m_Name: Cube (2)
+  m_Name: CubeDirectionalPuzzle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6004,7 +6005,7 @@ GameObject:
   - component: {fileID: 301916159}
   - component: {fileID: 301916158}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: CubeFlamePuzzle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11052,7 +11053,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &556476805
 RectTransform:
   m_ObjectHideFlags: 0
@@ -11085,8 +11086,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 838dee21af0c951439b733a36553eed5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LightWheelUI
-  mainCamera: {fileID: 0}
-  playerLight: {fileID: 0}
+  mainCamera: {fileID: 1965324388}
+  playerLight: {fileID: 1710139474}
   panel: {fileID: 369989652}
   slotsRoot: {fileID: 2044442078}
   slotPrefab: {fileID: -610457211933692082, guid: dc5c8011c5e4ffb4a99887f19f76ecbc, type: 3}
@@ -12029,8 +12030,9 @@ GameObject:
   - component: {fileID: 609004630}
   - component: {fileID: 609004629}
   - component: {fileID: 609004628}
+  - component: {fileID: 609004631}
   m_Layer: 0
-  m_Name: Cube (1)
+  m_Name: CubeMathPuzzle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12129,6 +12131,53 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 609004625}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &609004631
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 609004625}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c31108e4f0cb3c41b15ca32a387921f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LightRevealedObject
+  acceptedModes: []
+  litPointRadius: 0.3
+  litPoints: []
+  requiresFocusedBeam: 0
+  focusThreshold: 0.9
+  focusCostBars: -1
+  timeToActivate: 0
+  graceTime: 0.25
+  checkInterval: 0.08
+  stayActivatedForever: 0
+  fadeInSeconds: 0.5
+  fadeOutSeconds: 0.8
+  onLit:
+    m_PersistentCalls:
+      m_Calls: []
+  onUnlit:
+    m_PersistentCalls:
+      m_Calls: []
+  onActivated:
+    m_PersistentCalls:
+      m_Calls: []
+  onDeactivated:
+    m_PersistentCalls:
+      m_Calls: []
+  alwaysShowGizmos: 0
+  objectsToToggle: []
+  renderersToToggle: []
+  collidersToToggle: []
+  inverse: 0
+  useDissolve: 1
+  revealProperty: _Reveal
+  scaleWithReveal: 0
+  colliderThreshold: 0.6
+  clueId: 
+  dialogueOnFirstReveal: {fileID: 0}
 --- !u!1001 &609926204
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -15270,7 +15319,7 @@ Transform:
   m_GameObject: {fileID: 757918413}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -70.47, y: 20.5, z: 278.4}
+  m_LocalPosition: {x: -69.68, y: 20.5, z: 275.15}
   m_LocalScale: {x: 0.23986, y: 0.23986, z: 0.23986}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -15321,10 +15370,10 @@ MonoBehaviour:
   focusThreshold: 0.9
   focusCostBars: -1
   timeToActivate: 1
-  graceTime: 0.25
+  graceTime: 6
   checkInterval: 0.08
   stayActivatedForever: 1
-  fadeInSeconds: 4
+  fadeInSeconds: 6
   fadeOutSeconds: 1
   onLit:
     m_PersistentCalls:
@@ -15433,18 +15482,6 @@ MonoBehaviour:
           m_StringArgument: Deactivated
           m_BoolArgument: 1
         m_CallState: 2
-      - m_Target: {fileID: 1721217347}
-        m_TargetAssemblyTypeName: UnityEngine.Animator, UnityEngine
-        m_MethodName: set_enabled
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: Deactivated
-          m_BoolArgument: 1
-        m_CallState: 2
       - m_Target: {fileID: 1353681109}
         m_TargetAssemblyTypeName: UnityEngine.Animator, UnityEngine
         m_MethodName: SetTrigger
@@ -15456,6 +15493,18 @@ MonoBehaviour:
           m_FloatArgument: 0
           m_StringArgument: CameraOn
           m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 1721217347}
+        m_TargetAssemblyTypeName: UnityEngine.Animator, UnityEngine
+        m_MethodName: SetTrigger
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: Math
+          m_BoolArgument: 1
         m_CallState: 2
   onDeactivated:
     m_PersistentCalls:
@@ -16740,7 +16789,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 30241198}
+    m_TransformParent: {fileID: 39287226}
     m_Modifications:
     - target: {fileID: 1906186145170941605, guid: a1ec0b58266bcb94288449c94fcc63be, type: 3}
       propertyPath: m_Name
@@ -16995,28 +17044,40 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 719451738}
     - target: {fileID: 5726916844313967758, guid: a1ec0b58266bcb94288449c94fcc63be, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.49999988
+      objectReference: {fileID: 0}
+    - target: {fileID: 5726916844313967758, guid: a1ec0b58266bcb94288449c94fcc63be, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5726916844313967758, guid: a1ec0b58266bcb94288449c94fcc63be, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.49999988
+      objectReference: {fileID: 0}
+    - target: {fileID: 5726916844313967758, guid: a1ec0b58266bcb94288449c94fcc63be, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -125.931
+      value: 31.606396
       objectReference: {fileID: 0}
     - target: {fileID: 5726916844313967758, guid: a1ec0b58266bcb94288449c94fcc63be, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 23.081
+      value: 0.85549927
       objectReference: {fileID: 0}
     - target: {fileID: 5726916844313967758, guid: a1ec0b58266bcb94288449c94fcc63be, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 229.134
+      value: -25.127691
       objectReference: {fileID: 0}
     - target: {fileID: 5726916844313967758, guid: a1ec0b58266bcb94288449c94fcc63be, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 1
+      value: -0.0055506164
       objectReference: {fileID: 0}
     - target: {fileID: 5726916844313967758, guid: a1ec0b58266bcb94288449c94fcc63be, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5726916844313967758, guid: a1ec0b58266bcb94288449c94fcc63be, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0
+      value: -0.9999846
       objectReference: {fileID: 0}
     - target: {fileID: 5726916844313967758, guid: a1ec0b58266bcb94288449c94fcc63be, type: 3}
       propertyPath: m_LocalRotation.z
@@ -20173,7 +20234,7 @@ GameObject:
   - component: {fileID: 1007248099}
   - component: {fileID: 1007248098}
   m_Layer: 0
-  m_Name: Cube (3)
+  m_Name: CubeMINILVpuzzle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20234,7 +20295,8 @@ MonoBehaviour:
   objectsToToggle: []
   renderersToToggle:
   - {fileID: 1007248100}
-  collidersToToggle: []
+  collidersToToggle:
+  - {fileID: 1007248099}
   inverse: 0
   useDissolve: 1
   revealProperty: _Reveal
@@ -26164,6 +26226,99 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1261115329}
   m_CullTransparentMesh: 1
+--- !u!1001 &1267553324
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 76287132}
+    m_Modifications:
+    - target: {fileID: 4299738629470430756, guid: 82066d902ed0dd6488ddfd32eb994801, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.13965628
+      objectReference: {fileID: 0}
+    - target: {fileID: 4299738629470430756, guid: 82066d902ed0dd6488ddfd32eb994801, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.1396563
+      objectReference: {fileID: 0}
+    - target: {fileID: 4299738629470430756, guid: 82066d902ed0dd6488ddfd32eb994801, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.1396563
+      objectReference: {fileID: 0}
+    - target: {fileID: 4299738629470430756, guid: 82066d902ed0dd6488ddfd32eb994801, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.029312134
+      objectReference: {fileID: 0}
+    - target: {fileID: 4299738629470430756, guid: 82066d902ed0dd6488ddfd32eb994801, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.15364075
+      objectReference: {fileID: 0}
+    - target: {fileID: 4299738629470430756, guid: 82066d902ed0dd6488ddfd32eb994801, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.032943726
+      objectReference: {fileID: 0}
+    - target: {fileID: 4299738629470430756, guid: 82066d902ed0dd6488ddfd32eb994801, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.01737466
+      objectReference: {fileID: 0}
+    - target: {fileID: 4299738629470430756, guid: 82066d902ed0dd6488ddfd32eb994801, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.9998491
+      objectReference: {fileID: 0}
+    - target: {fileID: 4299738629470430756, guid: 82066d902ed0dd6488ddfd32eb994801, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4299738629470430756, guid: 82066d902ed0dd6488ddfd32eb994801, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4299738629470430756, guid: 82066d902ed0dd6488ddfd32eb994801, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: -181.991
+      objectReference: {fileID: 0}
+    - target: {fileID: 4299738629470430756, guid: 82066d902ed0dd6488ddfd32eb994801, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4299738629470430756, guid: 82066d902ed0dd6488ddfd32eb994801, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4891440538664600065, guid: 82066d902ed0dd6488ddfd32eb994801, type: 3}
+      propertyPath: lengthInSec
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4891440538664600065, guid: 82066d902ed0dd6488ddfd32eb994801, type: 3}
+      propertyPath: startDelay.scalar
+      value: 11.55
+      objectReference: {fileID: 0}
+    - target: {fileID: 4891440538664600065, guid: 82066d902ed0dd6488ddfd32eb994801, type: 3}
+      propertyPath: InitialModule.size3D
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4891440538664600065, guid: 82066d902ed0dd6488ddfd32eb994801, type: 3}
+      propertyPath: InitialModule.startSize.scalar
+      value: 3.64
+      objectReference: {fileID: 0}
+    - target: {fileID: 4891440538664600065, guid: 82066d902ed0dd6488ddfd32eb994801, type: 3}
+      propertyPath: InitialModule.startSpeed.scalar
+      value: 0.98
+      objectReference: {fileID: 0}
+    - target: {fileID: 4891440538664600065, guid: 82066d902ed0dd6488ddfd32eb994801, type: 3}
+      propertyPath: InitialModule.startLifetime.scalar
+      value: 0.23
+      objectReference: {fileID: 0}
+    - target: {fileID: 9080140021571130472, guid: 82066d902ed0dd6488ddfd32eb994801, type: 3}
+      propertyPath: m_Name
+      value: EffectLitpoint
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 82066d902ed0dd6488ddfd32eb994801, type: 3}
 --- !u!1 &1267730005
 GameObject:
   m_ObjectHideFlags: 0
@@ -28185,7 +28340,7 @@ PrefabInstance:
       objectReference: {fileID: 719451738}
     - target: {fileID: 5726916844313967758, guid: a1ec0b58266bcb94288449c94fcc63be, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -80.05
+      value: -80.51
       objectReference: {fileID: 0}
     - target: {fileID: 5726916844313967758, guid: a1ec0b58266bcb94288449c94fcc63be, type: 3}
       propertyPath: m_LocalPosition.y
@@ -29912,7 +30067,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1422932711
 RectTransform:
   m_ObjectHideFlags: 0
@@ -32707,6 +32862,11 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1506734271}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &1517014096 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4299738629470430756, guid: 82066d902ed0dd6488ddfd32eb994801, type: 3}
+  m_PrefabInstance: {fileID: 1267553324}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1522384950
 GameObject:
   m_ObjectHideFlags: 0
@@ -37612,10 +37772,10 @@ MonoBehaviour:
   focusThreshold: 0.9
   focusCostBars: -1
   timeToActivate: 1
-  graceTime: 0.25
+  graceTime: 6
   checkInterval: 0.08
   stayActivatedForever: 1
-  fadeInSeconds: 4
+  fadeInSeconds: 6
   fadeOutSeconds: 1
   onLit:
     m_PersistentCalls:
@@ -37688,18 +37848,6 @@ MonoBehaviour:
           m_StringArgument: Deactivated
           m_BoolArgument: 0
         m_CallState: 2
-      - m_Target: {fileID: 1721217347}
-        m_TargetAssemblyTypeName: UnityEngine.Animator, UnityEngine
-        m_MethodName: set_enabled
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: Deactivated
-          m_BoolArgument: 1
-        m_CallState: 2
       - m_Target: {fileID: 1649028077}
         m_TargetAssemblyTypeName: UnityEngine.Animator, UnityEngine
         m_MethodName: set_enabled
@@ -37758,6 +37906,18 @@ MonoBehaviour:
           m_IntArgument: 0
           m_FloatArgument: 0
           m_StringArgument: CameraOn
+          m_BoolArgument: 1
+        m_CallState: 2
+      - m_Target: {fileID: 1721217347}
+        m_TargetAssemblyTypeName: UnityEngine.Animator, UnityEngine
+        m_MethodName: SetTrigger
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: Flame
           m_BoolArgument: 1
         m_CallState: 2
   onDeactivated:
@@ -38860,7 +39020,7 @@ Animator:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1721217345}
-  m_Enabled: 0
+  m_Enabled: 1
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 9100000, guid: c639a58f4a5c2f146af561d1a015eade, type: 2}
   m_CullingMode: 0
@@ -45957,7 +46117,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &2044442078
 RectTransform:
   m_ObjectHideFlags: 0
@@ -47242,11 +47402,11 @@ MonoBehaviour:
   focusThreshold: 0.9
   focusCostBars: -1
   timeToActivate: 1
-  graceTime: 4
+  graceTime: 8
   checkInterval: 0.08
   stayActivatedForever: 1
   fadeInSeconds: 1.24
-  fadeOutSeconds: 4
+  fadeOutSeconds: 8
   onLit:
     m_PersistentCalls:
       m_Calls: []
@@ -47258,8 +47418,8 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 2112895092}
         m_TargetAssemblyTypeName: UnityEngine.Animator, UnityEngine
-        m_MethodName: set_enabled
-        m_Mode: 6
+        m_MethodName: Play
+        m_Mode: 5
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
@@ -47304,18 +47464,6 @@ MonoBehaviour:
           m_StringArgument: Deactivated
           m_BoolArgument: 1
         m_CallState: 2
-      - m_Target: {fileID: 1721217347}
-        m_TargetAssemblyTypeName: UnityEngine.Animator, UnityEngine
-        m_MethodName: set_enabled
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: Deactivated
-          m_BoolArgument: 1
-        m_CallState: 2
       - m_Target: {fileID: 1353681109}
         m_TargetAssemblyTypeName: UnityEngine.Animator, UnityEngine
         m_MethodName: SetTrigger
@@ -47327,6 +47475,18 @@ MonoBehaviour:
           m_FloatArgument: 0
           m_StringArgument: CameraOn
           m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 1721217347}
+        m_TargetAssemblyTypeName: UnityEngine.Animator, UnityEngine
+        m_MethodName: SetTrigger
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: Mini
+          m_BoolArgument: 1
         m_CallState: 2
   onDeactivated:
     m_PersistentCalls:
