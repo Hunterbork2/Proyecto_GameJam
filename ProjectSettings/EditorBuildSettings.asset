@@ -15,6 +15,9 @@ EditorBuildSettings:
     path: Assets/006_Scenes/MainMenu.unity
     guid: e63c67695ef5e5c459f6aa46ddc00876
   - enabled: 1
+    path: Assets/006_Scenes/01CinematicIntro.unity
+    guid: 815ac7f9f77468c479a12ae25f3a5f22
+  - enabled: 1
     path: Assets/006_Scenes/1LV.unity
     guid: 07148d8e77519e6478a5d05a8dc2305b
   - enabled: 1
@@ -24,11 +27,14 @@ EditorBuildSettings:
     path: Assets/006_Scenes/3LV.unity
     guid: 6e4ba3d2122348b448ff77e7d9da15a4
   - enabled: 1
-    path: Assets/006_Scenes/MainMenu 2.unity
-    guid: 6014607e37609e540bfed379de51aee1
-  - enabled: 0
     path: Assets/006_Scenes/4LV.unity
     guid: 65d86e3a52fe8a141a3c85d2d741add7
+  - enabled: 1
+    path: Assets/006_Scenes/5LV.unity
+    guid: 41e989dcd061dd841b9ef9da901c6349
+  - enabled: 1
+    path: Assets/006_Scenes/MainMenu 2.unity
+    guid: 6014607e37609e540bfed379de51aee1
   - enabled: 0
     path: Assets/006_Scenes/DebugSet.unity
     guid: de3507e5baacf6f469b939cdc13c4b41
