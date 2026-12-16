@@ -11181,7 +11181,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4095499902349340807, guid: a1ec0b58266bcb94288449c94fcc63be, type: 3}
       propertyPath: sceneName
-      value: MAinMenu
+      value: MainMenu
       objectReference: {fileID: 0}
     - target: {fileID: 4095499902349340807, guid: a1ec0b58266bcb94288449c94fcc63be, type: 3}
       propertyPath: promptRoot
