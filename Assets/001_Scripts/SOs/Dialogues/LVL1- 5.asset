@@ -16,11 +16,11 @@ MonoBehaviour:
   - side: 0
     speakerName: '>%0$7&3%<'
     portrait: {fileID: 0}
-    text: "Est\xE1 todo cada vez m\xE1s oscuro"
+    text: "Una puerta y un panel num\xE9rico."
     voiceBlip: {fileID: 8300000, guid: 67ee70143a2b5c8469dec8049e161946, type: 3}
   - side: 0
     speakerName: '>%0$7&3%<'
     portrait: {fileID: 0}
-    text: "qu\xE9 ha pasado con la luz en esta dimensi\xF3n?"
+    text: "\xBFEl c\xF3digo tendr\xE1 que ver con el poema que estaba en el piso? "
     voiceBlip: {fileID: 8300000, guid: 67ee70143a2b5c8469dec8049e161946, type: 3}
   pauseGameplay: 1

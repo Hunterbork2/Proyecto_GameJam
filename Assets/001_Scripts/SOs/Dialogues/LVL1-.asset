@@ -21,7 +21,11 @@ MonoBehaviour:
   - side: 0
     speakerName: '>%0$7&3%<'
     portrait: {fileID: 0}
-    text: "Qu\xE9 suerte que traigo mi cabeza, solo debo apretar \"F\" para encenderla
-      o apagarla...."
+    text: "Qu\xE9 suerte que traigo mi cabeza"
     voiceBlip: {fileID: 8300000, guid: 67ee70143a2b5c8469dec8049e161946, type: 3}
+  - side: 0
+    speakerName: 
+    portrait: {fileID: 0}
+    text: '"Con la tecla "F", puedes prender o apagar la luz de tu cabeza."'
+    voiceBlip: {fileID: 0}
   pauseGameplay: 1

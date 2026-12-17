@@ -16,11 +16,24 @@ MonoBehaviour:
   - side: 0
     speakerName: '>%0$7&3%<'
     portrait: {fileID: 0}
-    text: "Est\xE1 todo cada vez m\xE1s oscuro"
+    text: "Esa plataforma se ve que alguna vez estuvo ah\xED, pero por la oscuridad
+      ya no lo est\xE1."
     voiceBlip: {fileID: 8300000, guid: 67ee70143a2b5c8469dec8049e161946, type: 3}
   - side: 0
     speakerName: '>%0$7&3%<'
     portrait: {fileID: 0}
-    text: "qu\xE9 ha pasado con la luz en esta dimensi\xF3n?"
+    text: "Quiz\xE1s si enfoco mi luz pueda volver a materializarla, aunque sea un
+      poco..."
     voiceBlip: {fileID: 8300000, guid: 67ee70143a2b5c8469dec8049e161946, type: 3}
+  - side: 0
+    speakerName: 
+    portrait: {fileID: 0}
+    text: "\"En el modo c\xE1mara al hombro, con el click izquierdo enfocas la luz,
+      esto sirve para materializar plataformas y activar mecanismos.\" "
+    voiceBlip: {fileID: 0}
+  - side: 0
+    speakerName: 
+    portrait: {fileID: 0}
+    text: "\"Tambi\xE9n puedes botar la cabeza, que siempre est\xE1 enfocando\""
+    voiceBlip: {fileID: 0}
   pauseGameplay: 1
