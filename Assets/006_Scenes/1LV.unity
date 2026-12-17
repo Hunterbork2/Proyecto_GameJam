@@ -19405,14 +19405,14 @@ MonoBehaviour:
   stingerSource: {fileID: 2135036162}
   voiceSource: {fileID: 0}
   lightModeChangedClip: {fileID: 8300000, guid: 404d758c154d24247ba5bb1c15d365ff, type: 3}
-  lightToggledClip: {fileID: 8300000, guid: cbc7d9c926af6f24cbda507be1ce53ba, type: 3}
+  lightToggledClip: {fileID: 8300000, guid: 8e3cbeb8a5665954890d3c0099df2d7c, type: 3}
   headDetachedClip: {fileID: 8300000, guid: 61a10975393b635449e68eac8255e91c, type: 3}
   headAttachedClip: {fileID: 8300000, guid: dbb820aca373a074387273097f8ed91d, type: 3}
   focusRechargedClip: {fileID: 8300000, guid: 21bf536c56b9371488e9b0fabb207930, type: 3}
   focusDepletedClip: {fileID: 8300000, guid: a969241cd16b570499d998551020daa6, type: 3}
   focusDeniedClip: {fileID: 8300000, guid: 8b5f1edf764c9894590e069a57cc5be2, type: 3}
   clueRevealedClip: {fileID: 8300000, guid: 0beb5ec53bf5f3d48a909078f67a2d34, type: 3}
-  puzzleSolvedClip: {fileID: 8300000, guid: c80665906f48c0f428ed51bf8e4ed873, type: 3}
+  puzzleSolvedClip: {fileID: 8300000, guid: 7c7f87167939076458329e803725403f, type: 3}
   levelCompletedClip: {fileID: 8300000, guid: aa4e309792cb96041ad495ce76268927, type: 3}
   itemPickedUpClip: {fileID: 0}
   fadeDuration: 1.5
