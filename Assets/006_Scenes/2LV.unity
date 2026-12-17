@@ -24196,6 +24196,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1852964315}
     - target: {fileID: 2808915112103496660, guid: 4c2cdf49c0e24bb4e9742bfdd00c0be5, type: 3}
+      propertyPath: alwaysShowGizmos
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2808915112103496660, guid: 4c2cdf49c0e24bb4e9742bfdd00c0be5, type: 3}
       propertyPath: cameraController
       value: 
       objectReference: {fileID: 1852964314}
