@@ -40,7 +40,7 @@ Material:
     - _Reveal: 1
     m_Colors:
     - _AmbientColor: {r: 1, g: 1, b: 1, a: 1}
-    - _BaseColor: {r: 0.582, g: 0.6028999, b: 1, a: 1}
+    - _BaseColor: {r: 0.26077312, g: 0.2716387, b: 0.431, a: 1}
     - _EdgeColor: {r: 1, g: 0.9451334, b: 0.17699999, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

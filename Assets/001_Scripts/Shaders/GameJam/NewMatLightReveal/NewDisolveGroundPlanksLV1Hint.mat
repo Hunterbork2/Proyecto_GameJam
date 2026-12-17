@@ -149,7 +149,7 @@ Material:
     - _SrcBlendAlpha: 1
     - _SurfMapEnabled: 0
     - _Surface: 0
-    - _UnlitBrightness: 1
+    - _UnlitBrightness: 0.145
     - _WorkflowMode: 1
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
