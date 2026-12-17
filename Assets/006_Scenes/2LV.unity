@@ -2559,7 +2559,7 @@ MonoBehaviour:
   focusDepletedClip: {fileID: 8300000, guid: a969241cd16b570499d998551020daa6, type: 3}
   focusDeniedClip: {fileID: 8300000, guid: 8b5f1edf764c9894590e069a57cc5be2, type: 3}
   clueRevealedClip: {fileID: 8300000, guid: 0beb5ec53bf5f3d48a909078f67a2d34, type: 3}
-  puzzleSolvedClip: {fileID: 8300000, guid: 0beb5ec53bf5f3d48a909078f67a2d34, type: 3}
+  puzzleSolvedClip: {fileID: 8300000, guid: 7c7f87167939076458329e803725403f, type: 3}
   levelCompletedClip: {fileID: 8300000, guid: aa4e309792cb96041ad495ce76268927, type: 3}
   itemPickedUpClip: {fileID: 0}
   fadeDuration: 1.5
