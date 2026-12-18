@@ -813,12 +813,12 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\nDe tanto iluminar\nLos caminos\nQue he recorrido\nLas energ\xEDas\nHan
-    ido flaqueando\n\n\nY me siento d\xE9bil\n\n\nLa oscuridad ganando\nYo perdiendo\n\n\nPerdiendome
-    en el caos\n\n\xBFSer\xE1 este el fin?\n\n\n\xBFSer\xE1 que sin mi\nNada funcionar\xE1
+  m_text: "\nDe tanto iluminar\nLos caminos\nQue he recorrido\n\nLas energ\xEDas\nHan
+    ido flaqueando\n\n\nY me siento d\xE9bil\n\n\nLa oscuridad ganando\nYo perdiendo\n\n\nPerdi\xE9ndome
+    en el caos\n\n\xBFSer\xE1 este el fin?\n\n\n\xBFSer\xE1 que sin m\xED\nNada funcionar\xE1
     \nComo deber\xEDa?\n\n\nEl mundo que ilumin\xE9\nCon sus luces me ilumin\xF3...\n\n\n\nSin
-    mi las cosas\n no habr\xEDan funcionado...\n...\nAunque\n...\nSin ustedes no
-    habr\xEDa\nSido posible\n...\n...\nGracias\n...\n...\n...\n"
+    m\xED las cosas\n no habr\xEDan funcionado...\n...\nAunque\n...\nSin ustedes
+    no habr\xEDa\nSido posible\n...\n...\nGracias\n...\n...\n...\n"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -952,7 +952,7 @@ MonoBehaviour:
   background: {fileID: 252862435}
   scrollSpeed: 10
   fadeDuration: 3
-  creditsScene: CreditsScene
+  creditsScene: MainMenu
 --- !u!4 &1988755683
 Transform:
   m_ObjectHideFlags: 0

@@ -22,6 +22,6 @@ MonoBehaviour:
   - side: 0
     speakerName: 
     portrait: {fileID: 0}
-    text: 'Al presionar la tecla "Q", puedes elegir entre las distintas luces disponibles. '
+    text: '"Al presionar la tecla "Q", puedes elegir entre las distintas luces disponibles." '
     voiceBlip: {fileID: 0}
   pauseGameplay: 1
